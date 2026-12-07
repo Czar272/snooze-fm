@@ -7,6 +7,7 @@ Primera vez:
      (Network) → filtra "browse" → navega a Biblioteca → clic derecho en una petición
      POST "browse" → Copiar → Copiar encabezados de solicitud (Copy request headers).
      Pégalos en secrets/ytmusic_headers.txt
+     Si no aparece esa opción: Copiar → "Copiar como cURL (bash)" también sirve.
      (No cierres sesión en ese navegador: cerrar sesión invalida las cookies.)
   2. Corre este script: crea secrets/ytmusic_browser.json y BORRA el .txt.
 Después usa solo secrets/ytmusic_browser.json (secrets/ está ignorado por git).
@@ -18,6 +19,7 @@ Uso:  python scripts/prueba_ytmusic.py ["Nombre de playlist"]
 """
 
 import json
+import shlex
 import sys
 from pathlib import Path
 
@@ -38,9 +40,26 @@ def guardar(nombre: str, datos) -> None:
         json.dumps(datos, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
 
 
+def curl_a_encabezados(texto: str) -> str:
+    """Convierte 'Copiar como cURL (bash)' de Chrome en líneas 'nombre: valor'."""
+    partes = shlex.split(texto.replace("\\\n", " "))
+    lineas = []
+    for i, p in enumerate(partes[:-1]):
+        if p in ("-H", "--header"):
+            lineas.append(partes[i + 1])
+        elif p in ("-b", "--cookie"):
+            lineas.append(f"cookie: {partes[i + 1]}")
+    return "\n".join(lineas)
+
+
 def conectar() -> YTMusic:
     if HEADERS_TXT.exists():
-        setup(filepath=str(AUTH_JSON), headers_raw=HEADERS_TXT.read_text(encoding="utf-8"))
+        texto = HEADERS_TXT.read_text(encoding="utf-8").strip()
+        if texto.startswith("curl"):
+            if "^" in texto:
+                sys.exit("Ese es el formato cURL (cmd). Copia de nuevo con 'Copiar como cURL (bash)'.")
+            texto = curl_a_encabezados(texto)
+        setup(filepath=str(AUTH_JSON), headers_raw=texto)
         HEADERS_TXT.unlink()  # contiene cookies en claro: no dejarlo tirado
         print(f"✔ Credenciales creadas en {AUTH_JSON} (se borró {HEADERS_TXT.name})")
     if not AUTH_JSON.exists():
