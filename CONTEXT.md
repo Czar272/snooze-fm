@@ -58,7 +58,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - GitHub Actions puede tardar 30 s–2 min en arrancar.
 - Abrir URLs/apps desde una automatización con el teléfono bloqueado pide desbloqueo (probado 2026-12-07; iOS no tiene ajuste para saltarlo). Solución: el atajo empieza con lo que funciona bloqueado (disparar parte B y reproducir parte A) y abre YouTube Music después, cuando ya se desbloqueó con Face ID. "Play Sound" y "Play/Pause" sí funcionan bloqueado (probado 2026-12-07), lo que permite una mejora futura: precargar la canción la noche anterior.
 - Credenciales siempre como secretos de GitHub, nunca en el repo. Los audios contienen datos personales (sueño, metas): rutas no adivinables.
-- Usuario trabaja en Windows + WSL (sin Mac).
+- Usuario trabaja en Windows con PowerShell (sin WSL ni Mac).
 
 ## Decisiones tomadas (fecha · decisión · razón · quién)
 - 2026-12-07 · Opción B (proyecto propio) en vez de suscripción athletedata · no pagar suscripción · usuario
