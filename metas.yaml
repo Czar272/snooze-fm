@@ -16,3 +16,6 @@ ejercicio:
 
 minutos_intensidad:
   semanal: garmin        # hoy 150; los vigorosos cuentan doble (regla de Garmin)
+
+sueno:
+  horas: garmin          # "sleep need" de Garmin (hoy 8 h); cambia según entrenamiento y HRV
