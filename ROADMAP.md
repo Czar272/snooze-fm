@@ -1,0 +1,58 @@
+# Roadmap — snooze-fm
+Última actualización: 2026-12-07
+
+## Fase 0 — Pruebas técnicas (hito: cada pieza riesgosa probada por separado)
+- [x] Probar que Atajos baja el volumen de YouTube Music con "Leer texto", "Play Sound" y la automatización de alarma
+- [ ] Probar la automatización de alarma con el teléfono bloqueado (¿abre la URL sin desbloquear?)
+- [ ] Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño
+- [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar
+- [ ] Autenticar `ytmusicapi` y leer la playlist "Wake Up"
+- [ ] Crear la playlist "Wake Up" en YouTube Music con el banco de canciones
+- [ ] Crear proyecto de Google Cloud, activar Text-to-Speech, alerta de presupuesto de $1 y elegir la voz en-US de Chirp 3 HD
+- [ ] Crear cuenta en la Console de Anthropic y recargar saldo mínimo
+- [ ] Crear bucket en Cloudflare R2 con acceso por rutas no adivinables
+- [ ] Medir cuánto tarda en arrancar una GitHub Action disparada desde Atajos (workflow_dispatch)
+
+## Fase 1 — El despertador funciona (hito: una mañana completa sonando sola al apagar la alarma)
+- [ ] Estructura del proyecto en Python y secretos en GitHub
+- [ ] Colector Garmin: pasos, calorías, ejercicio de ayer y sueño de anoche
+- [ ] Colector de clima (Open-Meteo)
+- [ ] Colector de calendario (iCal secreto de Google / iCloud público): hoy y semana
+- [ ] Colector "On this day" (Wikipedia) y palabra del día
+- [ ] Elección de canción de la playlist "Wake Up" según datos
+- [ ] Memoria anti-repetición (canciones, chistes, datos, palabras) en JSON
+- [ ] Prompt de locutora: tono radio matutina, humor, cuentas útiles, entrada a la canción
+- [ ] Ediciones especiales de lunes y domingo
+- [ ] Generación de voz con Google TTS y respaldo si falla
+- [ ] Música de fondo libre de derechos bajo la voz (a prueba)
+- [ ] Action nocturna: parte A → R2
+- [ ] Action de la mañana (workflow_dispatch): parte B → R2
+- [ ] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción
+- [ ] Mensaje de respaldo si el sueño aún no está sincronizado
+- [ ] Prueba de una semana completa
+
+## Fase 2 — Motivación inteligente (hito: el programa te habla de tus metas y progreso)
+- [ ] Definir metas y crear `metas.yaml` (leer de Garmin Connect las que existan)
+- [ ] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta"
+- [ ] Ejercicio según el clima
+- [ ] Rachas (días seguidos cumpliendo metas)
+- [ ] Atajo 👍/👎 para calificar la canción y usarlo en la elección
+- [ ] Feed de podcast privado con los programas en R2
+
+## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
+- [ ] Dividir el audio en "programa" y "salida" (~10 s)
+- [ ] Atajo: abrir URL → pausar → programa → reanudar canción → salida con ducking
+- [ ] Ajustar duraciones y transición hasta que se sienta natural
+- [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
+
+## Fase 4 — El show (hito: un programa con dos locutores)
+- [ ] Investigar voces multi-hablante (Google) y costo
+- [ ] Guion en formato diálogo
+- [ ] Mezcla de dos voces y prueba
+
+## Fase 5 — Integración con el tablero de proyectos (cuando ese proyecto esté listo)
+- [ ] Leer avances y deadlines del tablero de proyectos
+- [ ] Mencionar fechas límite y avances en el programa
+
+## Siguiente tarea
+Probar la automatización de alarma con el teléfono bloqueado.
