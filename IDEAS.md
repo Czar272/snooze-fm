@@ -7,7 +7,8 @@
 
 ## Ideas parecidas / variantes
 - Jingle propio de la estación ("You're listening to Snooze FM!").
-- Voz distinta por día de la semana.
+- Voz distinta por día de la semana → adoptada como voz al azar diaria (config.yaml, 2026-12-07).
+- Cada voz como "personaje" de la estación con nombre y estilo propio.
 
 ## Alternativas de enfoque descartadas (y por qué)
 - Edición de buenas noches: el usuario no la usaría.

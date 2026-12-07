@@ -1,0 +1,18 @@
+# Configuración del programa snooze-fm (sin secretos: esos van en .env / secretos de GitHub).
+
+voz:
+  idioma: en-US
+  modelo: Chirp3-HD        # nombre completo: en-US-Chirp3-HD-<Voz>
+  # Cada día se elige una al azar con la fecha como semilla (partes A y B usan la misma)
+  # y nunca se repite la del día anterior. Elegidas por Cesar el 2026-12-07.
+  opciones:
+    - Achernar
+    - Aoede
+    - Callirrhoe
+    - Despina
+    - Sulafat
+    - Zephyr
+  respaldo: Zephyr         # si la elección al azar falla o se desactiva
+
+musica:
+  playlist: Wake up        # pública: se lee sin autenticación

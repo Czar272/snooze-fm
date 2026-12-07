@@ -84,8 +84,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · `ytmusicapi` con autenticación de navegador (cookies en `secrets/ytmusic_browser.json`; en Actions, secreto `YTMUSIC_AUTH`), no OAuth · el OAuth de ytmusicapi falla desde 2025 (issues #813, #921) · técnico
 - 2026-12-07 · La playlist "Wake up" es pública (500 canciones, 272 artistas; soul/funk, rock en español, disco/house): el programa la lee SIN autenticación; las cookies solo se usarán para modificarla (👍/👎, Fase 2) · menos piezas que caducan · propuesta técnica
 - 2026-12-07 · ~60 canciones duran más de 6 min (mezclas extendidas, máx. 14:36): no se excluyen; el programa termina al entrar la canción · técnico
+- 2026-12-07 · Voz: cada día una al azar entre Achernar, Aoede, Callirrhoe, Despina, Sulafat y Zephyr (Chirp 3 HD en-US), con la fecha como semilla y sin repetir la de ayer; respaldo Zephyr · variedad sin perder consistencia entre partes A y B · usuario
 
 ## Preguntas abiertas
 - Hora de la alarma y ciudad para el clima.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar?
-- Voz exacta en-US de Chirp 3 HD.
