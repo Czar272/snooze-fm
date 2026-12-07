@@ -80,9 +80,9 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · Semana de lunes a domingo para metas semanales · coincide con ediciones de lunes/domingo · propuesta técnica
 - 2026-12-07 · `garminconnect` >=0.3.22,<0.4: tokens propios en `~/.garminconnect/garmin_tokens.json`; en Actions irán como JSON en el secreto `GARMINTOKENS` · la 0.3 dejó garth · técnico
 - 2026-12-07 · Si Garmin no tiene datos (reloj descargado o sin sincronizar) los campos llegan `null`, no 0: el programa debe decirlo y no reportar "0 pasos" · visto en pruebas · técnico
+- 2026-12-07 · Meta de sueño = "sleep need" de Garmin (se lee cada día; hoy 8 h) · usuario
 
 ## Preguntas abiertas
-- ¿Meta de sueño propia o usar el "sleep need" de Garmin (hoy 8 h)?
 - Hora de la alarma y ciudad para el clima.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar?
 - Voz exacta en-US de Chirp 3 HD.
