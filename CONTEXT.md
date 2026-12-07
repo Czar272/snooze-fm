@@ -56,7 +56,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - `garminconnect` y `ytmusicapi` son no oficiales: pueden romperse si Garmin/Google cambian algo.
 - El sueño se cierra al despertar y tarda en sincronizar: puede no estar listo para la parte B.
 - GitHub Actions puede tardar 30 s–2 min en arrancar.
-- Abrir URLs/apps desde una automatización con el teléfono bloqueado pide desbloqueo (probado 2026-12-07; iOS no tiene ajuste para saltarlo). Solución: el atajo empieza con lo que funciona bloqueado (disparar parte B y reproducir parte A) y abre YouTube Music después, cuando ya se desbloqueó con Face ID.
+- Abrir URLs/apps desde una automatización con el teléfono bloqueado pide desbloqueo (probado 2026-12-07; iOS no tiene ajuste para saltarlo). Solución: el atajo empieza con lo que funciona bloqueado (disparar parte B y reproducir parte A) y abre YouTube Music después, cuando ya se desbloqueó con Face ID. "Play Sound" y "Play/Pause" sí funcionan bloqueado (probado 2026-12-07), lo que permite una mejora futura: precargar la canción la noche anterior.
 - Credenciales siempre como secretos de GitHub, nunca en el repo. Los audios contienen datos personales (sueño, metas): rutas no adivinables.
 - Usuario trabaja en Windows + WSL (sin Mac).
 
@@ -80,6 +80,5 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 ## Preguntas abiertas
 - Metas físicas concretas (días de ejercicio/semana, pasos, calorías diarias o semanales): por definir; revisar qué metas expone Garmin Connect.
 - Hora de la alarma y ciudad para el clima.
-- ¿"Play Sound" y "Play/Pause" funcionan con el teléfono bloqueado?
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar?
 - Voz exacta en-US de Chirp 3 HD.

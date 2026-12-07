@@ -4,8 +4,8 @@
 ## Fase 0 — Pruebas técnicas (hito: cada pieza riesgosa probada por separado)
 - [x] Probar que Atajos baja el volumen de YouTube Music con "Leer texto", "Play Sound" y la automatización de alarma
 - [x] Probar la automatización de alarma con el teléfono bloqueado → NO abre YouTube Music sin desbloquear (2026-12-07)
-- [ ] Probar "Play Sound" con el teléfono bloqueado (¿suena sin desbloquear?)
-- [ ] Probar "Play/Pause" con el teléfono bloqueado cuando YouTube Music fue la última app en sonar
+- [x] Probar "Play Sound" con el teléfono bloqueado → funciona (2026-12-07)
+- [x] Probar "Play/Pause" con el teléfono bloqueado cuando YouTube Music fue la última app en sonar → funciona (2026-12-07)
 - [ ] Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño
 - [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar
 - [ ] Autenticar `ytmusicapi` y leer la playlist "Wake Up"
@@ -45,6 +45,7 @@
 - [ ] Dividir el audio en "programa" y "salida" (~10 s)
 - [ ] Atajo: abrir URL → pausar → programa → reanudar canción → salida con ducking
 - [ ] Ajustar duraciones y transición hasta que se sienta natural
+- [ ] (Mejora) Precarga nocturna: automatización al conectar el cargador abre la canción del día y la pausa, para que la mañana sea 100% sin desbloquear (requiere elegir la canción antes de dormir)
 - [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
 
 ## Fase 4 — El show (hito: un programa con dos locutores)
@@ -57,4 +58,4 @@
 - [ ] Mencionar fechas límite y avances en el programa
 
 ## Siguiente tarea
-Probar "Play Sound" con el teléfono bloqueado.
+Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño.
