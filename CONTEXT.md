@@ -81,6 +81,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · `garminconnect` >=0.3.22,<0.4: tokens propios en `~/.garminconnect/garmin_tokens.json`; en Actions irán como JSON en el secreto `GARMINTOKENS` · la 0.3 dejó garth · técnico
 - 2026-12-07 · Si Garmin no tiene datos (reloj descargado o sin sincronizar) los campos llegan `null`, no 0: el programa debe decirlo y no reportar "0 pasos" · visto en pruebas · técnico
 - 2026-12-07 · Meta de sueño = "sleep need" de Garmin (se lee cada día; hoy 8 h) · usuario
+- 2026-12-07 · `ytmusicapi` con autenticación de navegador (cookies en `secrets/ytmusic_browser.json`; en Actions, secreto `YTMUSIC_AUTH`), no OAuth · el OAuth de ytmusicapi falla desde 2025 (issues #813, #921) · técnico
 
 ## Preguntas abiertas
 - Hora de la alarma y ciudad para el clima.
