@@ -56,7 +56,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - `garminconnect` y `ytmusicapi` son no oficiales: pueden romperse si Garmin/Google cambian algo.
 - El sueño se cierra al despertar y tarda en sincronizar: puede no estar listo para la parte B.
 - GitHub Actions puede tardar 30 s–2 min en arrancar.
-- Abrir URLs desde una automatización con el teléfono bloqueado puede pedir desbloqueo (por probar).
+- Abrir URLs/apps desde una automatización con el teléfono bloqueado pide desbloqueo (probado 2026-12-07; iOS no tiene ajuste para saltarlo). Solución: el atajo empieza con lo que funciona bloqueado (disparar parte B y reproducir parte A) y abre YouTube Music después, cuando ya se desbloqueó con Face ID.
 - Credenciales siempre como secretos de GitHub, nunca en el repo. Los audios contienen datos personales (sueño, metas): rutas no adivinables.
 - Usuario trabaja en Windows + WSL (sin Mac).
 
@@ -75,10 +75,11 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · Efecto radio con Atajos (ducking probado y funciona) · gratis, sin app · usuario
 - 2026-12-07 · Alarma del iPhone, no alarmas en app propia · fiabilidad · propuesta técnica, aceptada
 - 2026-12-07 · Nombre: snooze-fm · usuario
+- 2026-12-07 · Desbloquear el teléfono al apagar la alarma es aceptable; el atajo se ordena para que lo que necesita desbloqueo vaya después de la parte A · usuario
 
 ## Preguntas abiertas
 - Metas físicas concretas (días de ejercicio/semana, pasos, calorías diarias o semanales): por definir; revisar qué metas expone Garmin Connect.
 - Hora de la alarma y ciudad para el clima.
-- ¿Funciona la automatización con el teléfono bloqueado?
+- ¿"Play Sound" y "Play/Pause" funcionan con el teléfono bloqueado?
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar?
 - Voz exacta en-US de Chirp 3 HD.

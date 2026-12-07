@@ -3,7 +3,9 @@
 
 ## Fase 0 — Pruebas técnicas (hito: cada pieza riesgosa probada por separado)
 - [x] Probar que Atajos baja el volumen de YouTube Music con "Leer texto", "Play Sound" y la automatización de alarma
-- [ ] Probar la automatización de alarma con el teléfono bloqueado (¿abre la URL sin desbloquear?)
+- [x] Probar la automatización de alarma con el teléfono bloqueado → NO abre YouTube Music sin desbloquear (2026-12-07)
+- [ ] Probar "Play Sound" con el teléfono bloqueado (¿suena sin desbloquear?)
+- [ ] Probar "Play/Pause" con el teléfono bloqueado cuando YouTube Music fue la última app en sonar
 - [ ] Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño
 - [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar
 - [ ] Autenticar `ytmusicapi` y leer la playlist "Wake Up"
@@ -55,4 +57,4 @@
 - [ ] Mencionar fechas límite y avances en el programa
 
 ## Siguiente tarea
-Probar la automatización de alarma con el teléfono bloqueado.
+Probar "Play Sound" con el teléfono bloqueado.
