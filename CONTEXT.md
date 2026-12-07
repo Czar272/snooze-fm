@@ -1,0 +1,84 @@
+# snooze-fm
+> Radio despertador personal: al apagar la alarma del iPhone, una locutora en inglés te da tu resumen matutino (sueño, metas, agenda, clima, dato curioso) y te deja con una canción de tu playlist.
+
+Tipo: software (proyecto personal) · Creado: 2026-12-07 · Estado: idea definida
+
+## Problema y porqué
+Estar al tanto de las metas físicas (ejercicio, pasos, calorías) sin tener que abrir apps, y empezar el día con ánimo: feliz, riéndose un poco y con un dato curioso para pensar o investigar más.
+
+## Usuario / cliente
+Uso personal: Cesar, iPhone 16 Pro Max, Garmin Forerunner 165, YouTube Music, en Guatemala.
+
+## Propuesta de valor (qué lo hace distinto)
+No lee números: los interpreta como una locutora de radio matutina que te conoce. Ejemplo: "te faltan 6,800 calorías para las 21k de la semana; repártelas en ~1,700 diarias o métele un día doble". Tono alegre, con humor, con entrada de radio a la canción (juego de palabras con título/coro/artista, de vez en cuando un dato curioso corto).
+
+## Éxito: cómo se mide
+- (propuesta técnica) Se escucha casi todas las mañanas sin saltarlo.
+- (propuesta técnica) Ayuda a cumplir la meta semanal de calorías/ejercicio.
+
+## Metas · No-metas · Anti-metas
+- Metas: resumen diario hablado de ~2 min en inglés; datos de Garmin interpretados frente a metas; canción elegida según los datos; efecto de radio (la canción entra mientras la locutora aún habla).
+- No-metas: edición de buenas noches; envío por Telegram.
+- Anti-metas (propuesta técnica): que se vuelva repetitivo; que dé números equivocados; que requiera mantenimiento constante; que la alarma deje de sonar por depender de la app.
+
+## Alcance de la primera versión
+Programa diario en dos partes:
+- **Parte A (generada a medianoche):** saludo, clima, calendario (hoy / semana los lunes), efeméride ("On this day"), palabra del día en inglés, dato curioso, elección de canción, cierre/presentación.
+- **Parte B (generada al apagar la alarma):** sueño de anoche (aún no existe a medianoche), pasos/calorías/ejercicio de ayer frente a metas.
+- Canción de una sola playlist "Wake Up" en YouTube Music, elegida por Claude según los datos.
+- Memoria para no repetir canciones, chistes, datos y palabras.
+- Ediciones especiales de lunes (semana que empieza) y domingo (cierre de semana).
+- Música de fondo libre de derechos bajo la voz (a prueba; se quita si no gusta).
+
+## Enfoque elegido (y alternativas descartadas con su razón)
+**Elegido — Opción A: todo en GitHub Actions + Atajos de iOS.**
+- Action nocturna (cron) genera la parte A; la parte B se dispara desde el atajo de la alarma (workflow_dispatch) y se genera mientras suena la A.
+- Datos: `garminconnect` (no oficial), Open-Meteo, Wikipedia "On this day", calendario por dirección secreta iCal (Google) o calendario público de iCloud.
+- Guion: API de Claude (Sonnet). Voz: Google Cloud TTS Chirp 3 HD, voz en-US, gratis (primer millón de caracteres/mes).
+- Música: `ytmusicapi` (no oficial) lee/edita la playlist "Wake Up".
+- Audios y feed de podcast en Cloudflare R2 (gratis, rutas no adivinables). Historial en JSON dentro del repo privado.
+- Efecto radio con Atajos: abrir URL de la canción → pausar → Play Sound (programa) → reanudar canción → Play Sound (salida de ~10 s). iOS baja la música mientras habla y la sube sola (probado el 2026-12-07).
+
+**Descartadas / aplazadas:**
+- Opción B (parte B en función serverless): solo si la parte B no llega a tiempo con Actions.
+- ElevenLabs ($6/mes): las voces de Google gustaron.
+- App nativa iOS como requisito del efecto radio: ya no hace falta gracias a Atajos.
+- Alarmas dentro de una app propia (AlarmKit): app instalada gratis caduca cada 7 días → riesgo de que no suene la alarma.
+- Descargar audio de YouTube para mezclarlo: viola condiciones de YouTube.
+
+## Modelo de negocio (si aplica)
+No aplica. Presupuesto: ~$0.40/mes (solo API de Claude). Tope aceptado: $10/mes.
+
+## Referentes y competencia
+Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin Connect / athletedata (descartado por ser suscripción).
+
+## Restricciones y riesgos
+- `garminconnect` y `ytmusicapi` son no oficiales: pueden romperse si Garmin/Google cambian algo.
+- El sueño se cierra al despertar y tarda en sincronizar: puede no estar listo para la parte B.
+- GitHub Actions puede tardar 30 s–2 min en arrancar.
+- Abrir URLs desde una automatización con el teléfono bloqueado puede pedir desbloqueo (por probar).
+- Credenciales siempre como secretos de GitHub, nunca en el repo. Los audios contienen datos personales (sueño, metas): rutas no adivinables.
+- Usuario trabaja en Windows + WSL (sin Mac).
+
+## Decisiones tomadas (fecha · decisión · razón · quién)
+- 2026-12-07 · Opción B (proyecto propio) en vez de suscripción athletedata · no pagar suscripción · usuario
+- 2026-12-07 · Tono alegre con humor, foco en metas físicas y ánimo · objetivo del proyecto · usuario
+- 2026-12-07 · Metas: de Garmin Connect si existen; si no, `metas.yaml` · Garmin no tiene meta semanal de calorías · propuesta técnica, aceptada
+- 2026-12-07 · Guion con API de Claude · presupuesto < $10/mes · usuario
+- 2026-12-07 · Voz Google Chirp 3 HD (gratis) en vez de ElevenLabs · le gustaron las voces · usuario
+- 2026-12-07 · Programa en inglés, ~2 min · preferencia · usuario
+- 2026-12-07 · La canción entra en los últimos ~10 s mientras la locutora habla · evitar el corte que rompe el mood · usuario
+- 2026-12-07 · Presentación de canción: juego de palabras; dato curioso corto de vez en cuando (propuesta: 1–2 por semana, solo datos seguros) · usuario
+- 2026-12-07 · Una sola playlist "Wake Up"; Claude elige según datos · usuario
+- 2026-12-07 · Arquitectura opción A (todo en GitHub Actions, programa en dos partes) · simple y gratis · propuesta técnica, aceptada
+- 2026-12-07 · Calendario incluido desde fase 1 · usuario
+- 2026-12-07 · Efecto radio con Atajos (ducking probado y funciona) · gratis, sin app · usuario
+- 2026-12-07 · Alarma del iPhone, no alarmas en app propia · fiabilidad · propuesta técnica, aceptada
+- 2026-12-07 · Nombre: snooze-fm · usuario
+
+## Preguntas abiertas
+- Metas físicas concretas (días de ejercicio/semana, pasos, calorías diarias o semanales): por definir; revisar qué metas expone Garmin Connect.
+- Hora de la alarma y ciudad para el clima.
+- ¿Funciona la automatización con el teléfono bloqueado?
+- ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar?
+- Voz exacta en-US de Chirp 3 HD.

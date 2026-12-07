@@ -1,0 +1,8 @@
+.env
+*.env
+secrets/
+__pycache__/
+.venv/
+*.mp3
+*.wav
+out/
