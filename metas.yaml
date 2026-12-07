@@ -1,0 +1,18 @@
+# Metas físicas de snooze-fm (definidas por Cesar el 2026-12-07).
+# Las que dicen "garmin" se leen de Garmin Connect cada día; el resto son fijas aquí.
+# La semana va de lunes a domingo (como las ediciones especiales).
+
+semana_empieza: lunes
+
+pasos:
+  diaria: 10000          # fija; se ignora la meta automática de Garmin (MY_AUTO)
+
+calorias:
+  tipo: totales          # activas + metabolismo basal (totalKilocalories de Garmin)
+  semanal: 21000         # ≈ 3,000 kcal/día
+
+ejercicio:
+  dias_por_semana: 4     # días con al menos una actividad registrada en Garmin
+
+minutos_intensidad:
+  semanal: garmin        # hoy 150; los vigorosos cuentan doble (regla de Garmin)

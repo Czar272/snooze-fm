@@ -6,8 +6,8 @@
 - [x] Probar la automatización de alarma con el teléfono bloqueado → NO abre YouTube Music sin desbloquear (2026-12-07)
 - [x] Probar "Play Sound" con el teléfono bloqueado → funciona (2026-12-07)
 - [x] Probar "Play/Pause" con el teléfono bloqueado cuando YouTube Music fue la última app en sonar → funciona (2026-12-07)
-- [ ] Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño
-- [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar
+- [x] Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño (2026-12-07; tokens en ~/.garminconnect)
+- [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar (`scripts/medir_sueno.py`)
 - [ ] Autenticar `ytmusicapi` y leer la playlist "Wake Up"
 - [ ] Crear la playlist "Wake Up" en YouTube Music con el banco de canciones
 - [ ] Crear proyecto de Google Cloud, activar Text-to-Speech, alerta de presupuesto de $1 y elegir la voz en-US de Chirp 3 HD
@@ -34,7 +34,7 @@
 - [ ] Prueba de una semana completa
 
 ## Fase 2 — Motivación inteligente (hito: el programa te habla de tus metas y progreso)
-- [ ] Definir metas y crear `metas.yaml` (leer de Garmin Connect las que existan)
+- [x] Definir metas y crear `metas.yaml` (leer de Garmin Connect las que existan) (2026-12-07)
 - [ ] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta"
 - [ ] Ejercicio según el clima
 - [ ] Rachas (días seguidos cumpliendo metas)
@@ -58,4 +58,4 @@
 - [ ] Mencionar fechas límite y avances en el programa
 
 ## Siguiente tarea
-Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño.
+Medir cuánto tarda el sueño en aparecer en Garmin tras despertar: correr `scripts/medir_sueno.py` la mañana del 2026-12-08.
