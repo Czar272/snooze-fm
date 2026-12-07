@@ -76,9 +76,13 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · Alarma del iPhone, no alarmas en app propia · fiabilidad · propuesta técnica, aceptada
 - 2026-12-07 · Nombre: snooze-fm · usuario
 - 2026-12-07 · Desbloquear el teléfono al apagar la alarma es aceptable; el atajo se ordena para que lo que necesita desbloqueo vaya después de la parte A · usuario
+- 2026-12-07 · Metas propias en `metas.yaml`: 10,000 pasos/día fijos (no la meta automática de Garmin), 21,000 kcal totales/semana, 4 días de ejercicio/semana; minutos de intensidad se leen de Garmin (150/semana) · Garmin solo expone pasos (automática), intensidad, pisos e hidratación · usuario
+- 2026-12-07 · Semana de lunes a domingo para metas semanales · coincide con ediciones de lunes/domingo · propuesta técnica
+- 2026-12-07 · `garminconnect` >=0.3.22,<0.4: tokens propios en `~/.garminconnect/garmin_tokens.json`; en Actions irán como JSON en el secreto `GARMINTOKENS` · la 0.3 dejó garth · técnico
+- 2026-12-07 · Si Garmin no tiene datos (reloj descargado o sin sincronizar) los campos llegan `null`, no 0: el programa debe decirlo y no reportar "0 pasos" · visto en pruebas · técnico
 
 ## Preguntas abiertas
-- Metas físicas concretas (días de ejercicio/semana, pasos, calorías diarias o semanales): por definir; revisar qué metas expone Garmin Connect.
+- ¿Meta de sueño propia o usar el "sleep need" de Garmin (hoy 8 h)?
 - Hora de la alarma y ciudad para el clima.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar?
 - Voz exacta en-US de Chirp 3 HD.
