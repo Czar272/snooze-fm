@@ -107,6 +107,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Canción: el código descarta las no disponibles, las que sonaron en la ventana (la mitad de la playlist en días, máx. 60) y los artistas de los últimos 3 días; baraja con la fecha como semilla y pasa 8 candidatas al guion, que elige según el día; si el guion falla, la primera · reglas duras en código, criterio de ánimo en el modelo · Claude
 - 2026-12-08 · La canción se elige en la parte A (de noche), no en la B · la parte B queda corta y rápida, y deja abierta la precarga nocturna de la canción (IDEAS) · Claude
 - 2026-12-08 · Memoria anti-repetición en el bucket privado (`memoria/memoria.json`), no en el repo; se poda a 400 días · las Actions la escriben cada noche y mañana: en el repo generaría commits diarios que chocan con nuestros cambios · Claude (cambia la decisión inicial de guardarla en el repo)
+- 2026-12-08 · Calendario: calendarios Home y Work (en ese orden en ICAL_URLS); se expanden eventos repetidos, se ignoran los cancelados y solo se pasan título, hora, lugar y calendario (nunca notas); hoy + próximos días hasta el domingo (el domingo, la semana siguiente); si un calendario falla se sigue con los demás sin mostrar su URL · Claude
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas

@@ -19,7 +19,7 @@
 - [x] Estructura del proyecto en Python y secretos en GitHub
 - [x] Colector Garmin: pasos, calorías, ejercicio de ayer y sueño de anoche (2026-12-08; `snooze/colector_garmin.py`, ver con `scripts/ver_garmin.py`)
 - [x] Colector de clima (Open-Meteo) (2026-12-08; `snooze/colector_clima.py`, Ciudad de Guatemala, bloques mañana/tarde/noche)
-- [ ] Colector de calendario (enlace público de iCloud, guardado como secreto): hoy y semana
+- [ ] Colector de calendario (enlace público de iCloud, guardado como secreto): hoy y semana — código listo (`snooze/colector_calendario.py`, secreto ICAL_URLS); falta verificar con eventos reales: Home da 400 y Work llega vacío (2026-12-08)
 - [x] Colector "On this day" (Wikipedia) y palabra del día (2026-12-08; `snooze/colector_efemerides.py`, `snooze/colector_palabra.py` con Merriam-Webster)
 - [x] Elección de canción de la playlist "Wake Up" según datos (2026-12-08; `snooze/cancion.py`: el código filtra y pasa 8 candidatas, el guion elige)
 - [x] Memoria anti-repetición (canciones, chistes, datos, palabras) en JSON (2026-12-08; `snooze/memoria.py`, en el bucket privado)
