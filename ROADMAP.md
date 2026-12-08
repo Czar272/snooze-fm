@@ -25,9 +25,9 @@
 - [x] Memoria anti-repetición (canciones, chistes, datos, palabras) en JSON (2026-12-08; `snooze/memoria.py`, en el bucket privado)
 - [x] Prompt de locutora: tono radio matutina, humor, cuentas útiles, entrada a la canción (2026-12-08; `prompts/locutora.md` + `snooze/guion.py`, vista previa con `scripts/ver_guion.py --audio`; falta ajustar con la opinión de Cesar)
 - [ ] Ediciones especiales de lunes y domingo
-- [ ] Generación de voz con Google TTS y respaldo si falla
+- [x] Generación de voz con Google TTS y respaldo si falla (2026-12-08; `snooze/programa.py`: voz del día → Zephyr; si falla Claude, parte A corta de respaldo)
 - [ ] Música de fondo libre de derechos bajo la voz (a prueba)
-- [ ] Action nocturna: parte A → Cloud Storage
+- [x] Action nocturna: parte A → Cloud Storage (2026-12-08; `.github/workflows/parte_a.yml`, 2:17 y 3:47 Guatemala; probada en Actions: 34 s)
 - [ ] Action de la mañana (workflow_dispatch): parte B → Cloud Storage
 - [ ] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción
 - [ ] Mensaje de respaldo si el sueño aún no está sincronizado

@@ -56,6 +56,8 @@ def medir(g: SesionGarmin, intervalo: float) -> None:
         hoy = objetivo
         ahora = datetime.now(timezone.utc)
         try:
+            if g.recargar_si_cambio():  # la Action nocturna también usa Garmin
+                print(f"{datetime.now():%H:%M} tokens recargados del bucket")
             dto = g.api.get_sleep_data(hoy).get("dailySleepDTO") or {}
             g.sincronizar()  # si los tokens rotaron, subirlos ya
         except Exception as e:  # noqa: BLE001 — red caída, token, etc.: reintentar
