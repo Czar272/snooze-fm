@@ -42,7 +42,7 @@
 - [ ] Feed de podcast privado con los programas en Cloud Storage
 
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
-- [ ] Dividir el audio en "programa" y "salida" (~10 s)
+- [x] Dividir el audio en "programa" y "salida" (~10 s) (2026-12-08; probado en el iPhone: la salida = las 2 últimas frases de la parte B, ~8 s, suena encima de la canción con ducking)
 - [ ] Atajo: abrir URL → pausar → programa → reanudar canción → salida con ducking
 - [ ] Ajustar duraciones y transición hasta que se sienta natural
 - [ ] (Mejora) Precarga nocturna: automatización al conectar el cargador abre la canción del día y la pausa, para que la mañana sea 100% sin desbloquear (requiere elegir la canción antes de dormir)
