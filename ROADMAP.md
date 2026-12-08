@@ -12,7 +12,7 @@
 - [x] Crear la playlist "Wake Up" en YouTube Music con el banco de canciones (ya existía: 500 canciones)
 - [x] Crear proyecto de Google Cloud, activar Text-to-Speech, alerta de presupuesto de $1 y elegir la voz en-US de Chirp 3 HD (2026-12-07; 6 voces al azar, ver config.yaml)
 - [x] Crear cuenta en la Console de Anthropic y recargar saldo mínimo (2026-12-08; espacio de trabajo "Snooze FM", local vía `ant auth login`)
-- [ ] Crear bucket en Cloudflare R2 con acceso por rutas no adivinables
+- [ ] Crear bucket en Google Cloud Storage (us-central1) con acceso por rutas no adivinables
 - [ ] Medir cuánto tarda en arrancar una GitHub Action disparada desde Atajos (workflow_dispatch)
 
 ## Fase 1 — El despertador funciona (hito: una mañana completa sonando sola al apagar la alarma)
@@ -27,8 +27,8 @@
 - [ ] Ediciones especiales de lunes y domingo
 - [ ] Generación de voz con Google TTS y respaldo si falla
 - [ ] Música de fondo libre de derechos bajo la voz (a prueba)
-- [ ] Action nocturna: parte A → R2
-- [ ] Action de la mañana (workflow_dispatch): parte B → R2
+- [ ] Action nocturna: parte A → Cloud Storage
+- [ ] Action de la mañana (workflow_dispatch): parte B → Cloud Storage
 - [ ] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción
 - [ ] Mensaje de respaldo si el sueño aún no está sincronizado
 - [ ] Prueba de una semana completa
@@ -39,7 +39,7 @@
 - [ ] Ejercicio según el clima
 - [ ] Rachas (días seguidos cumpliendo metas)
 - [ ] Atajo 👍/👎 para calificar la canción y usarlo en la elección
-- [ ] Feed de podcast privado con los programas en R2
+- [ ] Feed de podcast privado con los programas en Cloud Storage
 
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
 - [ ] Dividir el audio en "programa" y "salida" (~10 s)
@@ -59,4 +59,4 @@
 
 ## Siguiente tarea
 Medir si abrir Garmin Connect al despertar acelera la sincronización del sueño: correr `scripts/medir_sueno.py` de noche y abrir la app al despertar.
-Mientras: crear bucket en Cloudflare R2 con acceso por rutas no adivinables.
+Mientras: crear bucket en Google Cloud Storage con acceso por rutas no adivinables.

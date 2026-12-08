@@ -7,7 +7,7 @@ Fecha: 2026-12-07 (precios consultados en esa fecha; verificar antes de pagar)
 | Guion | API de Claude, Sonnet 5 ($2/$10 por millón de tokens entrada/salida); ~3k entrada + ~800 salida/día | ~$0.40 |
 | Voz | Google Cloud TTS Chirp 3 HD: primer millón de caracteres/mes gratis, luego $30/millón | $0 |
 | Alternativa voz | ElevenLabs Starter ~$6/mes, 30k créditos (Flash/Turbo = 0.5 crédito/carácter ≈ 60k caracteres) | descartado |
-| Actions, Open-Meteo, Wikipedia, R2 | capas gratuitas | $0 |
+| Actions, Open-Meteo, Wikipedia, Cloud Storage | capas gratuitas (GCS: 5 GB en us-central1/us-east1/us-west1) | $0 |
 
 - La API de Claude se paga aparte del plan de claude.ai (saldo prepagado en la Console).
 - Google TTS requiere facturación activa: poner alerta de presupuesto de $1.
