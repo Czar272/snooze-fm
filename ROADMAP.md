@@ -21,8 +21,8 @@
 - [x] Colector de clima (Open-Meteo) (2026-12-08; `snooze/colector_clima.py`, Ciudad de Guatemala, bloques mañana/tarde/noche)
 - [ ] Colector de calendario (enlace público de iCloud, guardado como secreto): hoy y semana
 - [x] Colector "On this day" (Wikipedia) y palabra del día (2026-12-08; `snooze/colector_efemerides.py`, `snooze/colector_palabra.py` con Merriam-Webster)
-- [ ] Elección de canción de la playlist "Wake Up" según datos
-- [ ] Memoria anti-repetición (canciones, chistes, datos, palabras) en JSON
+- [x] Elección de canción de la playlist "Wake Up" según datos (2026-12-08; `snooze/cancion.py`: el código filtra y pasa 8 candidatas, el guion elige)
+- [x] Memoria anti-repetición (canciones, chistes, datos, palabras) en JSON (2026-12-08; `snooze/memoria.py`, en el bucket privado)
 - [ ] Prompt de locutora: tono radio matutina, humor, cuentas útiles, entrada a la canción
 - [ ] Ediciones especiales de lunes y domingo
 - [ ] Generación de voz con Google TTS y respaldo si falla

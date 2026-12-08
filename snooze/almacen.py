@@ -4,6 +4,7 @@ Credenciales: en Actions, la federación con GitHub (sin llaves); en local,
 `gcloud auth application-default login`.
 """
 
+import json
 from functools import cache
 from pathlib import Path
 
@@ -33,6 +34,17 @@ def descargar_privado(ruta: str, destino: Path) -> bool:
 
 def subir_privado(origen: Path, ruta: str) -> None:
     _blob(requerida("PRIVATE_BUCKET"), ruta).upload_from_filename(str(origen))
+
+
+def leer_json_privado(ruta: str):
+    """JSON del bucket privado, o None si no existe."""
+    blob = _blob(requerida("PRIVATE_BUCKET"), ruta)
+    return json.loads(blob.download_as_text(encoding="utf-8")) if blob.exists() else None
+
+
+def escribir_json_privado(ruta: str, datos) -> None:
+    _blob(requerida("PRIVATE_BUCKET"), ruta).upload_from_string(
+        json.dumps(datos, ensure_ascii=False, indent=1), content_type="application/json")
 
 
 def subir_audio(origen: Path, nombre: str) -> str:
