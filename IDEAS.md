@@ -18,7 +18,7 @@
 - Conexión de Claude con Apple Salud: solo disponible en EE. UU. y no trae estrés/Body Battery.
 - Descargar audio de YouTube para mezclarlo: viola condiciones de YouTube.
 - Cloudflare R2 para los audios: cambiado a Google Cloud Storage (2026-12-08) para no abrir otra cuenta; R2 solo convendría si el volumen de descargas creciera mucho.
-- Parte B en función serverless (Vercel/Cloud Run): solo si GitHub Actions es demasiado lento por la mañana.
+- Parte B en función serverless (Vercel/Cloud Run): descartada el 2026-12-08, Actions arranca en ~10–15 s.
 
 ## Mejoras pendientes de evaluar
 - Quitar la música de fondo libre de derechos si no gusta.
