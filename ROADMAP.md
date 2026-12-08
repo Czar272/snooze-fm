@@ -29,7 +29,7 @@
 - [ ] Música de fondo libre de derechos bajo la voz (a prueba)
 - [x] Action nocturna: parte A → Cloud Storage (2026-12-08; `.github/workflows/parte_a.yml`, 2:17 y 3:47 Guatemala; probada en Actions: 34 s)
 - [x] Action de la mañana (workflow_dispatch): parte B → Cloud Storage (2026-12-08; `.github/workflows/parte_b.yml`; parte B lista ~32 s después del disparo)
-- [ ] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción
+- [x] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción (2026-12-08; atajo "Snooze FM" probado en el iPhone de punta a punta)
 - [x] Mensaje de respaldo si el sueño aún no está sincronizado (2026-12-08; la locutora lo dice y sugiere abrir Garmin Connect; sin Claude, `respaldo_parte_b`)
 - [ ] Prueba de una semana completa
 
