@@ -28,9 +28,9 @@
 - [x] Generación de voz con Google TTS y respaldo si falla (2026-12-08; `snooze/programa.py`: voz del día → Zephyr; si falla Claude, parte A corta de respaldo)
 - [ ] Música de fondo libre de derechos bajo la voz (a prueba)
 - [x] Action nocturna: parte A → Cloud Storage (2026-12-08; `.github/workflows/parte_a.yml`, 2:17 y 3:47 Guatemala; probada en Actions: 34 s)
-- [ ] Action de la mañana (workflow_dispatch): parte B → Cloud Storage
+- [x] Action de la mañana (workflow_dispatch): parte B → Cloud Storage (2026-12-08; `.github/workflows/parte_b.yml`; parte B lista ~32 s después del disparo)
 - [ ] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción
-- [ ] Mensaje de respaldo si el sueño aún no está sincronizado
+- [x] Mensaje de respaldo si el sueño aún no está sincronizado (2026-12-08; la locutora lo dice y sugiere abrir Garmin Connect; sin Claude, `respaldo_parte_b`)
 - [ ] Prueba de una semana completa
 
 ## Fase 2 — Motivación inteligente (hito: el programa te habla de tus metas y progreso)

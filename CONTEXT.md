@@ -115,6 +115,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Publicación: audios con nombre fijo (parte_a.mp3, parte_b.mp3, salida.mp3) + copia con fecha para el historial, y un manifiesto `hoy.json` (fecha, URLs, canción, `parte_b_fecha`) en la carpeta secreta del bucket público; el atajo solo necesita conocer la URL del manifiesto. Ficha del día (datos + guion + lo usado) en `fichas/AAAA-MM-DD.json` del bucket privado, para la app futura · el atajo no cambia día a día · técnico
 - 2026-12-08 · Cron de la parte A a las 2:17 y 3:47 (Guatemala); el segundo no hace nada si ya existe la de hoy. Si falla Garmin o un colector, el programa sale sin ese dato; si falla Claude, sale una parte A corta de respaldo; si falla la voz del día, Zephyr · el cron de GitHub puede atrasarse o saltarse en horas pico, y el programa nunca debe quedarse mudo · técnico
 - 2026-12-08 · Sesiones largas de Garmin (medir_sueno) recargan los tokens del bucket si otro proceso los renovó · el refresh token rota: dos procesos con tokens distintos podrían invalidar la sesión · técnico
+- 2026-12-08 · Parte B medida en Actions: lista ~32 s después del disparo (arranque ~6 s, dependencias ~10 s, datos + guion + voz ~11 s); la parte A dura ~1.5 min · margen de sobra · técnico
+- 2026-12-08 · Atajo final: dispara la parte B, reproduce la A solo si `hoy.json` es de hoy, espera (hasta ~90 s) a que `parte_b_fecha` sea hoy, reproduce B, abre la canción del manifiesto y suena el cierre encima; si la B no llega, abre la canción igual · técnico
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas
