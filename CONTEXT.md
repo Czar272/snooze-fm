@@ -88,4 +88,4 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 
 ## Preguntas abiertas
 - Hora de la alarma y ciudad para el clima.
-- ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Sin intervención ~50 min (análisis del export de Garmin, 2026-12-08). Falta probar si abrir Garmin Connect al despertar fuerza la sincronización.
+- ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
