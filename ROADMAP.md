@@ -12,7 +12,7 @@
 - [x] Crear la playlist "Wake Up" en YouTube Music con el banco de canciones (ya existía: 500 canciones)
 - [x] Crear proyecto de Google Cloud, activar Text-to-Speech, alerta de presupuesto de $1 y elegir la voz en-US de Chirp 3 HD (2026-12-07; 6 voces al azar, ver config.yaml)
 - [x] Crear cuenta en la Console de Anthropic y recargar saldo mínimo (2026-12-08; espacio de trabajo "Snooze FM", local vía `ant auth login`)
-- [ ] Crear bucket en Google Cloud Storage (us-central1) con acceso por rutas no adivinables
+- [x] Crear bucket en Google Cloud Storage (us-central1) con acceso por rutas no adivinables (2026-12-08; nombre y carpeta secreta en .env: AUDIO_BUCKET, AUDIO_PREFIX)
 - [ ] Medir cuánto tarda en arrancar una GitHub Action disparada desde Atajos (workflow_dispatch)
 
 ## Fase 1 — El despertador funciona (hito: una mañana completa sonando sola al apagar la alarma)
@@ -59,4 +59,4 @@
 
 ## Siguiente tarea
 Medir si abrir Garmin Connect al despertar acelera la sincronización del sueño: correr `scripts/medir_sueno.py` de noche y abrir la app al despertar.
-Mientras: crear bucket en Google Cloud Storage con acceso por rutas no adivinables.
+Mientras: medir cuánto tarda en arrancar una GitHub Action disparada desde Atajos (workflow_dispatch).
