@@ -92,6 +92,10 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Bucket creado con gcloud: nombre con sufijo aleatorio y audios bajo una carpeta aleatoria de 32 caracteres (ambos solo en .env / secretos), sin soft delete (no ocupar espacio facturable), borrado automático a los 90 días (no guardar datos personales indefinidamente). Probado: ruta exacta 200 con `no-store`, listar 403, ruta inventada 404 · privacidad y capa gratis · técnico
 - 2026-12-08 · La parte B se queda en GitHub Actions (no hace falta función serverless) · arranca en ~10–15 s y la parte A dura ~2 min, margen de sobra · técnico
 - 2026-12-08 · El atajo dispara la Action con un token fine-grained (`snooze-fm-atajo`) limitado a este repo y a Actions: Read and write · permiso mínimo; ojo con su fecha de vencimiento · usuario
+- 2026-12-08 · Tokens de Garmin en un bucket privado de Cloud Storage (acceso público bloqueado); `snooze/garmin.py` los baja, y los vuelve a subir cuando rotan. Local y Actions usan el mismo archivo. Rotación probada: se renueva, se sube y una sesión nueva funciona · el refresh token rota · usuario
+- 2026-12-08 · Actions entra a Google por Workload Identity Federation (sin llaves): cuenta de servicio `snooze-fm-actions` con objectAdmin solo en los dos buckets; el proveedor solo acepta el repo Czar272/snooze-fm. La voz en Actions usa esa identidad (sin API key de TTS en GitHub) · ninguna credencial de Google guardada ni que caduque · técnico
+- 2026-12-08 · Secretos en GitHub: AUDIO_BUCKET, AUDIO_PREFIX, PRIVATE_BUCKET, ANTHROPIC_API_KEY; variables: GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT · técnico
+- 2026-12-08 · Voz del día sin estado: bloques de 6 días en orden aleatorio determinista (semilla = número de bloque); cada voz suena una vez por bloque y nunca repite la del día anterior · partes A y B coinciden sin guardar nada · técnico
 
 ## Preguntas abiertas
 - ¿El crédito mensual de $100 del plan Max aplica al uso de la API del espacio "Snooze FM"? (verificar en Billing)
