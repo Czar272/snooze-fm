@@ -99,6 +99,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · La Claude Console muestra saldo de USD 100 en la organización: el crédito del plan Max sí cubre la API. Llave `snooze-fm-actions` creada y probada desde Actions (listar modelos → 200) · usuario
 - 2026-12-08 · Alarma entre semana de 5:00 a 7:00, fines de semana desde las 6:00; clima de Ciudad de Guatemala (America/Guatemala, UTC-6) · el cron de la parte A debe dejarla lista antes de las 5:00 con margen para los retrasos del cron de Actions (que puede atrasarse o saltarse en horas pico) · usuario
 - 2026-12-08 · Colector Garmin: las cuentas (total semanal, cuánto falta, cuánto toca por día de hoy al domingo) se hacen en Python, no en el modelo; minutos de intensidad = moderados + 2×vigorosos de las estadísticas diarias; "día de ejercicio" = cualquier actividad registrada (caminar incluido); el lunes la semana anterior se da por cerrada (resumen) · el modelo se equivoca con números; regla de Garmin; coincide con metas.yaml · técnico
+- 2026-12-08 · Clima: pronóstico del día en bloques mañana/tarde/noche; la lluvia se decide por probabilidad (≥ 40 %) y el cielo por el código más frecuente del bloque, no por el código diario de Open-Meteo (que es el peor del día: daba "drizzle" con 2 % de lluvia) · evitar avisos falsos · técnico
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas
