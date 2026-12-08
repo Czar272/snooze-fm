@@ -49,19 +49,22 @@ jobs:
           import os
           from datetime import datetime, timezone
           def t(s): return datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
-          disparo = t(os.environ["DISPARADO"])
           creado = t(open("creado.txt").read())
           inicio = t(os.environ["INICIO"])
           listo = datetime.now(timezone.utc)
-          seg = lambda a, b: (b - a).total_seconds()
-          linea = (f"RESULTADO origen={os.environ['ORIGEN']} "
-                   f"cola={seg(disparo, creado):.0f}s arranque={seg(creado, inicio):.0f}s "
-                   f"dependencias={seg(inicio, listo):.0f}s TOTAL={seg(disparo, listo):.0f}s")
-          print(linea)
+          seg = lambda a, b: f"{(b - a).total_seconds():.0f}"
+          try:  # la fecha del atajo puede venir mal formateada: no tumbar la medición
+              disparo = t(os.environ["DISPARADO"])
+              cola, total = seg(disparo, creado), seg(disparo, listo)
+          except ValueError:
+              print(f"⚠ 'disparado' no es ISO 8601: {os.environ['DISPARADO']!r}")
+              cola, total = "?", f"?+{seg(creado, listo)}"
+          print(f"RESULTADO origen={os.environ['ORIGEN']} cola={cola}s "
+                f"arranque={seg(creado, inicio)}s dependencias={seg(inicio, listo)}s TOTAL={total}s")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write(f"### Tiempo de arranque\n\n| Tramo | Segundos |\n|---|---|\n"
-                      f"| Cola (disparo → run creado) | {seg(disparo, creado):.0f} |\n"
-                      f"| Arranque (run creado → primer paso) | {seg(creado, inicio):.0f} |\n"
-                      f"| Python + dependencias | {seg(inicio, listo):.0f} |\n"
-                      f"| **Total hasta listo** | **{seg(disparo, listo):.0f}** |\n")
+                      f"| Cola (disparo → run creado) | {cola} |\n"
+                      f"| Arranque (run creado → primer paso) | {seg(creado, inicio)} |\n"
+                      f"| Python + dependencias | {seg(inicio, listo)} |\n"
+                      f"| **Total hasta listo** | **{total}** |\n")
           EOF
