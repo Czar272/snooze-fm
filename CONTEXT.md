@@ -36,7 +36,7 @@ Programa diario en dos partes:
 - Datos: `garminconnect` (no oficial), Open-Meteo, Wikipedia "On this day", calendario por dirección secreta iCal (Google) o calendario público de iCloud.
 - Guion: API de Claude (Sonnet). Voz: Google Cloud TTS Chirp 3 HD, voz en-US, gratis (primer millón de caracteres/mes).
 - Música: `ytmusicapi` (no oficial) lee/edita la playlist "Wake Up".
-- Audios y feed de podcast en Cloudflare R2 (gratis, rutas no adivinables). Historial en JSON dentro del repo privado.
+- Audios y feed de podcast en Google Cloud Storage (bucket en us-central1, mismo proyecto que la voz; gratis, rutas no adivinables). Historial en JSON dentro del repo privado.
 - Efecto radio con Atajos: abrir URL de la canción → pausar → Play Sound (programa) → reanudar canción → Play Sound (salida de ~10 s). iOS baja la música mientras habla y la sube sola (probado el 2026-12-07).
 
 **Descartadas / aplazadas:**
@@ -86,6 +86,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · ~60 canciones duran más de 6 min (mezclas extendidas, máx. 14:36): no se excluyen; el programa termina al entrar la canción · Claude
 - 2026-12-07 · Voz: cada día una al azar entre Achernar, Aoede, Callirrhoe, Despina, Sulafat y Zephyr (Chirp 3 HD en-US), con la fecha como semilla y sin repetir la de ayer; respaldo Zephyr · variedad sin perder consistencia entre partes A y B · usuario + propuesta de Claude
 - 2026-12-08 · API de Claude en un espacio de trabajo propio "Snooze FM" con tope de gasto; en el PC se autentica con el CLI `ant` (`ant auth login`, sin llave en .env); GitHub Actions usará una API key aparte (`snooze-fm-actions`) como secreto · aislar gasto y poder revocar cada acceso por separado · usuario + propuesta de Claude
+- 2026-12-08 · Google Cloud Storage en vez de Cloudflare R2 para audios y feed · reusa el proyecto y la facturación de Google Cloud de la voz (una cuenta y credencial menos); la ventaja de R2 (salida de datos gratis) no pesa con ~3 MB/día · usuario + propuesta de Claude
+- 2026-12-08 · Configuración del bucket: región us-central1 (capa gratis), lectura pública solo con `roles/storage.legacyObjectReader` (leer sin listar), audios subidos con `Cache-Control: no-store` · que las rutas no adivinables no se puedan listar y que la parte B nunca llegue vieja por caché · Claude
 
 ## Preguntas abiertas
 - ¿El crédito mensual de $100 del plan Max aplica al uso de la API del espacio "Snooze FM"? (verificar en Billing)
