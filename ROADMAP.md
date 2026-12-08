@@ -7,7 +7,7 @@
 - [x] Probar "Play Sound" con el teléfono bloqueado → funciona (2026-12-07)
 - [x] Probar "Play/Pause" con el teléfono bloqueado cuando YouTube Music fue la última app en sonar → funciona (2026-12-07)
 - [x] Iniciar sesión con `garminconnect` y leer pasos, calorías, ejercicio y sueño (2026-12-07; tokens en ~/.garminconnect)
-- [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar (`scripts/medir_sueno.py`)
+- [ ] Medir cuánto tarda el sueño en aparecer en Garmin tras despertar (`scripts/medir_sueno.py`): sin intervención ~50 min (export, 2026-12-08); falta medir abriendo Garmin Connect al despertar
 - [x] Autenticar `ytmusicapi` y leer la playlist "Wake Up" (2026-12-07; cookies en secrets/, la lectura no las necesita)
 - [x] Crear la playlist "Wake Up" en YouTube Music con el banco de canciones (ya existía: 500 canciones)
 - [x] Crear proyecto de Google Cloud, activar Text-to-Speech, alerta de presupuesto de $1 y elegir la voz en-US de Chirp 3 HD (2026-12-07; 6 voces al azar, ver config.yaml)
@@ -58,5 +58,5 @@
 - [ ] Mencionar fechas límite y avances en el programa
 
 ## Siguiente tarea
-Medir cuánto tarda el sueño en aparecer en Garmin tras despertar: correr `scripts/medir_sueno.py` la mañana del 2026-12-08.
+Medir si abrir Garmin Connect al despertar acelera la sincronización del sueño: correr `scripts/medir_sueno.py` de noche y abrir la app al despertar.
 Mientras: crear cuenta en la Console de Anthropic y recargar saldo mínimo.
