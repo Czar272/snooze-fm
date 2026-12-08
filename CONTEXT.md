@@ -88,6 +88,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · API de Claude en un espacio de trabajo propio "Snooze FM" con tope de gasto; en el PC se autentica con el CLI `ant` (`ant auth login`, sin llave en .env); GitHub Actions usará una API key aparte (`snooze-fm-actions`) como secreto · aislar gasto y poder revocar cada acceso por separado · usuario + propuesta de Claude
 - 2026-12-08 · Google Cloud Storage en vez de Cloudflare R2 para audios y feed · reusa el proyecto y la facturación de Google Cloud de la voz (una cuenta y credencial menos); la ventaja de R2 (salida de datos gratis) no pesa con ~3 MB/día · usuario + propuesta de Claude
 - 2026-12-08 · Configuración del bucket: región us-central1 (capa gratis), lectura pública solo con `roles/storage.legacyObjectReader` (leer sin listar), audios subidos con `Cache-Control: no-store` · que las rutas no adivinables no se puedan listar y que la parte B nunca llegue vieja por caché · Claude
+- 2026-12-08 · Bucket creado con gcloud: nombre con sufijo aleatorio y audios bajo una carpeta aleatoria de 32 caracteres (ambos solo en .env / secretos), sin soft delete (no ocupar espacio facturable), borrado automático a los 90 días (no guardar datos personales indefinidamente). Probado: ruta exacta 200 con `no-store`, listar 403, ruta inventada 404 · privacidad y capa gratis · Claude
 
 ## Preguntas abiertas
 - ¿El crédito mensual de $100 del plan Max aplica al uso de la API del espacio "Snooze FM"? (verificar en Billing)
