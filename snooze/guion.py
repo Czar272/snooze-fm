@@ -8,6 +8,7 @@ Credenciales: en local, el perfil de `ant auth login`; en Actions, ANTHROPIC_API
 """
 
 import json
+from datetime import date
 from functools import cache
 
 import anthropic
@@ -94,3 +95,22 @@ def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
                f"Today's song:\n{_json(cancion)}\n\n"
                f"Data:\n{_json(datos)}")
     return _pedir(mensaje, ESQUEMA_PARTE_B)
+
+
+def respaldo_parte_a(datos: dict) -> dict:
+    """Parte A mínima sin Claude (si la API falla): saludo, clima y paso a la parte B."""
+    dia = date.fromisoformat(datos["fecha"])
+    frases = [f"Good morning, Cesar! It's {dia.strftime('%A, %B')} {dia.day}, and this is Snooze FM.",
+              "Our script writer overslept today, so this is the short version."]
+    clima = datos.get("clima")
+    if clima:
+        frases.append(f"In Guatemala City, expect {clima['temp_min']} to {clima['temp_max']} degrees"
+                      + (", with a chance of rain, so bring an umbrella." if clima["horas_con_lluvia_probable"]
+                         else ", and it looks dry."))
+    palabra = datos.get("palabra_del_dia")
+    if palabra and palabra.get("definicion"):
+        frases.append(f"Your word of the day is {palabra['palabra']}. It means: {palabra['definicion']}.")
+    frases.append("Now, let's see how you slept.")
+    cands = datos.get("candidatas_cancion") or []
+    return {"guion": " ".join(frases), "cancion_id": cands[0]["id"] if cands else "",
+            "efemeride": "", "chistes": [], "dato_curioso": "", "_uso": {"respaldo": True}}
