@@ -43,6 +43,24 @@ class SesionGarmin:
             almacen.subir_privado(self._archivo, RUTA_TOKENS)
             self._huella = huella
 
+    def recargar_si_cambio(self) -> bool:
+        """Para sesiones largas (medir_sueno): si otro proceso (p. ej. la Action nocturna)
+        renovó los tokens y subió unos nuevos, usarlos en vez de los viejos, que ya no
+        sirven para renovar (el refresh token rota). Devuelve True si recargó."""
+        self.sincronizar()  # primero subir los propios, si cambiaron
+        nuevo = self._dir / "garmin_tokens.bucket.json"
+        if not almacen.descargar_privado(RUTA_TOKENS, nuevo):
+            return False
+        if hashlib.sha256(nuevo.read_bytes()).hexdigest() == self._huella:
+            nuevo.unlink()
+            return False
+        nuevo.replace(self._archivo)
+        self._huella = self._leer_huella()
+        self.api = Garmin()
+        self.api.login(str(self._dir))
+        self.sincronizar()
+        return True
+
     def __exit__(self, *_exc) -> None:
         try:
             self.sincronizar()
