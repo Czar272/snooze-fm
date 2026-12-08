@@ -85,7 +85,9 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-07 · La playlist "Wake up" es pública (500 canciones, 272 artistas; soul/funk, rock en español, disco/house): el programa la lee SIN autenticación; las cookies solo se usarán para modificarla (👍/👎, Fase 2) · menos piezas que caducan · propuesta de Claude
 - 2026-12-07 · ~60 canciones duran más de 6 min (mezclas extendidas, máx. 14:36): no se excluyen; el programa termina al entrar la canción · Claude
 - 2026-12-07 · Voz: cada día una al azar entre Achernar, Aoede, Callirrhoe, Despina, Sulafat y Zephyr (Chirp 3 HD en-US), con la fecha como semilla y sin repetir la de ayer; respaldo Zephyr · variedad sin perder consistencia entre partes A y B · usuario + propuesta de Claude
+- 2026-12-08 · API de Claude en un espacio de trabajo propio "Snooze FM" con tope de gasto; en el PC se autentica con el CLI `ant` (`ant auth login`, sin llave en .env); GitHub Actions usará una API key aparte (`snooze-fm-actions`) como secreto · aislar gasto y poder revocar cada acceso por separado · usuario + propuesta de Claude
 
 ## Preguntas abiertas
+- ¿El crédito mensual de $100 del plan Max aplica al uso de la API del espacio "Snooze FM"? (verificar en Billing)
 - Hora de la alarma y ciudad para el clima.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
