@@ -17,7 +17,7 @@
 
 ## Fase 1 — El despertador funciona (hito: una mañana completa sonando sola al apagar la alarma)
 - [x] Estructura del proyecto en Python y secretos en GitHub
-- [ ] Colector Garmin: pasos, calorías, ejercicio de ayer y sueño de anoche
+- [x] Colector Garmin: pasos, calorías, ejercicio de ayer y sueño de anoche (2026-12-08; `snooze/colector_garmin.py`, ver con `scripts/ver_garmin.py`)
 - [ ] Colector de clima (Open-Meteo)
 - [ ] Colector de calendario (iCal secreto de Google / iCloud público): hoy y semana
 - [ ] Colector "On this day" (Wikipedia) y palabra del día
