@@ -16,7 +16,7 @@
 - [x] Medir cuánto tarda en arrancar una GitHub Action disparada desde Atajos (workflow_dispatch) (2026-12-08: 8–13 s desde que GitHub recibe el disparo hasta Python + dependencias listos; ~2 s de cola)
 
 ## Fase 1 — El despertador funciona (hito: una mañana completa sonando sola al apagar la alarma)
-- [ ] Estructura del proyecto en Python y secretos en GitHub
+- [x] Estructura del proyecto en Python y secretos en GitHub
 - [ ] Colector Garmin: pasos, calorías, ejercicio de ayer y sueño de anoche
 - [ ] Colector de clima (Open-Meteo)
 - [ ] Colector de calendario (iCal secreto de Google / iCloud público): hoy y semana
