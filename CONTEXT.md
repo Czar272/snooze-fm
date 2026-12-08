@@ -54,6 +54,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 
 ## Restricciones y riesgos
 - `garminconnect` y `ytmusicapi` son no oficiales: pueden romperse si Garmin/Google cambian algo.
+- El refresh token de Garmin ROTA en cada renovación (probado 2026-12-08): no puede vivir en un secreto fijo de GitHub; hay que guardarlo donde las Actions puedan reescribirlo. Las corridas locales y las de Actions deben compartir el mismo almacén, o una invalidará a la otra.
 - El sueño se cierra al despertar y tarda en sincronizar: puede no estar listo para la parte B.
 - GitHub Actions: medido el 2026-12-08 (5 runs, 3 desde el atajo del iPhone): ~2 s de cola + 8–13 s hasta tener Python y dependencias listos. Falta una muestra a la hora real de la alarma.
 - Abrir URLs/apps desde una automatización con el teléfono bloqueado pide desbloqueo (probado 2026-12-07; iOS no tiene ajuste para saltarlo). Solución: el atajo empieza con lo que funciona bloqueado (disparar parte B y reproducir parte A) y abre YouTube Music después, cuando ya se desbloqueó con Face ID. "Play Sound" y "Play/Pause" sí funcionan bloqueado (probado 2026-12-07), lo que permite una mejora futura: precargar la canción la noche anterior.
