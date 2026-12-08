@@ -36,3 +36,13 @@ def test_registrar_en_memoria():
     assert m.datos["efemerides"][0]["texto"] == "Mother of All Demos"
     assert m.datos["canciones"] == [{"fecha": "2026-12-09", "id": "v1", "titulo": "T", "artista": "A"}]
     assert m.datos["palabras"][0]["id"] == "vis-à-vis"
+
+
+def test_respaldo_parte_b():
+    from snooze.guion import respaldo_parte_b
+    c = {"titulo": "Binikini", "artista": "Rawayana"}
+    sin = respaldo_parte_b({"sueno": {"disponible": False}}, c)["guion"]
+    assert "hasn't synced" in sin and sin.endswith("Here's Binikini, by Rawayana.")
+    con = respaldo_parte_b({"sueno": {"disponible": True, "horas": 7.25, "meta_horas": 8, "puntaje": 80}}, None)
+    assert "7.2 hours" in con or "7.3 hours" in con
+    assert "score is 80" in con

@@ -114,3 +114,18 @@ def respaldo_parte_a(datos: dict) -> dict:
     cands = datos.get("candidatas_cancion") or []
     return {"guion": " ".join(frases), "cancion_id": cands[0]["id"] if cands else "",
             "efemeride": "", "chistes": [], "dato_curioso": "", "_uso": {"respaldo": True}}
+
+
+def respaldo_parte_b(datos: dict, cancion: dict | None) -> dict:
+    """Parte B mínima sin Claude: sueño en una frase y presentación simple de la canción."""
+    s = datos.get("sueno") or {}
+    if s.get("disponible"):
+        frases = [f"Cesar, you slept about {round(s['horas'], 1)} hours, and your goal is {s['meta_horas']}."]
+        if s.get("puntaje") is not None:
+            frases.append(f"Your sleep score is {s['puntaje']}.")
+    else:
+        frases = ["Your watch hasn't synced last night's sleep yet. Open Garmin Connect when you get a chance."]
+    frases.append("Have a great day.")
+    if cancion:
+        frases.append(f"Here's {cancion['titulo']}, by {cancion['artista']}.")
+    return {"guion": " ".join(frases), "chistes": [], "dato_curioso": "", "_uso": {"respaldo": True}}
