@@ -55,7 +55,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 ## Restricciones y riesgos
 - `garminconnect` y `ytmusicapi` son no oficiales: pueden romperse si Garmin/Google cambian algo.
 - El sueño se cierra al despertar y tarda en sincronizar: puede no estar listo para la parte B.
-- GitHub Actions puede tardar 30 s–2 min en arrancar.
+- GitHub Actions: medido el 2026-12-08 (5 runs, 3 desde el atajo del iPhone): ~2 s de cola + 8–13 s hasta tener Python y dependencias listos. Falta una muestra a la hora real de la alarma.
 - Abrir URLs/apps desde una automatización con el teléfono bloqueado pide desbloqueo (probado 2026-12-07; iOS no tiene ajuste para saltarlo). Solución: el atajo empieza con lo que funciona bloqueado (disparar parte B y reproducir parte A) y abre YouTube Music después, cuando ya se desbloqueó con Face ID. "Play Sound" y "Play/Pause" sí funcionan bloqueado (probado 2026-12-07), lo que permite una mejora futura: precargar la canción la noche anterior.
 - Credenciales siempre como secretos de GitHub, nunca en el repo. Los audios contienen datos personales (sueño, metas): rutas no adivinables.
 - Usuario trabaja en Windows con PowerShell (sin WSL ni Mac).
@@ -89,6 +89,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Google Cloud Storage en vez de Cloudflare R2 para audios y feed · reusa el proyecto y la facturación de Google Cloud de la voz (una cuenta y credencial menos); la ventaja de R2 (salida de datos gratis) no pesa con ~3 MB/día · usuario + propuesta de Claude
 - 2026-12-08 · Configuración del bucket: región us-central1 (capa gratis), lectura pública solo con `roles/storage.legacyObjectReader` (leer sin listar), audios subidos con `Cache-Control: no-store` · que las rutas no adivinables no se puedan listar y que la parte B nunca llegue vieja por caché · Claude
 - 2026-12-08 · Bucket creado con gcloud: nombre con sufijo aleatorio y audios bajo una carpeta aleatoria de 32 caracteres (ambos solo en .env / secretos), sin soft delete (no ocupar espacio facturable), borrado automático a los 90 días (no guardar datos personales indefinidamente). Probado: ruta exacta 200 con `no-store`, listar 403, ruta inventada 404 · privacidad y capa gratis · Claude
+- 2026-12-08 · La parte B se queda en GitHub Actions (no hace falta función serverless) · arranca en ~10–15 s y la parte A dura ~2 min, margen de sobra · Claude
+- 2026-12-08 · El atajo dispara la Action con un token fine-grained (`snooze-fm-atajo`) limitado a este repo y a Actions: Read and write · permiso mínimo; ojo con su fecha de vencimiento · usuario + Claude
 
 ## Preguntas abiertas
 - ¿El crédito mensual de $100 del plan Max aplica al uso de la API del espacio "Snooze FM"? (verificar en Billing)
