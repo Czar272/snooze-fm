@@ -8,6 +8,10 @@ La primera vez pide correo, contraseña y (si aplica) el código MFA.
 Después guarda tokens en ~/.garminconnect/ y ya no pide nada.
 Las respuestas completas quedan en out/garmin/ (ignorado por git) para revisarlas.
 
+OJO: para el uso diario, los tokens viven en el bucket privado (snooze/garmin.py).
+Este script solo hace falta para el primer inicio de sesión o si Garmin pide
+volver a entrar; tras un login con contraseña sube los tokens nuevos al bucket.
+
 Uso:  python scripts/prueba_garmin.py
 """
 
@@ -45,6 +49,14 @@ def conectar() -> Garmin:
     api.login(TOKENSTORE)
     api.client.dump(TOKENSTORE)  # explícito: si falla, que se vea el error
     print(f"✔ Sesión iniciada. Tokens guardados en {TOKENSTORE}")
+    try:  # el programa usa la copia del bucket privado: reemplazarla por la nueva
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from snooze import almacen
+        from snooze.garmin import RUTA_TOKENS
+        almacen.subir_privado(Path(TOKENSTORE) / "garmin_tokens.json", RUTA_TOKENS)
+        print("✔ Tokens subidos al bucket privado (los usan las Actions)")
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠ No se pudieron subir al bucket privado ({type(e).__name__}): súbelos a mano")
     return api
 
 

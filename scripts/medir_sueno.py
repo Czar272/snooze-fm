@@ -6,7 +6,8 @@ Consulta el sueño de hoy cada N minutos y registra cada cambio:
   3. cuándo queda "confirmado" (sleepWindowConfirmed)
 y lo compara con la hora a la que despertaste (sleepEndTimestampGMT).
 
-Usa los tokens guardados por prueba_garmin.py (no pide contraseña).
+Usa los tokens del bucket privado (snooze.garmin.SesionGarmin), los mismos que las
+Actions: si rotan, se suben de vuelta. Requiere `gcloud auth application-default login`.
 Déjalo corriendo antes de dormir o al despertar, con el PC encendido;
 termina solo cuando el sueño está confirmado o con Ctrl+C.
 Cada consulta se agrega a out/garmin/medicion_sueno_<fecha>.jsonl.
@@ -15,15 +16,14 @@ Uso:  python scripts/medir_sueno.py [minutos_entre_consultas]   (por defecto 3)
 """
 
 import json
-import os
 import sys
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from garminconnect import Garmin
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from snooze.garmin import SesionGarmin  # noqa: E402
 
-TOKENSTORE = os.path.expanduser(os.getenv("GARMINTOKENS", "~/.garminconnect"))
 OUT_DIR = Path(__file__).resolve().parent.parent / "out" / "garmin"
 
 
@@ -34,8 +34,11 @@ def hora_local(ms):
 
 def main() -> None:
     intervalo = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0
-    api = Garmin()
-    api.login(TOKENSTORE)
+    with SesionGarmin() as g:
+        medir(g, intervalo)
+
+
+def medir(g: SesionGarmin, intervalo: float) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     registro = OUT_DIR / f"medicion_sueno_{date.today()}.jsonl"
     print(f"Consultando cada {intervalo:g} min. Registro: {registro}  (Ctrl+C para salir)")
@@ -45,7 +48,8 @@ def main() -> None:
         hoy = date.today().isoformat()  # el sueño se registra con la fecha en que despiertas
         ahora = datetime.now(timezone.utc)
         try:
-            dto = api.get_sleep_data(hoy).get("dailySleepDTO") or {}
+            dto = g.api.get_sleep_data(hoy).get("dailySleepDTO") or {}
+            g.sincronizar()  # si los tokens rotaron, subirlos ya
         except Exception as e:  # noqa: BLE001 — red caída, token, etc.: reintentar
             print(f"{datetime.now():%H:%M} ⚠ {type(e).__name__}: {e}")
             time.sleep(intervalo * 60)
