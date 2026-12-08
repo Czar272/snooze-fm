@@ -26,6 +26,15 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Llave de Anthropic válida (listar modelos, sin costo)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          test -n "$ANTHROPIC_API_KEY" || { echo "ANTHROPIC_API_KEY vacía"; exit 1; }
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' https://api.anthropic.com/v1/models \
+            -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01")
+          echo "HTTP $codigo"; test "$codigo" = 200
+
       - run: pip install -q -r requirements.txt
 
       - name: Prueba de punta a punta
