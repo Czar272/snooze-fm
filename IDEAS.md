@@ -3,6 +3,13 @@
 ## Extensiones a futuro
 - Integración con el tablero de proyectos (avances, deadlines) → Fase 5.
 - Dos locutores en conversación → Fase 4.
+- **App "bitácora" del programa** (idea de Cesar, 2026-12-08): una web app instalable en el iPhone (PWA, se agrega a la pantalla de inicio; sin cuenta de Apple ni App Store) para ver todo el día lo que dijo el programa y más:
+  - Por día: pasos/calorías/metas de ayer, conclusión del sueño, el consejo, la canción con el porqué de la elección, el dato curioso (de la canción o de "On this day") con enlace a Wikipedia u otra fuente, la palabra del día, y los audios para volver a escucharlos.
+  - Historial de días anteriores y resumen semanal (cómo fue la semana vs metas).
+  - Más adelante: preferencias de música (un tipo, una canción o un artista para mañana), enviadas por un atajo o un formulario que dispare una Action.
+  - Cómo: cada programa guarda una "ficha" JSON del día (datos + análisis + extras que el guion no dijo) en el bucket privado; una página estática bajo la ruta secreta del bucket público la muestra. Claude puede escribir los extras en la misma llamada del guion (campos adicionales del esquema), con poco costo extra.
+  - Datos de canciones con fuente: buscar la canción/artista en Wikipedia y pasarle a la locutora ese texto con su enlace; así puede dar datos curiosos verificables sin inventar.
+  - Paso barato desde ya: guardar la ficha diaria desde la primera Action, para que el historial exista cuando se haga la app.
 - Alarmas dentro de una app propia (AlarmKit, iOS 26+): solo si algún día se paga la cuenta de desarrollador de Apple ($99/año) y la app deja de caducar cada 7 días. Ventaja: saber la hora exacta de la alarma y pregenerar la parte B.
 
 ## Ideas parecidas / variantes
