@@ -1,0 +1,96 @@
+"""Guion de la locutora con la API de Claude.
+
+Las instrucciones viven en prompts/locutora.md (en inglés, editables sin tocar código).
+Cada parte devuelve JSON con esquema fijo (salidas estructuradas): el texto a leer y lo que
+se usó (canción, chiste, efeméride, dato curioso) para registrarlo en la memoria.
+
+Credenciales: en local, el perfil de `ant auth login`; en Actions, ANTHROPIC_API_KEY.
+"""
+
+import json
+from functools import cache
+
+import anthropic
+
+from snooze.config import RAIZ, config
+
+# Si un clasificador de seguridad rechaza la petición (stop_reason "refusal"), la API la
+# reintenta sola en otro modelo según la categoría: el programa no se queda sin guion.
+BETAS_RESPALDO = ["server-side-fallback-2026-07-01"]
+
+
+@cache
+def instrucciones() -> str:
+    return (RAIZ / "prompts" / "locutora.md").read_text(encoding="utf-8")
+
+
+@cache
+def _cliente() -> anthropic.Anthropic:
+    return anthropic.Anthropic()
+
+
+def _esquema(propiedades: dict) -> dict:
+    return {"type": "json_schema", "schema": {
+        "type": "object", "properties": propiedades,
+        "required": list(propiedades), "additionalProperties": False}}
+
+
+def esquema_parte_a(ids_canciones: list[str]) -> dict:
+    cancion = {"type": "string", "description": "id of the chosen song candidate"}
+    if ids_canciones:
+        cancion["enum"] = ids_canciones
+    return _esquema({
+        "guion": {"type": "string", "description": "Part A, exactly as it will be read aloud"},
+        "cancion_id": cancion,
+        "efemeride": {"type": "string", "description": "the On this day event you told (its text)"},
+        "chistes": {"type": "array", "items": {"type": "string"},
+                    "description": "each joke or pun you used, in a few words"},
+        "dato_curioso": {"type": "string", "description": "a fact you stated about the song or the artist, or empty string (On this day does not count)"},
+    })
+
+
+ESQUEMA_PARTE_B = _esquema({
+    "guion": {"type": "string", "description": "Part B, exactly as it will be read aloud"},
+    "chistes": {"type": "array", "items": {"type": "string"},
+                "description": "each joke or pun you used, in a few words"},
+    "dato_curioso": {"type": "string", "description": "a fact you stated about the song or the artist, or empty string (On this day does not count)"},
+})
+
+
+def _pedir(mensaje: str, formato: dict) -> dict:
+    ajustes = config()["guion"]
+    respuesta = _cliente().beta.messages.create(
+        model=ajustes["modelo"],
+        max_tokens=16000,
+        betas=BETAS_RESPALDO,
+        fallbacks="default",
+        system=instrucciones(),
+        output_config={"effort": ajustes["esfuerzo"], "format": formato},
+        messages=[{"role": "user", "content": mensaje}],
+    )
+    if respuesta.stop_reason == "refusal":
+        raise RuntimeError(f"El guion fue rechazado: {respuesta.stop_details}")
+    if respuesta.stop_reason == "max_tokens":
+        raise RuntimeError("El guion se cortó por max_tokens")
+    texto = next(b.text for b in respuesta.content if b.type == "text")
+    resultado = json.loads(texto)
+    resultado["_uso"] = {"modelo": respuesta.model, "entrada": respuesta.usage.input_tokens,
+                         "salida": respuesta.usage.output_tokens}
+    return resultado
+
+
+def _json(datos) -> str:
+    return json.dumps(datos, ensure_ascii=False, indent=1)
+
+
+def generar_parte_a(datos: dict) -> dict:
+    ids = [c["id"] for c in datos.get("candidatas_cancion") or []]
+    return _pedir("Write Part A of today's show from this data:\n\n" + _json(datos), esquema_parte_a(ids))
+
+
+def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
+    mensaje = ("Write Part B of today's show.\n\n"
+               f"Part A, as it was aired:\n<part_a>\n{parte_a}\n</part_a>\n\n"
+               f"Today's song:\n{_json(cancion)}\n\n"
+               f"Data:\n{_json(datos)}")
+    return _pedir(mensaje, ESQUEMA_PARTE_B)
