@@ -1,0 +1,67 @@
+# Fase 0 — ¿cuánto tarda en arrancar una Action disparada desde Atajos?
+# El atajo manda la hora en que lo disparaste (ISO 8601) y aquí se mide:
+#   cola     = disparo → GitHub crea el run
+#   arranque = run creado → primer paso corriendo
+#   listo    = disparo → Python y dependencias instalados (lo que la parte B necesita)
+name: prueba-arranque
+
+on:
+  workflow_dispatch:
+    inputs:
+      disparado:
+        description: "Hora del disparo en ISO 8601 (la manda el atajo)"
+        required: true
+      origen:
+        description: "Quién lo disparó (atajo, gh…)"
+        default: atajo
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Marca de inicio
+        run: echo "INICIO=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -q -r requirements.txt
+
+      - name: Resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPARADO: ${{ inputs.disparado }}
+          ORIGEN: ${{ inputs.origen }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --jq '.created_at' > creado.txt
+          python - <<'EOF'
+          import os
+          from datetime import datetime, timezone
+          def t(s): return datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+          disparo = t(os.environ["DISPARADO"])
+          creado = t(open("creado.txt").read())
+          inicio = t(os.environ["INICIO"])
+          listo = datetime.now(timezone.utc)
+          seg = lambda a, b: (b - a).total_seconds()
+          linea = (f"RESULTADO origen={os.environ['ORIGEN']} "
+                   f"cola={seg(disparo, creado):.0f}s arranque={seg(creado, inicio):.0f}s "
+                   f"dependencias={seg(inicio, listo):.0f}s TOTAL={seg(disparo, listo):.0f}s")
+          print(linea)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(f"### Tiempo de arranque\n\n| Tramo | Segundos |\n|---|---|\n"
+                      f"| Cola (disparo → run creado) | {seg(disparo, creado):.0f} |\n"
+                      f"| Arranque (run creado → primer paso) | {seg(creado, inicio):.0f} |\n"
+                      f"| Python + dependencias | {seg(inicio, listo):.0f} |\n"
+                      f"| **Total hasta listo** | **{seg(disparo, listo):.0f}** |\n")
+          EOF
