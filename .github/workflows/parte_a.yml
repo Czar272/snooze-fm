@@ -1,0 +1,61 @@
+# Parte A del programa: corre de madrugada (hora de Guatemala, UTC-6) y deja listos el
+# audio, el manifiesto hoy.json, la ficha del día y la memoria.
+# Dos horarios por si el cron de GitHub se atrasa o se salta uno (pasa en horas pico):
+# el segundo no hace nada si la parte A de hoy ya existe. Minutos "raros" para esquivar
+# la congestión de las horas en punto.
+name: parte-a
+
+on:
+  schedule:
+    - cron: "17 8 * * *"   # 2:17 Guatemala
+    - cron: "47 9 * * *"   # 3:47 Guatemala (reintento)
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Regenerar aunque ya exista la de hoy"
+        type: boolean
+        default: false
+      prueba:
+        description: "No anotar en la memoria anti-repetición"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write   # federación con Google (sin llaves)
+
+concurrency:
+  group: parte-a
+  cancel-in-progress: false
+
+jobs:
+  parte-a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -q -r requirements.txt
+
+      - name: Generar y publicar la parte A
+        env:
+          AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}
+          AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
+          PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ICAL_URLS: ${{ secrets.ICAL_URLS }}
+        run: |
+          args=""
+          if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
+          if [ "${{ inputs.prueba }}" = "true" ]; then args="$args --prueba"; fi
+          python scripts/parte_a.py $args

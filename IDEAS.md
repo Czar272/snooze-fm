@@ -10,6 +10,7 @@
   - Cómo: cada programa guarda una "ficha" JSON del día (datos + análisis + extras que el guion no dijo) en el bucket privado; una página estática bajo la ruta secreta del bucket público la muestra. Claude puede escribir los extras en la misma llamada del guion (campos adicionales del esquema), con poco costo extra.
   - Datos de canciones con fuente: buscar la canción/artista en Wikipedia y pasarle a la locutora ese texto con su enlace; así puede dar datos curiosos verificables sin inventar.
   - Paso barato desde ya: guardar la ficha diaria desde la primera Action, para que el historial exista cuando se haga la app.
+  - Preferencias de temas (idea de Cesar, 2026-12-08): elegir temas para el dato del día, la palabra o las notas (películas, tech, filosofía, Marvel, etc.), opcional, con alcance "solo para mañana" o "para siempre". El guion los usaría para elegir la efeméride o el ángulo, y para el ejemplo de la palabra.
 - Alarmas dentro de una app propia (AlarmKit, iOS 26+): solo si algún día se paga la cuenta de desarrollador de Apple ($99/año) y la app deja de caducar cada 7 días. Ventaja: saber la hora exacta de la alarma y pregenerar la parte B.
 
 ## Ideas parecidas / variantes
