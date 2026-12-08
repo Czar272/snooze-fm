@@ -97,7 +97,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Secretos en GitHub: AUDIO_BUCKET, AUDIO_PREFIX, PRIVATE_BUCKET, ANTHROPIC_API_KEY; variables: GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT · técnico
 - 2026-12-08 · Voz del día sin estado: bloques de 6 días en orden aleatorio determinista (semilla = número de bloque); cada voz suena una vez por bloque y nunca repite la del día anterior · partes A y B coinciden sin guardar nada · técnico
 - 2026-12-08 · La Claude Console muestra saldo de USD 100 en la organización: el crédito del plan Max sí cubre la API. Llave `snooze-fm-actions` creada y probada desde Actions (listar modelos → 200) · usuario
+- 2026-12-08 · Alarma entre semana de 5:00 a 7:00, fines de semana desde las 6:00; clima de Ciudad de Guatemala (America/Guatemala, UTC-6) · el cron de la parte A debe dejarla lista antes de las 5:00 con margen para los retrasos del cron de Actions (que puede atrasarse o saltarse en horas pico) · usuario
+- 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas
-- Hora de la alarma y ciudad para el clima.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.

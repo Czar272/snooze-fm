@@ -14,5 +14,17 @@ voz:
     - Zephyr
   respaldo: Zephyr         # si la elección al azar falla o se desactiva
 
+zona_horaria: America/Guatemala   # UTC-6 todo el año (sin horario de verano)
+
+# La parte A debe estar lista antes de la alarma más temprana posible.
+alarma:
+  entre_semana: "05:00-07:00"
+  fin_de_semana: "06:00+"
+
+clima:
+  ciudad: Ciudad de Guatemala
+  latitud: 14.6349
+  longitud: -90.5069
+
 musica:
   playlist: Wake up        # pública: se lee sin autenticación
