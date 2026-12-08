@@ -1,0 +1,83 @@
+"""Colector de clima: pronóstico del día con Open-Meteo (gratis, sin llave).
+
+Devuelve el día en tres bloques (mañana, tarde, noche) para que la locutora pueda decir
+algo útil ("lleva sombrilla en la tarde", "buena mañana para correr"). Las descripciones
+del cielo van en inglés porque la locutora habla en inglés. Temperaturas en °C.
+
+Ojo: el weather_code diario de Open-Meteo es el *peor* del día (sale "drizzle" con 2 % de
+probabilidad); por eso la lluvia se decide por probabilidad, y el cielo de cada bloque por
+el código más frecuente de sus horas.
+"""
+
+from collections import Counter
+
+import requests
+
+URL = "https://api.open-meteo.com/v1/forecast"
+LLUVIA_PROBABLE = 40  # % a partir del cual se avisa de lluvia
+
+# Códigos WMO (https://open-meteo.com/en/docs) → descripción corta en inglés
+CIELO = {
+    0: "clear sky", 1: "mostly clear", 2: "partly cloudy", 3: "overcast",
+    45: "fog", 48: "freezing fog",
+    51: "light drizzle", 53: "drizzle", 55: "heavy drizzle", 56: "freezing drizzle", 57: "freezing drizzle",
+    61: "light rain", 63: "rain", 65: "heavy rain", 66: "freezing rain", 67: "freezing rain",
+    71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains",
+    80: "light showers", 81: "showers", 82: "violent showers", 85: "snow showers", 86: "snow showers",
+    95: "thunderstorm", 96: "thunderstorm with hail", 99: "thunderstorm with hail",
+}
+
+BLOQUES = {"manana": range(6, 12), "tarde": range(12, 18), "noche": range(18, 22)}
+
+
+def resumir_clima(datos: dict, ciudad: str) -> dict:
+    diario, horas = datos["daily"], datos["hourly"]
+    por_hora = [
+        {"hora": int(t[11:13]), "temp": temp, "lluvia": prob, "codigo": cod}
+        for t, temp, prob, cod in zip(horas["time"], horas["temperature_2m"],
+                                      horas["precipitation_probability"], horas["weather_code"])
+    ]
+
+    bloques = {}
+    for nombre, rango in BLOQUES.items():
+        hs = [h for h in por_hora if h["hora"] in rango]
+        if not hs:
+            continue
+        codigo = Counter(h["codigo"] for h in hs).most_common(1)[0][0]
+        prob = max((h["lluvia"] or 0) for h in hs)
+        bloques[nombre] = {
+            "cielo": CIELO.get(codigo, "unknown"),
+            "temp_min": round(min(h["temp"] for h in hs)),
+            "temp_max": round(max(h["temp"] for h in hs)),
+            "prob_lluvia": prob,
+            "lluvia_probable": prob >= LLUVIA_PROBABLE,
+        }
+
+    horas_lluvia = [h["hora"] for h in por_hora if (h["lluvia"] or 0) >= LLUVIA_PROBABLE]
+    return {
+        "ciudad": ciudad,
+        "fecha": diario["time"][0],
+        "temp_min": round(diario["temperature_2m_min"][0]),
+        "temp_max": round(diario["temperature_2m_max"][0]),
+        "prob_lluvia_max": diario["precipitation_probability_max"][0],
+        "lluvia_mm": diario["precipitation_sum"][0],
+        "horas_con_lluvia_probable": horas_lluvia,  # horas locales (0–23)
+        "uv_max": round(diario["uv_index_max"][0], 1),
+        "amanecer": diario["sunrise"][0][11:16],
+        "atardecer": diario["sunset"][0][11:16],
+        "bloques": bloques,
+    }
+
+
+def recolectar_clima(cfg: dict) -> dict:
+    """cfg = config()  (usa cfg["clima"] y cfg["zona_horaria"]). Pronóstico de hoy."""
+    clima = cfg["clima"]
+    r = requests.get(URL, timeout=20, params={
+        "latitude": clima["latitud"], "longitude": clima["longitud"],
+        "timezone": cfg["zona_horaria"], "forecast_days": 1,
+        "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,"
+                 "precipitation_sum,weather_code,uv_index_max,sunrise,sunset",
+        "hourly": "temperature_2m,precipitation_probability,weather_code",
+    })
+    r.raise_for_status()
+    return resumir_clima(r.json(), clima["ciudad"])
