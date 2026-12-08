@@ -11,20 +11,20 @@ def evento(anio, texto, extracto="Something nice."):
             "pages": [{"normalizedtitle": "Tema", "extract": extracto}]}
 
 
-def test_efemerides_descarta_las_sombrias_y_limpia():
+def test_efemerides_conserva_todas_y_limpia():
     datos = {"selected": [
         evento(2024, "The Syrian civil war ended."),
-        evento(2013, "A riot broke out after a bus accident."),
         evento(1991, "Leaders signed the Accords (signing pictured), dissolving the union."),
         evento(2013, "A band played in Antarctica (pictured)."),
-        evento(1950, "A treaty was signed.", extracto="It ended a long war between two kingdoms."),
+        evento(2000, ""),
     ]}
     e = elegir_efemerides(datos, HOY)
     assert [x["texto"] for x in e] == [
+        "The Syrian civil war ended.",
         "Leaders signed the Accords, dissolving the union.",
         "A band played in Antarctica.",
     ]
-    assert e[0]["hace_anios"] == 35 and e[0]["tema"] == "Tema"
+    assert e[1]["hace_anios"] == 35 and e[1]["tema"] == "Tema"
 
 
 RSS = """<?xml version='1.0' encoding='UTF-8'?>

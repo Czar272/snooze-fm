@@ -10,7 +10,7 @@ Lee CONTEXT.md antes de proponer cambios grandes. Plan en ROADMAP.md; ideas apar
 - Música: `ytmusicapi` (no oficial), playlist "Wake Up".
 - Guion: API de Claude (Sonnet). Voz: Google Cloud TTS Chirp 3 HD (en-US).
 - Audio: `ffmpeg` (mezcla, división programa/salida).
-- Almacenamiento: Google Cloud Storage (audios + feed podcast); historial JSON en el repo.
+- Almacenamiento: Google Cloud Storage (audios + feed podcast); memoria anti-repetición en JSON en el bucket privado.
 - Cliente: Atajos de iOS (automatización "Alarma → al detenerse").
 
 ## Reglas de trabajo

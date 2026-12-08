@@ -28,3 +28,6 @@ clima:
 
 musica:
   playlist: Wake up        # pública: se lee sin autenticación
+  # Se lee por ID, no por nombre. Recreada el 2026-12-08 (95 canciones): si se vuelve a
+  # crear, aunque tenga el mismo nombre, cambia el ID y hay que actualizarlo aquí.
+  playlist_id: PLPR1tuC24RZw

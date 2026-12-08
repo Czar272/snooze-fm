@@ -36,7 +36,7 @@ Programa diario en dos partes:
 - Datos: `garminconnect` (no oficial), Open-Meteo, Wikipedia "On this day", calendario por dirección secreta iCal (Google) o calendario público de iCloud.
 - Guion: API de Claude (Sonnet). Voz: Google Cloud TTS Chirp 3 HD, voz en-US, gratis (primer millón de caracteres/mes).
 - Música: `ytmusicapi` (no oficial) lee/edita la playlist "Wake Up".
-- Audios y feed de podcast en Google Cloud Storage (bucket en us-central1, mismo proyecto que la voz; gratis, rutas no adivinables). Historial en JSON dentro del repo privado.
+- Audios y feed de podcast en Google Cloud Storage (bucket en us-central1, mismo proyecto que la voz; gratis, rutas no adivinables). Memoria anti-repetición en JSON en el bucket privado (`memoria/memoria.json`).
 - Efecto radio con Atajos: abrir URL de la canción → pausar → Play Sound (programa) → reanudar canción → Play Sound (salida de ~10 s). iOS baja la música mientras habla y la sube sola (probado el 2026-12-07).
 
 **Descartadas / aplazadas:**
@@ -101,8 +101,12 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Colector Garmin: las cuentas (total semanal, cuánto falta, cuánto toca por día de hoy al domingo) se hacen en Python, no en el modelo; minutos de intensidad = moderados + 2×vigorosos de las estadísticas diarias; "día de ejercicio" = cualquier actividad registrada (caminar incluido); el lunes la semana anterior se da por cerrada (resumen) · el modelo se equivoca con números; regla de Garmin; coincide con metas.yaml · Claude
 - 2026-12-08 · Clima: pronóstico del día en bloques mañana/tarde/noche; la lluvia se decide por probabilidad (≥ 40 %) y el cielo por el código más frecuente del bloque, no por el código diario de Open-Meteo (que es el peor del día: daba "drizzle" con 2 % de lluvia) · evitar avisos falsos · Claude
 - 2026-12-08 · Calendario: iCloud (no Google) con el enlace de "calendario público" de cada calendario, guardado como secreto; no se cambia la forma de organizarse · el usuario tiene varias cuentas de Google (trabajo, universidad) y centraliza en iCloud; el enlace es de solo lectura y si se filtra solo expone ese calendario (una contraseña de app de iCloud daría acceso a correo y contactos) · usuario + Claude
-- 2026-12-08 · "On this day": eventos *selected* de Wikipedia en inglés, descartando los sombríos (guerras, muertes, desastres) por palabras clave; se pasan hasta 6 candidatos y el guion elige · programa alegre · Claude
+- 2026-12-08 · "On this day": todos los eventos *selected* de Wikipedia en inglés, sin descartar ninguno; el guion elige cuál contar y con qué tono · usuario (se quitó el filtro de efemérides sombrías que había propuesto Claude)
 - 2026-12-08 · Palabra del día: RSS de Merriam-Webster (palabra, pronunciación, definición corta, ejemplo, origen) en vez de Wiktionary · llega limpia; Wiktionary viene en marcado wiki difícil de limpiar · Claude
+- 2026-12-08 · Playlist "Wake up" recreada por el usuario (95 canciones, pública); se identifica por ID en config.yaml (`musica.playlist_id`), no por nombre · al recrearla con el mismo nombre cambia el ID; leer por ID no necesita login · usuario + Claude
+- 2026-12-08 · Canción: el código descarta las no disponibles, las que sonaron en la ventana (la mitad de la playlist en días, máx. 60) y los artistas de los últimos 3 días; baraja con la fecha como semilla y pasa 8 candidatas al guion, que elige según el día; si el guion falla, la primera · reglas duras en código, criterio de ánimo en el modelo · Claude
+- 2026-12-08 · La canción se elige en la parte A (de noche), no en la B · la parte B queda corta y rápida, y deja abierta la precarga nocturna de la canción (IDEAS) · Claude
+- 2026-12-08 · Memoria anti-repetición en el bucket privado (`memoria/memoria.json`), no en el repo; se poda a 400 días · las Actions la escriben cada noche y mañana: en el repo generaría commits diarios que chocan con nuestros cambios · Claude (cambia la decisión inicial de guardarla en el repo)
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas
