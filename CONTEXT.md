@@ -96,8 +96,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Actions entra a Google por Workload Identity Federation (sin llaves): cuenta de servicio `snooze-fm-actions` con objectAdmin solo en los dos buckets; el proveedor solo acepta el repo Czar272/snooze-fm. La voz en Actions usa esa identidad (sin API key de TTS en GitHub) · ninguna credencial de Google guardada ni que caduque · Claude
 - 2026-12-08 · Secretos en GitHub: AUDIO_BUCKET, AUDIO_PREFIX, PRIVATE_BUCKET, ANTHROPIC_API_KEY; variables: GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT · Claude
 - 2026-12-08 · Voz del día sin estado: bloques de 6 días en orden aleatorio determinista (semilla = número de bloque); cada voz suena una vez por bloque y nunca repite la del día anterior · partes A y B coinciden sin guardar nada · Claude
+- 2026-12-08 · La Claude Console muestra saldo de USD 100 en la organización: el crédito del plan Max sí cubre la API. Llave `snooze-fm-actions` creada y probada desde Actions (listar modelos → 200) · usuario
 
 ## Preguntas abiertas
-- ¿El crédito mensual de $100 del plan Max aplica al uso de la API del espacio "Snooze FM"? (verificar en Billing)
 - Hora de la alarma y ciudad para el clima.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
