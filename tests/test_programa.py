@@ -43,6 +43,6 @@ def test_respaldo_parte_b():
     c = {"titulo": "Binikini", "artista": "Rawayana"}
     sin = respaldo_parte_b({"sueno": {"disponible": False}}, c)["guion"]
     assert "hasn't synced" in sin and sin.endswith("Here's Binikini, by Rawayana.")
-    con = respaldo_parte_b({"sueno": {"disponible": True, "horas": 7.25, "meta_horas": 8, "puntaje": 80}}, None)
+    con = respaldo_parte_b({"sueno": {"disponible": True, "horas": 7.25, "meta_horas": 8, "puntaje": 80}}, None)["guion"]
     assert "7.2 hours" in con or "7.3 hours" in con
     assert "score is 80" in con
