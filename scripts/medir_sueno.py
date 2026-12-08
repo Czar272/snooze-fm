@@ -18,7 +18,7 @@ Uso:  python scripts/medir_sueno.py [minutos_entre_consultas]   (por defecto 3)
 import json
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -38,14 +38,22 @@ def main() -> None:
         medir(g, intervalo)
 
 
+def noche_objetivo(ahora: datetime) -> date:
+    """El sueño se registra con la fecha en que despiertas: si se arranca de tarde/noche,
+    se mide la de mañana (la de hoy ya está confirmada y terminaría al instante)."""
+    return ahora.date() + timedelta(days=1) if ahora.hour >= 12 else ahora.date()
+
+
 def medir(g: SesionGarmin, intervalo: float) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    registro = OUT_DIR / f"medicion_sueno_{date.today()}.jsonl"
-    print(f"Consultando cada {intervalo:g} min. Registro: {registro}  (Ctrl+C para salir)")
+    objetivo = noche_objetivo(datetime.now()).isoformat()
+    registro = OUT_DIR / f"medicion_sueno_{objetivo}.jsonl"
+    print(f"Midiendo el sueño del {objetivo}, cada {intervalo:g} min. "
+          f"Registro: {registro}  (Ctrl+C para salir)")
 
     anterior = None
     while True:
-        hoy = date.today().isoformat()  # el sueño se registra con la fecha en que despiertas
+        hoy = objetivo
         ahora = datetime.now(timezone.utc)
         try:
             dto = g.api.get_sleep_data(hoy).get("dailySleepDTO") or {}
