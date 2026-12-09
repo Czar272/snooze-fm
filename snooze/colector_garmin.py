@@ -79,6 +79,14 @@ def resumir_dia(stats: dict, actividades: list[dict], metas: dict) -> dict:
         "minutos_intensidad": intensidad,  # los vigorosos cuentan doble (regla de Garmin)
         "fc_reposo": stats.get("restingHeartRate"),
         "estres_promedio": stats.get("averageStressLevel"),
+        # Estrés y energía (0–100): la locutora los usa cuando aportan algo.
+        "estres_max": stats.get("maxStressLevel"),
+        "estres_alto_min": _min(stats.get("highStressDuration")),
+        "body_battery_max": stats.get("bodyBatteryHighestValue"),
+        "body_battery_min": stats.get("bodyBatteryLowestValue"),
+        "body_battery_comentario": (stats.get("bodyBatteryDynamicFeedbackEvent") or {}).get(
+            "feedbackShortType"
+        ),  # p. ej. DAY_STRESSFUL_AND_INACTIVE
         "actividades": [resumir_actividad(a) for a in actividades],
     }
 
@@ -223,6 +231,7 @@ def recolectar_parte_a(api, hoy: date, metas: dict) -> dict:
     return {
         "fecha": hoy.isoformat(),
         "ayer": dias[-1],
+        "estres_semana": estres_de_la_semana(dias),
         "semana": resumir_semana(dias, hoy, metas, meta_int_garmin),
         "racha_pasos": racha_pasos(diarios, metas["pasos"]["diaria"], ayer),
     }
@@ -257,5 +266,29 @@ def recolectar_dias(api, hoy: date, metas: dict, n: int = DIAS_A_RECALCULAR) -> 
     return dias
 
 
+def estres_de_la_semana(dias: list[dict]) -> dict | None:
+    """El estrés de ayer comparado con el resto de la semana (para decir "más que de
+    costumbre"). Garmin: 0–25 descanso, 26–50 bajo, 51–75 medio, 76–100 alto."""
+    if not dias:
+        return None
+    ayer = dias[-1].get("estres_promedio")
+    antes = [d["estres_promedio"] for d in dias[:-1] if d.get("estres_promedio") is not None]
+    if ayer is None and not antes:
+        return None
+    promedio = round(sum(antes) / len(antes)) if antes else None
+    return {
+        "ayer": ayer,
+        "promedio_dias_anteriores": promedio,
+        "diferencia": None if ayer is None or promedio is None else ayer - promedio,
+    }
+
+
 def recolectar_sueno(api, hoy: date, metas: dict) -> dict:
-    return resumir_sueno(api.get_sleep_data(hoy.isoformat()) or {}, metas)
+    sueno = resumir_sueno(api.get_sleep_data(hoy.isoformat()) or {}, metas)
+    try:  # la Body Battery con la que despertó (una consulta más, rápida)
+        sueno["body_battery_al_despertar"] = (api.get_stats(hoy.isoformat()) or {}).get(
+            "bodyBatteryAtWakeTime"
+        )
+    except Exception:  # noqa: BLE001 — sin ella, el reporte de sueño sale igual
+        sueno["body_battery_al_despertar"] = None
+    return sueno

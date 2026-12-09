@@ -81,6 +81,7 @@ def vista_dia(
             "consejo": guion_b.get("consejo"),
             "garmin": datos_a.get("garmin"),
             "clima": datos_a.get("clima"),
+            "ejercicio": datos_a.get("sugerencia_ejercicio"),
             "calendario": datos_a.get("calendario"),
             "palabra": datos_a.get("palabra_del_dia"),
             "efemeride": a.get("efemeride"),
