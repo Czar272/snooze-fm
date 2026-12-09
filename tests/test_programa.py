@@ -58,3 +58,33 @@ def test_respaldo_parte_b():
     )["guion"]
     assert "7.2 hours" in con or "7.3 hours" in con
     assert "score is 80" in con
+
+
+CANCION_B = {"id": "vidB", "titulo": "Lovely Day", "artista": "Bill Withers"}
+AYER = {
+    "fecha": "2026-12-07",
+    "voz": "Aoede",
+    "parte_a": "https://x/parte_a.mp3",
+    "cancion": {"titulo": "Superstition", "artista": "Stevie Wonder", "url": "https://y/a"},
+    "salida": "https://x/salida.mp3",
+}
+
+
+def test_manifiesto_b_con_a_de_hoy_se_respeta():
+    hoy = {**AYER, "fecha": "2026-12-08"}
+    m = programa.manifiesto_para_b(hoy, date(2026, 12, 8), CANCION_B)
+    assert m == hoy  # canción y voz de la A, aunque la B traiga otra
+
+
+def test_manifiesto_b_sin_a_de_hoy_no_repite_la_cancion_de_ayer():
+    m = programa.manifiesto_para_b(AYER, date(2026, 12, 8), CANCION_B)
+    assert m["fecha"] == "2026-12-07"  # el atajo no reproduce la A vieja
+    assert m["cancion"]["titulo"] == "Lovely Day"
+    assert m["cancion"]["url"].endswith("vidB")
+    assert m["voz"] is None  # la B usa la voz del día
+    assert AYER["cancion"]["titulo"] == "Superstition"  # no muta el original
+
+
+def test_manifiesto_b_sin_manifiesto():
+    m = programa.manifiesto_para_b(None, date(2026, 12, 8), CANCION_B)
+    assert m["fecha"] is None and m["cancion"]["titulo"] == "Lovely Day"

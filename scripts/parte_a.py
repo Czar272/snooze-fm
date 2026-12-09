@@ -52,13 +52,16 @@ def main() -> None:
         cands
     )
 
-    manifiesto = programa.publicar_parte_a(hoy, a["guion"], elegida)
+    # Orden: audio → ficha → memoria → manifiesto. El manifiesto va al final porque es lo
+    # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
+    manifiesto = programa.preparar_parte_a(hoy, a["guion"], elegida)
     programa.guardar_ficha(
         hoy, "parte_a", {"datos": datos, "guion": a, "cancion": elegida, "voz": manifiesto["voz"]}
     )
     if not args.prueba:
         programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
         memoria.guardar(hoy)
+    programa.publicar_manifiesto(manifiesto)
 
     palabras = len(a["guion"].split())
     print(

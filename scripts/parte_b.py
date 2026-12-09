@@ -12,10 +12,21 @@ import time
 import traceback
 from datetime import date
 
-from snooze import almacen, guion, programa
+from snooze import almacen, cancion, guion, programa
+from snooze.config import config
 from snooze.datos import datos_parte_b
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
+
+
+def elegir_cancion_sin_a(hoy: date, memoria: Memoria) -> dict | None:
+    """La primera candidata del día (sin Claude, para no gastar tiempo); None si falla."""
+    try:
+        canciones = cancion.cargar_playlist(config()["musica"]["playlist_id"])
+        return cancion.respaldo(cancion.candidatas(canciones, memoria, hoy))
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠ No se pudo elegir canción: {type(e).__name__}")
+        return None
 
 
 def main() -> None:
@@ -38,6 +49,11 @@ def main() -> None:
     elegida = parte_a.get("cancion")
 
     memoria = Memoria.cargar()
+    elegida_por_b = None
+    if elegida is None:  # no hay A de hoy: la B elige la canción para no repetir la de ayer
+        elegida_por_b = elegir_cancion_sin_a(hoy, memoria)
+        elegida = elegida_por_b
+        print(f"⚠ Sin parte A de hoy; canción elegida por la B: {elegida and elegida['titulo']}")
     try:
         with SesionGarmin() as g:
             datos = datos_parte_b(hoy, memoria, g)
@@ -57,10 +73,10 @@ def main() -> None:
         b = guion.respaldo_parte_b(datos, elegida)
     print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
 
-    programa.publicar_parte_b(hoy, b["guion"])
+    programa.publicar_parte_b(hoy, b["guion"], elegida)
     programa.guardar_ficha(hoy, "parte_b", {"datos": datos, "guion": b})
     if not args.prueba:
-        programa.registrar_en_memoria(memoria, hoy, b)
+        programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
         memoria.guardar(hoy)
 
     print(

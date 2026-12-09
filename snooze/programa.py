@@ -35,10 +35,10 @@ def dividir_salida(texto: str, frases_salida: int = 2) -> tuple[str, str]:
     return " ".join(frases[:-n]), " ".join(frases[-n:])
 
 
-def sintetizar_con_respaldo(texto: str, dia: date, destino: Path) -> str:
-    """Sintetiza con la voz del día; si falla, con la voz de respaldo. Devuelve la voz usada."""
+def sintetizar_con_respaldo(texto: str, dia: date, destino: Path, voz: str | None = None) -> str:
+    """Sintetiza con `voz` (o la del día); si falla, con la de respaldo. Devuelve la voz usada."""
     c = config()["voz"]
-    voz = voz_del_dia(dia, c["opciones"])
+    voz = voz or voz_del_dia(dia, c["opciones"])
     try:
         sintetizar(texto, voz, destino)
         return voz
@@ -54,7 +54,24 @@ def _subir(origen: Path, nombre: str, dia: date) -> str:
     return almacen.subir_audio(origen, nombre)
 
 
-def publicar_parte_a(dia: date, guion_a: str, elegida: dict | None) -> dict:
+def datos_cancion(elegida: dict | None) -> dict | None:
+    """Lo que el atajo necesita de la canción: título, artista y enlace."""
+    if elegida is None:
+        return None
+    return {
+        "titulo": elegida["titulo"],
+        "artista": elegida["artista"],
+        "url": cancion.url(elegida["id"]),
+    }
+
+
+def preparar_parte_a(dia: date, guion_a: str, elegida: dict | None) -> dict:
+    """Sintetiza y sube el audio de la A; devuelve el manifiesto SIN publicarlo.
+
+    El manifiesto se publica al final (publicar_manifiesto), después de la ficha y la
+    memoria: si algo falla antes, hoy.json sigue con la fecha vieja y el reintento de
+    las 3:47 vuelve a generar todo.
+    """
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = Path(tmp) / "parte_a.mp3"
         voz = sintetizar_con_respaldo(guion_a, dia, mp3)
@@ -66,29 +83,47 @@ def publicar_parte_a(dia: date, guion_a: str, elegida: dict | None) -> dict:
         "parte_b": None,
         "salida": None,
         "parte_b_fecha": None,
-        "cancion": None
-        if elegida is None
-        else {
-            "titulo": elegida["titulo"],
-            "artista": elegida["artista"],
-            "url": cancion.url(elegida["id"]),
-        },
+        "cancion": datos_cancion(elegida),
     }
-    almacen.subir_json_publico(MANIFIESTO, manifiesto)
     return manifiesto
 
 
-def publicar_parte_b(dia: date, guion_b: str) -> dict:
+def publicar_manifiesto(manifiesto: dict) -> None:
+    almacen.subir_json_publico(MANIFIESTO, manifiesto)
+
+
+def manifiesto_para_b(actual: dict | None, dia: date, cancion_b: dict | None) -> dict:
+    """El manifiesto sobre el que se publica la B.
+
+    Si la A de hoy está publicada, se respeta tal cual (su canción y su voz). Si no
+    (fallaron los dos intentos de la madrugada), `fecha` se deja como estaba para que
+    el atajo no reproduzca una A vieja, la voz se libera y la canción pasa a ser la que
+    eligió la B: nunca suena la canción de ayer.
+    """
+    m = dict(actual or {})
+    if m.get("fecha") == dia.isoformat():
+        return m
+    m.setdefault("fecha", None)
+    m["voz"] = None
+    if cancion_b is not None:
+        m["cancion"] = datos_cancion(cancion_b)
+    return m
+
+
+def publicar_parte_b(dia: date, guion_b: str, cancion_b: dict | None = None) -> dict:
     """Sube la B y su cierre y marca el manifiesto como listo para hoy."""
     principal, salida = dividir_salida(guion_b)
-    manifiesto = almacen.leer_json_publico(MANIFIESTO) or {"fecha": dia.isoformat()}
+    manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
+    voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
     with tempfile.TemporaryDirectory() as tmp:
         mp3_b, mp3_s = Path(tmp) / "parte_b.mp3", Path(tmp) / "salida.mp3"
-        sintetizar_con_respaldo(principal, dia, mp3_b)
+        voz = sintetizar_con_respaldo(principal, dia, mp3_b, voz)
         manifiesto["parte_b"] = _subir(mp3_b, "parte_b.mp3", dia)
+        manifiesto["salida"] = None  # nunca dejar el cierre de otro día
         if salida:
-            sintetizar_con_respaldo(salida, dia, mp3_s)
+            sintetizar_con_respaldo(salida, dia, mp3_s, voz)
             manifiesto["salida"] = _subir(mp3_s, "salida.mp3", dia)
+        manifiesto["voz"] = manifiesto.get("voz") or voz
     manifiesto["parte_b_fecha"] = dia.isoformat()
     almacen.subir_json_publico(MANIFIESTO, manifiesto)
     return manifiesto
