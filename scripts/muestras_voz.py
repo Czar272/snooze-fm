@@ -46,9 +46,13 @@ def main() -> None:
     r = requests.get(f"{API}/voices", params={"languageCode": "en-US", "key": clave}, timeout=30)
     r.raise_for_status()
     voces = sorted(
-        (v for v in r.json().get("voices", [])
-         if "Chirp3-HD" in v["name"] and (genero == "ALL" or v.get("ssmlGender") == genero)),
-        key=lambda v: v["name"])
+        (
+            v
+            for v in r.json().get("voices", [])
+            if "Chirp3-HD" in v["name"] and (genero == "ALL" or v.get("ssmlGender") == genero)
+        ),
+        key=lambda v: v["name"],
+    )
     if not voces:
         sys.exit("No se encontraron voces Chirp 3 HD en-US.")
 

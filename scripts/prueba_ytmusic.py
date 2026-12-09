@@ -26,7 +26,7 @@ from pathlib import Path
 try:
     from ytmusicapi import YTMusic, setup
 except ImportError:
-    sys.exit("Falta la librería. Corre: pip install -r requirements.txt")
+    sys.exit("Falta la librería. Corre: uv sync")
 
 RAIZ = Path(__file__).resolve().parent.parent
 HEADERS_TXT = RAIZ / "secrets" / "ytmusic_headers.txt"
@@ -37,7 +37,8 @@ OUT_DIR = RAIZ / "out" / "ytmusic"
 def guardar(nombre: str, datos) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / f"{nombre}.json").write_text(
-        json.dumps(datos, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        json.dumps(datos, indent=2, ensure_ascii=False, default=str), encoding="utf-8"
+    )
 
 
 def curl_a_encabezados(texto: str) -> str:
@@ -57,7 +58,9 @@ def conectar() -> YTMusic:
         texto = HEADERS_TXT.read_text(encoding="utf-8").strip()
         if texto.startswith("curl"):
             if "^" in texto:
-                sys.exit("Ese es el formato cURL (cmd). Copia de nuevo con 'Copiar como cURL (bash)'.")
+                sys.exit(
+                    "Ese es el formato cURL (cmd). Copia de nuevo con 'Copiar como cURL (bash)'."
+                )
             texto = curl_a_encabezados(texto)
         setup(filepath=str(AUTH_JSON), headers_raw=texto)
         HEADERS_TXT.unlink()  # contiene cookies en claro: no dejarlo tirado
@@ -77,20 +80,23 @@ def main() -> None:
     for p in playlists:
         print(f"  {p.get('title')}  ·  {p.get('count')} canciones  ·  {p.get('playlistId')}")
 
-    elegida = next((p for p in playlists
-                    if (p.get("title") or "").strip().lower() == nombre.lower()), None)
+    elegida = next(
+        (p for p in playlists if (p.get("title") or "").strip().lower() == nombre.lower()), None
+    )
     if not elegida:
-        print(f"\n⚠ No existe la playlist \"{nombre}\". Créala en YouTube Music y vuelve a correr.")
+        print(f'\n⚠ No existe la playlist "{nombre}". Créala en YouTube Music y vuelve a correr.')
         return
 
     detalle = yt.get_playlist(elegida["playlistId"], limit=None)
     guardar("playlist_wake_up", detalle)
     canciones = detalle.get("tracks") or []
-    print(f"\n=== \"{nombre}\" ({len(canciones)} canciones) ===")
+    print(f'\n=== "{nombre}" ({len(canciones)} canciones) ===')
     for c in canciones:
         artistas = ", ".join(a.get("name", "") for a in (c.get("artists") or []))
-        print(f"  {c.get('title')} — {artistas}  ({c.get('duration')})  "
-              f"https://music.youtube.com/watch?v={c.get('videoId')}")
+        print(
+            f"  {c.get('title')} — {artistas}  ({c.get('duration')})  "
+            f"https://music.youtube.com/watch?v={c.get('videoId')}"
+        )
     print(f"\nRespuestas completas en: {OUT_DIR}")
 
 

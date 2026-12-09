@@ -16,6 +16,8 @@
   - Preferencias de temas (idea de Cesar, 2026-12-08): elegir temas para el dato del día, la palabra o las notas (películas, tech, filosofía, Marvel, etc.), opcional, con alcance "solo para mañana" o "para siempre". El guion los usaría para elegir la efeméride o el ángulo, y para el ejemplo de la palabra.
 - Alarmas dentro de una app propia (AlarmKit, iOS 26+): solo si algún día se paga la cuenta de desarrollador de Apple ($99/año) y la app deja de caducar cada 7 días. Ventaja: saber la hora exacta de la alarma y pregenerar la parte B.
 
+- **Abrirlo a otras personas** (Cesar, 2026-12-08): cuando toda la funcionalidad personal esté lista. Requiere una forma fácil de conectar cada servicio (correo, streaming de música, metas de ejercicio y de dónde salen, calendario, etc.) y poder alternar el idioma del programa y de la app (español/inglés; hoy todo es inglés por costo: las fuentes y la palabra del día son en inglés).
+
 ## Ideas parecidas / variantes
 - Jingle propio de la estación ("You're listening to Snooze FM!").
 - Voz distinta por día de la semana → adoptada como voz al azar diaria (config.yaml, 2026-12-07).

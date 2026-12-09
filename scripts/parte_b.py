@@ -8,17 +8,14 @@ Uso:  python scripts/parte_b.py [--forzar] [--prueba] [--fecha AAAA-MM-DD]
 """
 
 import argparse
-import sys
 import time
 import traceback
 from datetime import date
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from snooze import almacen, guion, programa  # noqa: E402
-from snooze.datos import datos_parte_b  # noqa: E402
-from snooze.garmin import SesionGarmin  # noqa: E402
-from snooze.memoria import Memoria  # noqa: E402
+from snooze import almacen, guion, programa
+from snooze.datos import datos_parte_b
+from snooze.garmin import SesionGarmin
+from snooze.memoria import Memoria
 
 
 def main() -> None:
@@ -48,7 +45,9 @@ def main() -> None:
         print(f"⚠ Garmin no disponible: {type(e).__name__}")
         datos = datos_parte_b(hoy, memoria, None)
         datos["errores"].append(f"garmin: {type(e).__name__}")
-    print(f"Datos listos en {time.monotonic() - inicio:.0f} s · sueño disponible: {datos['sueno'].get('disponible')}")
+    print(
+        f"Datos listos en {time.monotonic() - inicio:.0f} s · sueño disponible: {datos['sueno'].get('disponible')}"
+    )
 
     try:
         b = guion.generar_parte_b(datos, texto_a, elegida)
@@ -64,8 +63,10 @@ def main() -> None:
         programa.registrar_en_memoria(memoria, hoy, b)
         memoria.guardar(hoy)
 
-    print(f"✔ Parte B del {hoy} publicada en {time.monotonic() - inicio:.0f} s · "
-          f"{len(b['guion'].split())} palabras")
+    print(
+        f"✔ Parte B del {hoy} publicada en {time.monotonic() - inicio:.0f} s · "
+        f"{len(b['guion'].split())} palabras"
+    )
     if datos["errores"]:
         print(f"⚠ Colectores con error: {datos['errores']}")
 

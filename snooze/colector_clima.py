@@ -18,13 +18,34 @@ LLUVIA_PROBABLE = 40  # % a partir del cual se avisa de lluvia
 
 # Códigos WMO (https://open-meteo.com/en/docs) → descripción corta en inglés
 CIELO = {
-    0: "clear sky", 1: "mostly clear", 2: "partly cloudy", 3: "overcast",
-    45: "fog", 48: "freezing fog",
-    51: "light drizzle", 53: "drizzle", 55: "heavy drizzle", 56: "freezing drizzle", 57: "freezing drizzle",
-    61: "light rain", 63: "rain", 65: "heavy rain", 66: "freezing rain", 67: "freezing rain",
-    71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains",
-    80: "light showers", 81: "showers", 82: "violent showers", 85: "snow showers", 86: "snow showers",
-    95: "thunderstorm", 96: "thunderstorm with hail", 99: "thunderstorm with hail",
+    0: "clear sky",
+    1: "mostly clear",
+    2: "partly cloudy",
+    3: "overcast",
+    45: "fog",
+    48: "freezing fog",
+    51: "light drizzle",
+    53: "drizzle",
+    55: "heavy drizzle",
+    56: "freezing drizzle",
+    57: "freezing drizzle",
+    61: "light rain",
+    63: "rain",
+    65: "heavy rain",
+    66: "freezing rain",
+    67: "freezing rain",
+    71: "light snow",
+    73: "snow",
+    75: "heavy snow",
+    77: "snow grains",
+    80: "light showers",
+    81: "showers",
+    82: "violent showers",
+    85: "snow showers",
+    86: "snow showers",
+    95: "thunderstorm",
+    96: "thunderstorm with hail",
+    99: "thunderstorm with hail",
 }
 
 BLOQUES = {"manana": range(6, 12), "tarde": range(12, 18), "noche": range(18, 22)}
@@ -34,8 +55,13 @@ def resumir_clima(datos: dict, ciudad: str) -> dict:
     diario, horas = datos["daily"], datos["hourly"]
     por_hora = [
         {"hora": int(t[11:13]), "temp": temp, "lluvia": prob, "codigo": cod}
-        for t, temp, prob, cod in zip(horas["time"], horas["temperature_2m"],
-                                      horas["precipitation_probability"], horas["weather_code"])
+        for t, temp, prob, cod in zip(
+            horas["time"],
+            horas["temperature_2m"],
+            horas["precipitation_probability"],
+            horas["weather_code"],
+            strict=False,
+        )
     ]
 
     bloques = {}
@@ -72,12 +98,18 @@ def resumir_clima(datos: dict, ciudad: str) -> dict:
 def recolectar_clima(cfg: dict) -> dict:
     """cfg = config()  (usa cfg["clima"] y cfg["zona_horaria"]). Pronóstico de hoy."""
     clima = cfg["clima"]
-    r = requests.get(URL, timeout=20, params={
-        "latitude": clima["latitud"], "longitude": clima["longitud"],
-        "timezone": cfg["zona_horaria"], "forecast_days": 1,
-        "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,"
-                 "precipitation_sum,weather_code,uv_index_max,sunrise,sunset",
-        "hourly": "temperature_2m,precipitation_probability,weather_code",
-    })
+    r = requests.get(
+        URL,
+        timeout=20,
+        params={
+            "latitude": clima["latitud"],
+            "longitude": clima["longitud"],
+            "timezone": cfg["zona_horaria"],
+            "forecast_days": 1,
+            "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,"
+            "precipitation_sum,weather_code,uv_index_max,sunrise,sunset",
+            "hourly": "temperature_2m,precipitation_probability,weather_code",
+        },
+    )
     r.raise_for_status()
     return resumir_clima(r.json(), clima["ciudad"])

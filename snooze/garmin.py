@@ -26,7 +26,8 @@ class SesionGarmin:
         if not almacen.descargar_privado(RUTA_TOKENS, self._archivo):
             raise RuntimeError(
                 f"No hay tokens de Garmin en el bucket privado ({RUTA_TOKENS}). "
-                "Inicia sesión con scripts/prueba_garmin.py y súbelos.")
+                "Inicia sesión con scripts/prueba_garmin.py y súbelos."
+            )
         self._huella = self._leer_huella()
         self.api = Garmin()
         self.api.login(str(self._dir))  # renueva y reescribe el archivo si hace falta

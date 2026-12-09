@@ -1,7 +1,13 @@
 from datetime import date
 
-from snooze.colector_garmin import (lunes_de, racha_pasos, recolectar_parte_a, resumir_dia,
-                                    resumir_semana, resumir_sueno)
+from snooze.colector_garmin import (
+    lunes_de,
+    racha_pasos,
+    recolectar_parte_a,
+    resumir_dia,
+    resumir_semana,
+    resumir_sueno,
+)
 
 METAS = {
     "pasos": {"diaria": 10000},
@@ -13,19 +19,36 @@ METAS = {
 
 
 def stats(fecha, pasos=8000, kcal=3000, moderados=10, vigorosos=5):
-    return {"calendarDate": fecha, "totalSteps": pasos, "totalKilocalories": kcal,
-            "activeKilocalories": 500, "moderateIntensityMinutes": moderados,
-            "vigorousIntensityMinutes": vigorosos, "totalDistanceMeters": 6400,
-            "intensityMinutesGoal": 150}
+    return {
+        "calendarDate": fecha,
+        "totalSteps": pasos,
+        "totalKilocalories": kcal,
+        "activeKilocalories": 500,
+        "moderateIntensityMinutes": moderados,
+        "vigorousIntensityMinutes": vigorosos,
+        "totalDistanceMeters": 6400,
+        "intensityMinutesGoal": 150,
+    }
 
 
 def actividad(fecha_hora, tipo="running", segundos=1800, metros=5000, kcal=300):
-    return {"startTimeLocal": fecha_hora, "activityType": {"typeKey": tipo},
-            "duration": segundos, "distance": metros, "calories": kcal, "activityName": "Run"}
+    return {
+        "startTimeLocal": fecha_hora,
+        "activityType": {"typeKey": tipo},
+        "duration": segundos,
+        "distance": metros,
+        "calories": kcal,
+        "activityName": "Run",
+    }
 
 
-SIN_DATOS = {"calendarDate": "2026-12-09", "totalSteps": None, "totalKilocalories": None,
-             "moderateIntensityMinutes": None, "vigorousIntensityMinutes": None}
+SIN_DATOS = {
+    "calendarDate": "2026-12-09",
+    "totalSteps": None,
+    "totalKilocalories": None,
+    "moderateIntensityMinutes": None,
+    "vigorousIntensityMinutes": None,
+}
 
 
 def test_lunes_de():
@@ -38,8 +61,16 @@ def test_dia_con_datos_y_actividad():
     assert d["sin_datos"] is False
     assert d["meta_pasos_cumplida"] is True
     assert d["minutos_intensidad"] == 20  # 10 + 2*5
-    assert d["actividades"] == [{"tipo": "running", "nombre": "Run", "inicio": "17:05",
-                                 "minutos": 30, "km": 5.0, "kcal": 300}]
+    assert d["actividades"] == [
+        {
+            "tipo": "running",
+            "nombre": "Run",
+            "inicio": "17:05",
+            "minutos": 30,
+            "km": 5.0,
+            "kcal": 300,
+        }
+    ]
 
 
 def test_dia_sin_datos_no_es_cero():
@@ -51,19 +82,29 @@ def test_dia_sin_datos_no_es_cero():
 
 def test_semana_a_mitad_calcula_lo_que_falta():
     # hoy jueves 10: semana = lunes 7, martes 8, miércoles 9 (sin datos)
-    dias = [resumir_dia(stats("2026-12-07"), [actividad("2026-12-07 07:00:00")], METAS),
-            resumir_dia(stats("2026-12-08", pasos=12000), [], METAS),
-            resumir_dia(SIN_DATOS, [], METAS)]
+    dias = [
+        resumir_dia(stats("2026-12-07"), [actividad("2026-12-07 07:00:00")], METAS),
+        resumir_dia(stats("2026-12-08", pasos=12000), [], METAS),
+        resumir_dia(SIN_DATOS, [], METAS),
+    ]
     s = resumir_semana(dias, date(2026, 12, 10), METAS, 150)
     assert (s["desde"], s["hasta"], s["cerrada"]) == ("2026-12-07", "2026-12-09", False)
     assert s["dias_restantes"] == 4  # jueves a domingo
     assert s["dias_sin_datos"] == ["2026-12-09"]
-    assert s["kcal"] == {"total": 6000, "meta": 21000, "faltan": 15000, "cumplida": False,
-                         "por_dia_restante": 3750}
+    assert s["kcal"] == {
+        "total": 6000,
+        "meta": 21000,
+        "faltan": 15000,
+        "cumplida": False,
+        "por_dia_restante": 3750,
+    }
     assert s["dias_ejercicio"]["total"] == 1 and s["dias_ejercicio"]["posible"] is True
     assert s["minutos_intensidad"]["total"] == 40 and s["minutos_intensidad"]["meta"] == 150
-    assert s["pasos"] == {"dias_meta_cumplida": 1, "promedio": 10000,
-                          "mejor_dia": {"fecha": "2026-12-08", "dia_semana": "Tuesday", "pasos": 12000}}
+    assert s["pasos"] == {
+        "dias_meta_cumplida": 1,
+        "promedio": 10000,
+        "mejor_dia": {"fecha": "2026-12-08", "dia_semana": "Tuesday", "pasos": 12000},
+    }
 
 
 def test_lunes_resume_la_semana_cerrada():
@@ -81,15 +122,23 @@ def test_meta_fija_de_intensidad_ignora_garmin():
 
 
 def test_sueno_completo():
-    crudo = {"dailySleepDTO": {
-        "sleepTimeSeconds": 25200, "deepSleepSeconds": 4440, "lightSleepSeconds": 15000,
-        "remSleepSeconds": 5760, "awakeSleepSeconds": 600, "awakeCount": 1,
-        "sleepStartTimestampLocal": 1796600000000 - (1796600000000 % 86400000) + 23 * 3600000,
-        "sleepEndTimestampLocal": 1796600000000 - (1796600000000 % 86400000) + 30 * 3600000,
-        "sleepWindowConfirmed": True,
-        "sleepScores": {"overall": {"value": 81, "qualifierKey": "GOOD"}},
-        "sleepNeed": {"baseline": 480, "actual": 450}},
-        "bodyBatteryChange": 60, "restingHeartRate": 54}
+    crudo = {
+        "dailySleepDTO": {
+            "sleepTimeSeconds": 25200,
+            "deepSleepSeconds": 4440,
+            "lightSleepSeconds": 15000,
+            "remSleepSeconds": 5760,
+            "awakeSleepSeconds": 600,
+            "awakeCount": 1,
+            "sleepStartTimestampLocal": 1796600000000 - (1796600000000 % 86400000) + 23 * 3600000,
+            "sleepEndTimestampLocal": 1796600000000 - (1796600000000 % 86400000) + 30 * 3600000,
+            "sleepWindowConfirmed": True,
+            "sleepScores": {"overall": {"value": 81, "qualifierKey": "GOOD"}},
+            "sleepNeed": {"baseline": 480, "actual": 450},
+        },
+        "bodyBatteryChange": 60,
+        "restingHeartRate": 54,
+    }
     s = resumir_sueno(crudo, METAS)
     assert s["disponible"] and s["confirmado"]
     assert s["horas"] == 7.0 and s["meta_horas"] == 7.5 and s["diferencia_min"] == -30
@@ -98,7 +147,9 @@ def test_sueno_completo():
 
 
 def test_sueno_no_disponible_conserva_la_meta():
-    s = resumir_sueno({"dailySleepDTO": {"sleepTimeSeconds": None, "sleepNeed": {"actual": 480}}}, METAS)
+    s = resumir_sueno(
+        {"dailySleepDTO": {"sleepTimeSeconds": None, "sleepNeed": {"actual": 480}}}, METAS
+    )
     assert s == {"disponible": False, "meta_horas": 8.0}
     assert resumir_sueno({}, METAS) == {"disponible": False, "meta_horas": 8}
 
@@ -111,8 +162,10 @@ class ApiFalsa:
         return stats(fecha)
 
     def get_daily_steps(self, desde, hasta):
-        return [{"calendarDate": "2026-12-07", "totalSteps": 11000},
-                {"calendarDate": "2026-12-08", "totalSteps": 10500}]
+        return [
+            {"calendarDate": "2026-12-07", "totalSteps": 11000},
+            {"calendarDate": "2026-12-08", "totalSteps": 10500},
+        ]
 
 
 def test_recolectar_parte_a_martes():
@@ -126,7 +179,22 @@ def test_recolectar_parte_a_martes():
 def test_racha_pasos_se_corta_con_dias_sin_datos():
     def d(dia, pasos):
         return {"calendarDate": f"2026-12-{dia:02d}", "totalSteps": pasos}
-    diarios = [d(1, 12000), d(2, 12000), d(3, 12000), d(4, 5000), d(5, 11000),
-               d(6, None), d(7, 10000), d(8, 10001)]  # el 6 sin datos
-    assert racha_pasos(diarios, 10000, date(2026, 12, 8)) == {"actual": 2, "mejor_ultimos_60_dias": 3, "meta": 10000}
-    assert racha_pasos(diarios[:-1], 10000, date(2026, 12, 8))["actual"] == 0  # el 8 falta en la lista
+
+    diarios = [
+        d(1, 12000),
+        d(2, 12000),
+        d(3, 12000),
+        d(4, 5000),
+        d(5, 11000),
+        d(6, None),
+        d(7, 10000),
+        d(8, 10001),
+    ]  # el 6 sin datos
+    assert racha_pasos(diarios, 10000, date(2026, 12, 8)) == {
+        "actual": 2,
+        "mejor_ultimos_60_dias": 3,
+        "meta": 10000,
+    }
+    assert (
+        racha_pasos(diarios[:-1], 10000, date(2026, 12, 8))["actual"] == 0
+    )  # el 8 falta en la lista

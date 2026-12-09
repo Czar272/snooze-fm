@@ -18,11 +18,10 @@ Uso:  python scripts/medir_sueno.py [minutos_entre_consultas]   (por defecto 3)
 import json
 import sys
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from snooze.garmin import SesionGarmin  # noqa: E402
+from snooze.garmin import SesionGarmin
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "out" / "garmin"
 
@@ -48,13 +47,15 @@ def medir(g: SesionGarmin, intervalo: float) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     objetivo = noche_objetivo(datetime.now()).isoformat()
     registro = OUT_DIR / f"medicion_sueno_{objetivo}.jsonl"
-    print(f"Midiendo el sueño del {objetivo}, cada {intervalo:g} min. "
-          f"Registro: {registro}  (Ctrl+C para salir)")
+    print(
+        f"Midiendo el sueño del {objetivo}, cada {intervalo:g} min. "
+        f"Registro: {registro}  (Ctrl+C para salir)"
+    )
 
     anterior = None
     while True:
         hoy = objetivo
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
         try:
             if g.recargar_si_cambio():  # la Action nocturna también usa Garmin
                 print(f"{datetime.now():%H:%M} tokens recargados del bucket")
@@ -81,9 +82,11 @@ def medir(g: SesionGarmin, intervalo: float) -> None:
             if fin:
                 minutos = (ahora.timestamp() * 1000 - fin) / 60000
                 retraso = f" · {minutos:.0f} min después de despertar ({hora_local(fin)})"
-            print(f"{datetime.now():%H:%M} CAMBIO → dormido={estado['dormido_s']} s, "
-                  f"puntaje={estado['puntaje']}, confirmado={estado['confirmado']} "
-                  f"({estado['tipo_confirmacion']}){retraso}")
+            print(
+                f"{datetime.now():%H:%M} CAMBIO → dormido={estado['dormido_s']} s, "
+                f"puntaje={estado['puntaje']}, confirmado={estado['confirmado']} "
+                f"({estado['tipo_confirmacion']}){retraso}"
+            )
             anterior = estado
         else:
             print(f"{datetime.now():%H:%M} sin cambios", end="\r")

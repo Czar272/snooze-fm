@@ -9,16 +9,13 @@ Uso:  python scripts/parte_a.py [--forzar] [--fecha AAAA-MM-DD] [--prueba]
 """
 
 import argparse
-import sys
 import traceback
 from datetime import date
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from snooze import almacen, cancion, guion, programa  # noqa: E402
-from snooze.datos import datos_parte_a  # noqa: E402
-from snooze.garmin import SesionGarmin  # noqa: E402
-from snooze.memoria import Memoria  # noqa: E402
+from snooze import almacen, cancion, guion, programa
+from snooze.datos import datos_parte_a
+from snooze.garmin import SesionGarmin
+from snooze.memoria import Memoria
 
 
 def main() -> None:
@@ -51,18 +48,23 @@ def main() -> None:
         a = guion.respaldo_parte_a(datos)
 
     cands = datos["candidatas_cancion"]
-    elegida = next((c for c in cands if c["id"] == a["cancion_id"]), None) or cancion.respaldo(cands)
+    elegida = next((c for c in cands if c["id"] == a["cancion_id"]), None) or cancion.respaldo(
+        cands
+    )
 
     manifiesto = programa.publicar_parte_a(hoy, a["guion"], elegida)
-    programa.guardar_ficha(hoy, "parte_a", {"datos": datos, "guion": a, "cancion": elegida,
-                                            "voz": manifiesto["voz"]})
+    programa.guardar_ficha(
+        hoy, "parte_a", {"datos": datos, "guion": a, "cancion": elegida, "voz": manifiesto["voz"]}
+    )
     if not args.prueba:
         programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
         memoria.guardar(hoy)
 
     palabras = len(a["guion"].split())
-    print(f"✔ Parte A del {hoy} publicada · {palabras} palabras · voz {manifiesto['voz']} · "
-          f"canción: {elegida['titulo'] + ' — ' + elegida['artista'] if elegida else '—'}")
+    print(
+        f"✔ Parte A del {hoy} publicada · {palabras} palabras · voz {manifiesto['voz']} · "
+        f"canción: {elegida['titulo'] + ' — ' + elegida['artista'] if elegida else '—'}"
+    )
     if datos["errores"]:
         print(f"⚠ Colectores con error: {datos['errores']}")
 

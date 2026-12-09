@@ -49,14 +49,19 @@
 - [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
 
 ## Fase 4 — Centro de control: app "Snooze FM" en el iPhone (hito: ver, escuchar y ajustar el programa desde el teléfono)
-Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de control". Arquitectura por decidir (ver CONTEXT.md > Preguntas abiertas).
-- [ ] Decidir arquitectura (cómo habla la app con el sistema) y estilo visual (referencias)
+Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de control". Arquitectura: PWA + API en Cloud Run (ver CONTEXT.md). Diseño de referencia: prototipo en Figma Make.
+- [x] Decidir arquitectura (cómo habla la app con el sistema) y estilo visual (referencias)
+- [x] Base del repo: `pyproject.toml` + `uv.lock`, CI (ruff + pytest), Dependabot, ramas + PR
+- [ ] Endurecer el backend: orden de escritura de la parte A, B sin A de hoy, memoria con bloqueo y versiones, fallos que avisan, modo ensayo, votos con marca de tiempo, voz de B = voz de A, cierre como campo, errores bien atribuidos, tokens de Garmin con precondición
+- [ ] Ampliar la ficha del día (por qué de la canción, conclusión del sueño, consejo, fuentes, versión, duración de la canción) y recalcular los días anteriores con datos definitivos
+- [ ] Lógica de los scripts movida a `snooze/` para que la API la reutilice
+- [ ] API en Cloud Run (solo lectura primero) + despliegue automático
 - [ ] Hoy: lo que dijo el programa y lo que no (por qué la canción, conclusión del sueño, consejo, dato curioso con fuente, palabra con enlace), dato curioso extra de la app si existe, y los audios para volver a escucharlos
 - [ ] Calificar la canción: 👍 me gusta, 👎 no me gusta, ⭐ favorita (adaptar `calificar.yml`/memoria a tres niveles)
 - [ ] Notificación al terminar la canción para calificarla
 - [ ] Historial de 90 días: fichas y audios de cada día; canciones sonadas con su calificación (y poder cambiarla)
 - [ ] Metas y progreso: semana actual con gráficas, rachas, resumen semanal; editar las metas desde la app
-- [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, idioma del programa (español o inglés), temas (como tendencia, no restricción), canción/artista/ánimo
+- [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, temas (como tendencia, no restricción), canción/artista/ánimo
 - [ ] Estado del sistema: corrida de anoche, fuentes que fallaron, hora de sincronización del sueño, costo del día/mes, avisos (token de Garmin, ID de la playlist, token del atajo), botones de regenerar/probar
 
 ## Fase 5 — El show (hito: un programa con dos locutores)

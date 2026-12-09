@@ -7,11 +7,20 @@ HOY = date(2026, 12, 10)
 
 
 def canciones(n, artistas=None):
-    return [{"id": f"v{i:03d}", "titulo": f"Song {i}", "artista": (artistas or (lambda i: f"Artist {i}"))(i),
-             "album": None, "duracion_s": 200} for i in range(n)]
+    return [
+        {
+            "id": f"v{i:03d}",
+            "titulo": f"Song {i}",
+            "artista": (artistas or (lambda i: f"Artist {i}"))(i),
+            "album": None,
+            "duracion_s": 200,
+        }
+        for i in range(n)
+    ]
 
 
 # ---------- memoria ----------
+
 
 def test_recientes_excluye_hoy_y_lo_viejo():
     m = Memoria()
@@ -30,7 +39,9 @@ def test_registrar_dos_veces_el_mismo_dia_no_duplica():
 
 
 def test_podar_y_ultima_vez():
-    m = Memoria({"canciones": [{"fecha": "2025-01-01", "id": "x"}, {"fecha": "2026-12-01", "id": "x"}]})
+    m = Memoria(
+        {"canciones": [{"fecha": "2025-01-01", "id": "x"}, {"fecha": "2026-12-01", "id": "x"}]}
+    )
     assert m.ultima_vez("canciones", "x") == "2026-12-01"
     m.podar(HOY)
     assert m.datos["canciones"] == [{"fecha": "2026-12-01", "id": "x"}]
@@ -39,13 +50,23 @@ def test_podar_y_ultima_vez():
 
 # ---------- canción ----------
 
+
 def test_normalizar_descarta_no_disponibles():
-    tracks = [{"videoId": "a", "title": "A", "artists": [{"name": "X"}, {"name": "Y"}],
-               "album": {"name": "Al"}, "duration_seconds": 180, "isAvailable": True},
-              {"videoId": "b", "title": "B", "isAvailable": False},
-              {"videoId": None, "title": "C"}]
+    tracks = [
+        {
+            "videoId": "a",
+            "title": "A",
+            "artists": [{"name": "X"}, {"name": "Y"}],
+            "album": {"name": "Al"},
+            "duration_seconds": 180,
+            "isAvailable": True,
+        },
+        {"videoId": "b", "title": "B", "isAvailable": False},
+        {"videoId": None, "title": "C"},
+    ]
     assert cancion.normalizar(tracks) == [
-        {"id": "a", "titulo": "A", "artista": "X, Y", "album": "Al", "duracion_s": 180}]
+        {"id": "a", "titulo": "A", "artista": "X, Y", "album": "Al", "duracion_s": 180}
+    ]
 
 
 def test_candidatas_deterministas_y_sin_recientes():
@@ -69,7 +90,9 @@ def test_la_ventana_libera_las_que_sonaron_hace_tiempo():
     lista = canciones(4)
     m = Memoria()
     for i, c in enumerate(lista):  # v000 sonó hace más tiempo
-        m.registrar("canciones", HOY - timedelta(days=4 - i), {"id": c["id"], "artista": c["artista"]})
+        m.registrar(
+            "canciones", HOY - timedelta(days=4 - i), {"id": c["id"], "artista": c["artista"]}
+        )
     # ventana = 2 días: v000 (hace 4) y v001 (hace 3) ya están libres,
     # pero el artista de v001 sonó hace 3 días: solo queda v000
     assert {c["id"] for c in cancion.candidatas(lista, m, HOY)} == {"v000"}
@@ -82,6 +105,7 @@ def test_ventana():
 
 
 # ---------- calificaciones 👍/👎 ----------
+
 
 def test_votos_el_ultimo_manda_y_no_se_podan():
     m = Memoria()
@@ -101,9 +125,9 @@ def test_down_no_vuelve_y_up_vuelve_antes():
     m.registrar("canciones", HOY - timedelta(days=12), {"id": "v001", "artista": "Artist 1"})
     m.registrar("canciones", HOY - timedelta(days=12), {"id": "v002", "artista": "Artist 2"})
     ids = {c["id"] for c in cancion.candidatas(lista, m, HOY, n=40)}
-    assert "v000" not in ids          # 👎
-    assert "v001" in ids              # 👍, sonó hace 12 días > 10
-    assert "v002" not in ids          # normal, sonó hace 12 días < 20
+    assert "v000" not in ids  # 👎
+    assert "v001" in ids  # 👍, sonó hace 12 días > 10
+    assert "v002" not in ids  # normal, sonó hace 12 días < 20
     fav = next(c for c in cancion.candidatas(lista, m, HOY, n=40) if c["id"] == "v001")
     assert fav["favorita"] is True
 
