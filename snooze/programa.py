@@ -66,8 +66,13 @@ def publicar_parte_a(dia: date, guion_a: str, elegida: dict | None) -> dict:
         "parte_b": None,
         "salida": None,
         "parte_b_fecha": None,
-        "cancion": None if elegida is None else {
-            "titulo": elegida["titulo"], "artista": elegida["artista"], "url": cancion.url(elegida["id"])},
+        "cancion": None
+        if elegida is None
+        else {
+            "titulo": elegida["titulo"],
+            "artista": elegida["artista"],
+            "url": cancion.url(elegida["id"]),
+        },
     }
     almacen.subir_json_publico(MANIFIESTO, manifiesto)
     return manifiesto
@@ -97,8 +102,9 @@ def guardar_ficha(dia: date, seccion: str, contenido: dict) -> None:
     almacen.escribir_json_privado(ruta, ficha)
 
 
-def registrar_en_memoria(memoria, dia: date, guion: dict, elegida: dict | None = None,
-                         palabra: dict | None = None) -> None:
+def registrar_en_memoria(
+    memoria, dia: date, guion: dict, elegida: dict | None = None, palabra: dict | None = None
+) -> None:
     for chiste in guion.get("chistes") or []:
         memoria.registrar("chistes", dia, {"texto": chiste})
     if guion.get("dato_curioso"):

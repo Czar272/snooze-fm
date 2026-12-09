@@ -10,7 +10,9 @@ from datetime import date
 import requests
 
 URL = "https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/{mes:02d}/{dia:02d}"
-AGENTE = {"User-Agent": "snooze-fm/0.1 (personal wake-up radio)"}  # Wikimedia pide un User-Agent propio
+AGENTE = {
+    "User-Agent": "snooze-fm/0.1 (personal wake-up radio)"
+}  # Wikimedia pide un User-Agent propio
 
 
 def _limpiar(texto: str) -> str:
@@ -26,13 +28,15 @@ def elegir_efemerides(datos: dict, hoy: date) -> list[dict]:
         if not texto:
             continue
         principal = paginas[0] if paginas else {}
-        candidatas.append({
-            "anio": e.get("year"),
-            "hace_anios": hoy.year - e["year"] if isinstance(e.get("year"), int) else None,
-            "texto": texto,
-            "tema": principal.get("normalizedtitle") or principal.get("title"),
-            "contexto": _limpiar(principal.get("extract", ""))[:400] or None,
-        })
+        candidatas.append(
+            {
+                "anio": e.get("year"),
+                "hace_anios": hoy.year - e["year"] if isinstance(e.get("year"), int) else None,
+                "texto": texto,
+                "tema": principal.get("normalizedtitle") or principal.get("title"),
+                "contexto": _limpiar(principal.get("extract", ""))[:400] or None,
+            }
+        )
     return candidatas
 
 

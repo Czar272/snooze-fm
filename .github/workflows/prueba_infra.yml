@@ -21,10 +21,9 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-          cache: pip
+          enable-cache: true
 
       - name: Llave de Anthropic válida (listar modelos, sin costo)
         env:
@@ -35,11 +34,11 @@ jobs:
             -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01")
           echo "HTTP $codigo"; test "$codigo" = 200
 
-      - run: pip install -q -r requirements.txt
+      - run: uv sync --frozen --no-dev
 
       - name: Prueba de punta a punta
         env:
           AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}
           AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
-        run: python scripts/prueba_infra.py
+        run: uv run --no-sync python scripts/prueba_infra.py

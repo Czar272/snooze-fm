@@ -29,10 +29,12 @@ class Memoria:
     @classmethod
     def cargar(cls) -> "Memoria":
         from snooze import almacen  # import tardío: los tests no necesitan Google Cloud
+
         return cls(almacen.leer_json_privado(RUTA))
 
     def guardar(self, hoy: date | None = None) -> None:
         from snooze import almacen
+
         self.podar(hoy or date.today())
         almacen.escribir_json_privado(RUTA, self.datos)
 
@@ -41,8 +43,11 @@ class Memoria:
         """Agrega lo que salió al aire. Si ya estaba registrado ese día (reintento), lo reemplaza."""
         entradas = self.datos[categoria]
         clave = valor.get("id") or valor.get("texto")
-        entradas[:] = [e for e in entradas
-                       if not (e["fecha"] == dia.isoformat() and (e.get("id") or e.get("texto")) == clave)]
+        entradas[:] = [
+            e
+            for e in entradas
+            if not (e["fecha"] == dia.isoformat() and (e.get("id") or e.get("texto")) == clave)
+        ]
         entradas.append({"fecha": dia.isoformat(), **valor})
 
     def recientes(self, categoria: str, dias: int, hoy: date) -> list[dict]:
@@ -66,5 +71,6 @@ class Memoria:
         for c in CATEGORIAS:
             if c in SIN_PODAR:
                 continue
-            self.datos[c] = sorted((e for e in self.datos[c] if e["fecha"] >= limite),
-                                   key=lambda e: e["fecha"])
+            self.datos[c] = sorted(
+                (e for e in self.datos[c] if e["fecha"] >= limite), key=lambda e: e["fecha"]
+            )

@@ -8,11 +8,9 @@ Uso:  python scripts/calificar.py up|down [--fecha AAAA-MM-DD]
 import argparse
 import sys
 from datetime import date
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from snooze import almacen, programa  # noqa: E402
-from snooze.memoria import Memoria  # noqa: E402
+from snooze import almacen, programa
+from snooze.memoria import Memoria
 
 
 def cancion_del_dia(dia: date) -> dict | None:
@@ -38,8 +36,11 @@ def main() -> None:
     if c is None:
         sys.exit(f"No hay canción registrada para el {dia}.")
     memoria = Memoria.cargar()
-    memoria.registrar("calificaciones", dia, {"id": c["id"], "titulo": c["titulo"],
-                                              "artista": c["artista"], "voto": args.voto})
+    memoria.registrar(
+        "calificaciones",
+        dia,
+        {"id": c["id"], "titulo": c["titulo"], "artista": c["artista"], "voto": args.voto},
+    )
     memoria.guardar(dia)
     print(f"{'👍' if args.voto == 'up' else '👎'} {c['titulo']} — {c['artista']} ({dia})")
 
