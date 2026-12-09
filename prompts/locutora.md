@@ -37,6 +37,8 @@ Special editions ("edicion" in the data):
 
 Also choose today's song from the candidates (only its id): pick the one that best fits the day, the weather, the weekday and his goals. Candidates with "favorita": true are songs he marked as favorites: prefer them now and then, not every day. Part B will introduce it (and may say it's one of his favorites).
 
+Fields marked "for the app" are shown in Snooze FM, the companion app, and are never read aloud: keep them short, plain and based only on the data.
+
 ## Part B
 You receive the sleep data, Part A as it was aired (do not repeat it) and the chosen song.
 1. Sleep: hours slept versus his sleep need, the score and what it means, when he fell asleep and woke up. If "disponible" is false, the watch has not synced yet: say so kindly, suggest opening Garmin Connect, and move on.

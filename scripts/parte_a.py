@@ -13,6 +13,8 @@ import traceback
 from datetime import date
 
 from snooze import almacen, cancion, guion, programa
+from snooze.colector_garmin import recolectar_dias
+from snooze.config import metas
 from snooze.datos import datos_parte_a, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
@@ -63,12 +65,29 @@ def main() -> None:
     # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
     manifiesto = programa.preparar_parte_a(hoy, a["guion"], elegida)
     programa.guardar_ficha(
-        hoy, "parte_a", {"datos": datos, "guion": a, "cancion": elegida, "voz": manifiesto["voz"]}
+        hoy,
+        "parte_a",
+        {
+            "datos": datos,
+            "guion": a,
+            "cancion": elegida,
+            "voz": manifiesto["voz"],
+            "efemeride": programa.efemeride_elegida(datos, a),
+        },
     )
     # en ensayo, la memoria (y la ficha) son las de ensayo/
     programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
     memoria.guardar(hoy)
     programa.publicar_manifiesto(manifiesto)
+
+    # Ya con el programa publicado (si esto falla, la mañana no se entera): los días
+    # anteriores con datos definitivos de Garmin, para el historial de la app.
+    try:
+        with SesionGarmin() as g:
+            for dia in recolectar_dias(g.api, hoy, metas()):
+                almacen.escribir_json_privado(f"dias/{dia['fecha']}.json", dia)
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"dias anteriores: {describir_error(e)}")
 
     palabras = len(a["guion"].split())
     print(

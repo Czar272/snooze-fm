@@ -36,7 +36,7 @@ RSS = b"""<?xml version='1.0' encoding='UTF-8'?>
 <rss xmlns:merriam="https://www.merriam-webster.com/word-of-the-day" version="2.0"><channel>
 <item><title>debonair</title><pubDate>Mon, 07 Dec 2026 00:00:01 -0500</pubDate>
 <description>&lt;p&gt;x&lt;/p&gt;</description></item>
-<item><title>vis-&#224;-vis</title><pubDate>Tue, 08 Dec 2026 00:00:01 -0500</pubDate>
+<item><title>vis-&#224;-vis</title><link>https://www.merriam-webster.com/word-of-the-day/vis-a-vis-2026-12-08</link><pubDate>Tue, 08 Dec 2026 00:00:01 -0500</pubDate>
 <merriam:shortdef>in relation to</merriam:shortdef>
 <description><![CDATA[<p><strong>vis-&agrave;-vis</strong> &#149; \\VEEZ-uh-VEE\\&nbsp; &#149; <em>preposition</em><br />
 <p>Meaning text.</p><p>// The candidate was asked where they stood.</p><p>// Second example.</p>
@@ -54,6 +54,7 @@ def test_palabra_del_dia_elige_la_de_hoy():
         "ejemplo": "The candidate was asked where they stood.",
         "origen": "It comes from French.",
         "fecha": "2026-12-08",
+        "enlace": "https://www.merriam-webster.com/word-of-the-day/vis-a-vis-2026-12-08",
     }
 
 

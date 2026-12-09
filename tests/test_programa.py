@@ -105,3 +105,31 @@ def test_separar_cierre_sin_coincidencia_usa_la_regla():
     assert programa.separar_cierre("Solo esto.", "Solo esto.") == programa.dividir_salida(
         "Solo esto."
     )
+
+
+def test_efemeride_elegida_por_anio_con_enlace():
+    datos = {
+        "on_this_day": [
+            {"anio": 1968, "texto": "Engelbart demo", "tema": "Demo", "enlace": "https://w/demo"},
+            {"anio": 1980, "texto": "Otro", "tema": "Otro", "enlace": None},
+        ]
+    }
+    e = programa.efemeride_elegida(datos, {"efemeride_anio": 1968})
+    assert e == {
+        "anio": 1968,
+        "texto": "Engelbart demo",
+        "tema": "Demo",
+        "enlace": "https://w/demo",
+    }
+    assert programa.efemeride_elegida(datos, {"efemeride_anio": 0}) is None
+    assert programa.efemeride_elegida({}, {"efemeride_anio": 1968}) is None
+
+
+def test_datos_cancion_lleva_la_duracion():
+    c = programa.datos_cancion({"id": "v1", "titulo": "T", "artista": "A", "duracion_s": 226})
+    assert c["duracion_s"] == 226 and c["url"].endswith("v1")
+
+
+def test_version_de_la_ficha():
+    v = programa.version()
+    assert set(v) == {"commit", "modelo", "prompt"} and len(v["prompt"]) == 8

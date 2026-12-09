@@ -228,5 +228,33 @@ def recolectar_parte_a(api, hoy: date, metas: dict) -> dict:
     }
 
 
+DIAS_A_RECALCULAR = 3  # Garmin termina de sincronizar con retraso: se rehacen los últimos días
+
+
+def recolectar_dias(api, hoy: date, metas: dict, n: int = DIAS_A_RECALCULAR) -> list[dict]:
+    """Los `n` días anteriores a hoy con datos definitivos, para el historial y las
+    gráficas de la app: la actividad de cada día y el sueño de la noche que terminó
+    esa mañana (la ficha del programa se congela a las 2:17 y puede estar incompleta)."""
+    desde = hoy - timedelta(days=n)
+    actividades = (
+        api.get_activities_by_date(desde.isoformat(), (hoy - timedelta(days=1)).isoformat()) or []
+    )
+    dias = []
+    for i in range(n, 0, -1):
+        d = (hoy - timedelta(days=i)).isoformat()
+        stats = api.get_stats(d) or {}
+        stats.setdefault("calendarDate", d)
+        dias.append(
+            {
+                "fecha": d,
+                "actividad": resumir_dia(
+                    stats, [a for a in actividades if fecha_actividad(a) == d], metas
+                ),
+                "sueno": resumir_sueno(api.get_sleep_data(d) or {}, metas),
+            }
+        )
+    return dias
+
+
 def recolectar_sueno(api, hoy: date, metas: dict) -> dict:
     return resumir_sueno(api.get_sleep_data(hoy.isoformat()) or {}, metas)
