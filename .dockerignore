@@ -10,3 +10,5 @@ docs
 **/__pycache__
 .pytest_cache
 .github
+app/node_modules
+app/dist
