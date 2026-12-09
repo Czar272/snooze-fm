@@ -1,6 +1,6 @@
 """API del centro de control: token, vistas y rangos (sin nube)."""
 
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
@@ -291,3 +291,25 @@ def test_rehacer_sin_token_de_github(cliente, monkeypatch):
 def test_token_de_google_sin_configurar(monkeypatch):
     monkeypatch.delenv("SERVICIO_URL", raising=False)
     assert api._token_de_google("a.b.c") is None
+
+
+def test_preferencias(cliente, monkeypatch):
+    from tests.test_ajustes import AlmacenFalso
+
+    alm = AlmacenFalso()
+    monkeypatch.setattr(api.ajustes, "_almacen", lambda: alm)
+    monkeypatch.setattr(api.preferencias, "ahora", lambda: datetime(2026, 12, 9, 20, 0))
+    monkeypatch.setattr(api.almacen, "leer_json_publico", lambda n: {"fecha": "2026-12-09"})
+    v = cliente.get("/api/preferencias", headers=AUTH).json()
+    assert v["proximo"] == "2026-12-10" and v["siempre"]["temas"] == []
+    r = cliente.put(
+        "/api/preferencias",
+        json={"alcance": "manana", "voz": "Aoede", "cancion": "Tame Impala"},
+        headers=AUTH,
+    )
+    assert r.status_code == 200 and r.json()["manana"]["voz"] == "Aoede"
+    assert alm.datos["preferencias"]["manana"]["fecha"] == "2026-12-10"
+    malo = {"alcance": "siempre", "voz": "Nadie"}
+    assert cliente.put("/api/preferencias", json=malo, headers=AUTH).status_code == 400
+    assert cliente.put("/api/preferencias", json={"alcance": "x"}, headers=AUTH).status_code == 422
+    assert cliente.put("/api/preferencias", json={"alcance": "siempre"}).status_code == 401

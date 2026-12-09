@@ -12,11 +12,12 @@ import time
 import traceback
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from functools import partial
 from zoneinfo import ZoneInfo
 
 import requests
 
-from snooze import almacen, cancion, guion, programa
+from snooze import almacen, cancion, guion, preferencias, programa
 from snooze.ajustes import metas
 from snooze.colector_garmin import recolectar_dias
 from snooze.config import config
@@ -63,7 +64,8 @@ def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Re
 
     avisos: list[str] = []
     memoria = _cargar_memoria(avisos)
-    datos = _con_garmin(datos_parte_a, hoy, memoria)
+    prefs = preferencias.leer_del_dia(hoy)
+    datos = _con_garmin(partial(datos_parte_a, preferencias=prefs), hoy, memoria)
 
     try:
         a = guion.generar_parte_a(datos)
@@ -80,7 +82,7 @@ def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Re
 
     # Orden: audio → ficha → memoria → manifiesto. El manifiesto va al final porque es lo
     # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
-    manifiesto = programa.preparar_parte_a(hoy, a["guion"], elegida)
+    manifiesto = programa.preparar_parte_a(hoy, a["guion"], elegida, prefs.get("voz"))
     programa.guardar_ficha(
         hoy,
         "parte_a",
