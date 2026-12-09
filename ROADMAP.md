@@ -60,7 +60,8 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Calificar la canción desde la app: 👍 me gusta, 👎 no me gusta, ⭐ favorita (backend con tres niveles listo: `calificar.py`/memoria)
 - [ ] Notificación al terminar la canción para calificarla
 - [ ] Historial de 90 días: fichas y audios de cada día; canciones sonadas con su calificación (y poder cambiarla)
-- [ ] Metas y progreso: semana actual con gráficas, rachas, resumen semanal; editar las metas desde la app
+- [x] Progreso: semana con gráficas (pasos, calorías, ejercicio, intensidad, sueño), racha y semanas pasadas
+- [x] Editar las metas desde la app (`ajustes.json` en el bucket)
 - [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, temas (como tendencia, no restricción) y pedido de canción (artista, canción o mood)
 - [ ] Estado del sistema: corrida de anoche, fuentes que fallaron, hora de sincronización del sueño, costo del día/mes, avisos (sesión de Garmin, ID de la playlist, token del atajo), botón de regenerar la parte A
 
