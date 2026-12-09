@@ -59,6 +59,8 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Hoy (con la agenda): lo que dijo el programa y lo que no (por qué la canción, conclusión del sueño, consejo, dato curioso con fuente, palabra con enlace), dato curioso extra de la app si existe, y los audios para volver a escucharlos
 - [x] Calificar la canción desde la app: 👍 me gusta, 👎 no me gusta, ⭐ favorita (backend con tres niveles listo: `calificar.py`/memoria)
 - [ ] Notificación al terminar la canción para calificarla
+- [x] Reproductor expandido al estilo Apple Music: tarjetas sincronizadas con lo que dice la locutora (guion por secciones + audio por sección), capítulos y ±15 s
+- [x] Votos animados de 4 niveles (❤️ ×2, 👍 ×1.5, sin voto, 👎) y portada real de la canción
 - [x] Historial de 90 días: fichas y audios de cada día; canciones sonadas con su calificación (y poder cambiarla)
 - [x] Regenerar el programa de hoy desde la app (botón Rebuild → workflow rehacer)
 - [x] Disparo confiable de la parte A: Cloud Scheduler 2:15 + cron de GitHub de respaldo; si aun así no hay A, la B la genera en la mañana y la incluye en su audio

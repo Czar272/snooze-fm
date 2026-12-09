@@ -82,7 +82,9 @@ def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Re
 
     # Orden: audio → ficha → memoria → manifiesto. El manifiesto va al final porque es lo
     # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
-    manifiesto = programa.preparar_parte_a(hoy, a["guion"], elegida, prefs.get("voz"))
+    manifiesto = programa.preparar_parte_a(
+        hoy, a["guion"], elegida, prefs.get("voz"), a.get("secciones")
+    )
     programa.guardar_ficha(
         hoy,
         "parte_a",
@@ -92,6 +94,7 @@ def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Re
             "cancion": elegida,
             "voz": manifiesto["voz"],
             "efemeride": programa.efemeride_elegida(datos, a),
+            "linea": manifiesto.get("linea_a"),
         },
     )
     programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
@@ -185,8 +188,12 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         avisos.append(f"guion de respaldo: {describir_error(e)}")
     print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
 
-    programa.publicar_parte_b(hoy, b["guion"], elegida, b.get("cierre"), antes=audio_a)
-    programa.guardar_ficha(hoy, "parte_b", {"datos": datos, "guion": b})
+    publicado = programa.publicar_parte_b(
+        hoy, b["guion"], elegida, b.get("cierre"), antes=audio_a, linea_antes=a.get("linea")
+    )
+    programa.guardar_ficha(
+        hoy, "parte_b", {"datos": datos, "guion": b, "linea": publicado.get("linea_b")}
+    )
     programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
     memoria.guardar(hoy)
 
