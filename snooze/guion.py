@@ -69,7 +69,14 @@ def esquema_parte_a(ids_canciones: list[str]) -> dict:
 
 ESQUEMA_PARTE_B = _esquema(
     {
-        "guion": {"type": "string", "description": "Part B, exactly as it will be read aloud"},
+        "cuerpo": {
+            "type": "string",
+            "description": "Part B up to (not including) the song introduction, as it will be read aloud",
+        },
+        "cierre": {
+            "type": "string",
+            "description": "the song introduction, one or two sentences that end Part B; they play over the start of the song",
+        },
         "chistes": {
             "type": "array",
             "items": {"type": "string"},
@@ -126,7 +133,9 @@ def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
         f"Today's song:\n{_json(cancion)}\n\n"
         f"Data:\n{_json(datos)}"
     )
-    return _pedir(mensaje, ESQUEMA_PARTE_B)
+    b = _pedir(mensaje, ESQUEMA_PARTE_B)
+    b["guion"] = f"{b['cuerpo'].strip()} {b['cierre'].strip()}".strip()
+    return b
 
 
 def respaldo_parte_a(datos: dict) -> dict:
@@ -177,10 +186,10 @@ def respaldo_parte_b(datos: dict, cancion: dict | None) -> dict:
             "Your watch hasn't synced last night's sleep yet. Open Garmin Connect when you get a chance."
         ]
     frases.append("Have a great day.")
-    if cancion:
-        frases.append(f"Here's {cancion['titulo']}, by {cancion['artista']}.")
+    cierre = f"Here's {cancion['titulo']}, by {cancion['artista']}." if cancion else ""
     return {
-        "guion": " ".join(frases),
+        "guion": " ".join([*frases, cierre]).strip(),
+        "cierre": cierre,
         "chistes": [],
         "dato_curioso": "",
         "_uso": {"respaldo": True},
