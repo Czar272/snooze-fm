@@ -11,7 +11,7 @@ Campos (los dos alcances tienen los mismos):
   copiloto  una de config voz.copilotos_disponibles; None = la rotación; "off" = sin
             co-locutor (programa a una voz). Las dos en "off" no se puede
   actitud   cómo tratan a Cesar: roast / motivate / kind / chill / chaos (snooze/estilo.py)
-  intensidad  qué tan pesado es el humor, de 1 (Clean) a 5 (No filter)
+  intensidad  qué tan pesado es el humor, de 1 (Clean) a 6 (After Dark, 18+)
   temas     temas preferidos, como tendencia y no restricción: el guion se inclina a ellos
             al elegir la efeméride, el ejemplo de la palabra y los comentarios
   cancion   pedido libre de canción: un artista, una canción o un mood
