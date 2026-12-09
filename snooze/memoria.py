@@ -97,9 +97,12 @@ class Memoria:
         return max(fechas) if fechas else None
 
     def votos(self) -> dict[str, str]:
-        """Voto vigente por canción ("up"/"down"): el último registrado manda."""
+        """Voto vigente por canción ("down" / "up" / "favorita"): manda el último que se
+        emitió (`votado`, hora del voto), no el del programa más reciente; así se puede
+        cambiar de opinión sobre una canción vieja desde el historial."""
         vigentes = {}
-        for e in sorted(self.datos["calificaciones"], key=lambda e: e["fecha"]):
+        orden = sorted(self.datos["calificaciones"], key=lambda e: e.get("votado") or e["fecha"])
+        for e in orden:
             vigentes[e["id"]] = e["voto"]
         return vigentes
 

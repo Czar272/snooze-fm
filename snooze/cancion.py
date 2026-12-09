@@ -49,7 +49,7 @@ def ventana_dias(total: int) -> int:
 def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -> list[dict]:
     votos = memoria.votos()
     canciones = [
-        {**c, "favorita": votos.get(c["id"]) == "up"}
+        {**c, "favorita": votos.get(c["id"]) == "favorita"}
         for c in canciones
         if votos.get(c["id"]) != "down"
     ]  # 👎: no vuelve a sonar
@@ -61,7 +61,7 @@ def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -
     def bloqueada(c: dict) -> bool:
         if c["id"] not in ultima:
             return False
-        dias = ventana // 2 if c["favorita"] else ventana  # 👍: vuelve en la mitad del tiempo
+        dias = ventana // 2 if c["favorita"] else ventana  # ⭐: vuelve en la mitad del tiempo
         return ultima[c["id"]] >= (hoy - timedelta(days=dias)).isoformat()
 
     ids_recientes = {c["id"] for c in canciones if bloqueada(c)}
