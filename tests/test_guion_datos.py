@@ -34,7 +34,7 @@ def test_esquemas():
     assert a["properties"]["cancion_id"]["enum"] == ["x1", "x2"]
     assert set(a["required"]) == set(a["properties"]) and a["additionalProperties"] is False
     assert "enum" not in esquema_parte_a([])["schema"]["properties"]["cancion_id"]
-    assert ESQUEMA_PARTE_B["schema"]["required"] == ["guion", "chistes", "dato_curioso"]
+    assert ESQUEMA_PARTE_B["schema"]["required"] == ["cuerpo", "cierre", "chistes", "dato_curioso"]
 
 
 def test_instrucciones_tienen_las_reglas_clave():
