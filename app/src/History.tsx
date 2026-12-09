@@ -52,7 +52,7 @@ function Detalle({
   volver: () => void;
   avisar: (t: string) => void;
   escuchar: (d: Dia) => void;
-  alVotar: (v: Voto) => void;
+  alVotar: (v: Voto | undefined) => void;
 }) {
   const [dia, setDia] = useState<Dia | null>(null);
   const [error, setError] = useState<string>();

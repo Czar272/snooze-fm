@@ -18,6 +18,9 @@ from datetime import date, timedelta
 VENTANA_MAX_DIAS = 60  # nunca bloquear una canción más de esto
 DIAS_SIN_REPETIR_ARTISTA = 3
 CANDIDATAS = 8
+# Cuánto más se recomienda según el voto (sin voto = 1; 👎 no vuelve a sonar): pesa en el
+# orden al azar de las candidatas y acorta la ventana sin repetir en la misma proporción.
+PESOS = {"favorita": 2.0, "up": 1.5}
 CANDIDATAS_CON_PEDIDO = 15  # con un pedido de mood, más opciones para elegir
 PEDIDAS = 3
 
@@ -60,10 +63,14 @@ def ventana_dias(total: int) -> int:
 def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -> list[dict]:
     votos = memoria.votos()
     canciones = [
-        {**c, "favorita": votos.get(c["id"]) == "favorita"}
+        {**c, "favorita": votos.get(c["id"]) == "favorita", "me_gusta": votos.get(c["id"]) == "up"}
         for c in canciones
         if votos.get(c["id"]) != "down"
     ]  # 👎: no vuelve a sonar
+
+    def peso(c: dict) -> float:
+        return PESOS.get(votos.get(c["id"], ""), 1.0)
+
     ventana = ventana_dias(len(canciones))
     ultima = {}  # última vez que sonó cada canción dentro de la ventana (sin contar hoy)
     for e in memoria.recientes("canciones", ventana, hoy):
@@ -72,7 +79,7 @@ def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -
     def bloqueada(c: dict) -> bool:
         if c["id"] not in ultima:
             return False
-        dias = ventana // 2 if c["favorita"] else ventana  # ⭐: vuelve en la mitad del tiempo
+        dias = round(ventana / peso(c))  # ⭐ vuelve en la mitad del tiempo, 👍 en 2/3
         return ultima[c["id"]] >= (hoy - timedelta(days=dias)).isoformat()
 
     ids_recientes = {c["id"] for c in canciones if bloqueada(c)}
@@ -92,9 +99,12 @@ def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -
     if not libres:  # todas sonaron: las que hace más tiempo no suenan
         libres = sorted(canciones, key=lambda c: memoria.ultima_vez("canciones", c["id"]) or "")[:n]
 
-    libres = sorted(libres, key=lambda c: c["id"])  # orden estable antes de barajar
-    random.Random(f"snooze-fm-cancion-{hoy.isoformat()}").shuffle(libres)
-    return libres[:n]
+    # Orden al azar con pesos (Efraimidis-Spirakis), determinista por fecha: una canción
+    # con peso 2 tiene el doble de chance de quedar entre las primeras.
+    azar = random.Random(f"snooze-fm-cancion-{hoy.isoformat()}")
+    libres = sorted(libres, key=lambda c: c["id"])  # orden estable antes de sortear
+    claves = {c["id"]: azar.random() ** (1 / peso(c)) for c in libres}
+    return sorted(libres, key=lambda c: claves[c["id"]], reverse=True)[:n]
 
 
 def coincide(c: dict, pedido: str) -> bool:

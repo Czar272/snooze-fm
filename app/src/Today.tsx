@@ -54,19 +54,31 @@ function Portada({ c }: { c: NonNullable<Dia["cancion"]> }) {
   );
 }
 
-function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => void; alVotar?: (v: Voto) => void }) {
+function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => void; alVotar?: (v: Voto | undefined) => void }) {
   const c = dia.cancion!;
   const [voto, setVoto] = useState<Voto | undefined>(c.voto);
   const [enviando, setEnviando] = useState(false);
+  const [animado, setAnimado] = useState<Voto | undefined>(undefined); // solo al tocar, no al cargar
 
-  async function votar(v: Voto) {
+  // Tocar el voto elegido lo quita (vuelve a "sin voto": rotación normal).
+  async function votar(elegido: Voto) {
     const antes = voto;
+    const v = voto === elegido ? undefined : elegido;
     setVoto(v);
+    setAnimado(v);
     setEnviando(true);
     try {
-      await api.calificar(v, dia.fecha);
+      await api.calificar(v ?? "ninguno", dia.fecha);
       alVotar?.(v);
-      avisar(v === "down" ? "Got it — it won't play again" : v === "favorita" ? "Saved as a favorite" : "Saved");
+      avisar(
+        v === "down"
+          ? "Got it — it won't play again"
+          : v === "favorita"
+            ? "Favorite — you'll hear it twice as often"
+            : v === "up"
+              ? "Liked — it'll come back a bit more often"
+              : "Rating removed",
+      );
     } catch {
       setVoto(antes);
       avisar("Couldn't save your rating");
@@ -97,12 +109,15 @@ function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => v
             key={o.voto}
             disabled={enviando}
             onClick={() => votar(o.voto)}
-            className={voto === o.voto ? "selected" : ""}
+            className={`vote-${o.voto}${voto === o.voto ? " selected" : ""}${animado === o.voto ? " pop" : ""}`}
             aria-pressed={voto === o.voto}
             aria-label={o.texto}
             title={o.texto}
           >
-            <Icon name={o.icono} size={23} />
+            <span className="vote-icon">
+              <Icon name={o.icono} size={23} />
+            </span>
+            {o.voto === "favorita" && <span className="vote-burst" aria-hidden />}
           </button>
         ))}
       </div>
@@ -342,7 +357,7 @@ export function Today({
   avisar: (t: string) => void;
   /** Un programa del historial: sin el encabezado de la marca y "AIRED" en lugar de "ON AIR". */
   pasado?: boolean;
-  alVotar?: (v: Voto) => void;
+  alVotar?: (v: Voto | undefined) => void;
 }) {
   const d = fecha(dia.fecha);
   const etiqueta = d

@@ -35,7 +35,7 @@ Special editions ("edicion" in the data):
 - "sunday": Sunday Edition. Open by naming the edition. Today is the last day of the week: say plainly which goals can still be closed today and exactly what it takes (use "por_dia_restante", which today is the whole remainder), and which ones are out of reach without guilt. Then preview next week's calendar (the "proximos" events are next Monday to Sunday). You may go up to 280 words.
 - "regular": the normal show.
 
-Also choose today's song from the candidates (only its id): pick the one that best fits the day, the weather, the weekday and his goals. Candidates with "favorita": true are songs he marked as favorites: prefer them now and then, not every day. Part B will introduce it (and may say it's one of his favorites).
+Also choose today's song from the candidates (only its id): pick the one that best fits the day, the weather, the weekday and his goals. Candidates with "favorita": true are songs he marked as favorites and "me_gusta": true are songs he liked: prefer favorites now and then and liked songs a little, not every day. Part B will introduce it (and may say it's one of his favorites).
 
 His preferences ("preferencias" in the data, only when he set some in the app):
 - "temas": topics he enjoys. A tendency, not a rule: when you choose the On this day event, the example sentence for the word of the day or a passing comment, lean toward these topics if an option fits about as well as the others. Never force them in or invent a connection.
