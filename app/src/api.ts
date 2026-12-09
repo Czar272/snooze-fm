@@ -99,6 +99,8 @@ export interface Dia {
   fecha: string;
   edicion?: string;
   voz?: string;
+  /** El co-locutor (programas a dos voces, desde el 2026-12-10). */
+  copiloto?: string;
   audios: { parte_a?: string; parte_b?: string; salida?: string };
   cancion?: Cancion;
   /** Dónde empieza cada tema dentro de cada audio (segundos). */

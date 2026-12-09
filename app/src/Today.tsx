@@ -389,7 +389,15 @@ export function Today({
         </h1>
         {dia.voz && (
           <p>
-            With your host, <strong>{dia.voz}</strong>
+            {dia.copiloto ? (
+              <>
+                With your hosts, <strong>{dia.voz}</strong> & <strong>{dia.copiloto}</strong>
+              </>
+            ) : (
+              <>
+                With your host, <strong>{dia.voz}</strong>
+              </>
+            )}
           </p>
         )}
       </div>

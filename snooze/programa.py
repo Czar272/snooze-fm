@@ -15,13 +15,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from snooze import almacen, cancion
 from snooze.config import RAIZ, config
-from snooze.voz import sintetizar, voz_del_dia
+from snooze.voz import copiloto_del_dia, sintetizar, voz_del_dia
 
 MANIFIESTO = "hoy.json"
 
@@ -86,19 +87,45 @@ def duracion_mp3(ruta: Path) -> float:
     return MP3(ruta).info.length
 
 
+def sintetizar_lineas(
+    lineas: list[dict], voces: dict, dia: date, carpeta: Path, prefijo: str = "linea"
+) -> list[Path]:
+    """Cada línea del diálogo en su propio audio, con la voz de quien la dice (`voces`:
+    host/cohost → voz). En paralelo: la B tiene que salir rápido."""
+
+    def una(i_ln):
+        i, ln = i_ln
+        ruta = carpeta / f"{prefijo}_{i:03d}.mp3"
+        sintetizar_con_respaldo(ln["texto"], dia, ruta, voces.get(ln.get("quien")) or voces["host"])
+        return ruta
+
+    with ThreadPoolExecutor(max_workers=6) as hilos:
+        return list(hilos.map(una, enumerate(lineas)))
+
+
 def sintetizar_por_secciones(
-    secciones: list[dict], dia: date, carpeta: Path, destino: Path, voz: str | None = None
+    secciones: list[dict],
+    dia: date,
+    carpeta: Path,
+    destino: Path,
+    voz: str | None = None,
+    copiloto: str | None = None,
 ) -> tuple[str, list[dict]]:
-    """Cada sección en su propio audio y luego todas unidas en `destino`. Devuelve la voz
-    usada y la línea de tiempo: [{"tema", "inicio"}] (segundos desde el inicio del audio),
-    para que la app muestre la tarjeta de lo que la locutora está diciendo."""
-    partes, linea, inicio = [], [], 0.0
-    for i, s in enumerate(secciones):
-        parte = carpeta / f"seccion_{i:02d}.mp3"
-        voz = sintetizar_con_respaldo(s["texto"], dia, parte, voz)
-        linea.append({"tema": s["tema"], "inicio": round(inicio, 2)})
-        inicio += duracion_mp3(parte)
-        partes.append(parte)
+    """Cada línea de cada sección en su propio audio (con la voz de quien habla) y luego
+    todas unidas en `destino`. Devuelve la voz del host y la línea de tiempo:
+    [{"tema", "inicio"}] (segundos desde el inicio del audio), para que la app muestre la
+    tarjeta de lo que están contando."""
+    from snooze.guion import lineas_de
+
+    voz = voz or voz_del_dia(dia, config()["voz"]["opciones"])
+    voces = {"host": voz, "cohost": copiloto or voz}
+    todas, inicios = [], []
+    for s in secciones:
+        inicios.append((s["tema"], len(todas)))
+        todas.extend(lineas_de(s))
+    partes = sintetizar_lineas(todas, voces, dia, carpeta)
+    duraciones = [duracion_mp3(p) for p in partes]
+    linea = [{"tema": t, "inicio": round(sum(duraciones[:i]), 2)} for t, i in inicios]
     unir_mp3(*partes, destino=destino)
     return voz, linea
 
@@ -109,6 +136,7 @@ def preparar_parte_a(
     elegida: dict | None,
     voz: str | None = None,
     secciones: list[dict] | None = None,
+    copiloto: str | None = None,
 ) -> dict:
     """Sintetiza y sube el audio de la A; devuelve el manifiesto SIN publicarlo.
 
@@ -121,13 +149,14 @@ def preparar_parte_a(
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = Path(tmp) / "parte_a.mp3"
         if secciones:
-            voz, linea = sintetizar_por_secciones(secciones, dia, Path(tmp), mp3, voz)
+            voz, linea = sintetizar_por_secciones(secciones, dia, Path(tmp), mp3, voz, copiloto)
         else:
             voz = sintetizar_con_respaldo(guion_a, dia, mp3, voz)
         url_a = _subir(mp3, "parte_a.mp3", dia)
     manifiesto = {
         "fecha": dia.isoformat(),
         "voz": voz,
+        "copiloto": copiloto,
         "parte_a": url_a,
         "parte_b": None,
         "salida": None,
@@ -155,6 +184,7 @@ def manifiesto_para_b(actual: dict | None, dia: date, cancion_b: dict | None) ->
         return m
     m.setdefault("fecha", None)
     m["voz"] = None
+    m["copiloto"] = None
     if cancion_b is not None:
         m["cancion"] = datos_cancion(cancion_b)
     return m
@@ -184,18 +214,30 @@ def publicar_parte_b(
     cierre: str | None = None,
     antes: bytes | None = None,
     linea_antes: list[dict] | None = None,
+    lineas: list[dict] | None = None,
+    cierre_quien: str | None = None,
 ) -> dict:
     """Sube la B y su cierre y marca el manifiesto como listo para hoy.
 
     `antes` = el audio de una A generada en la mañana (respaldo): va dentro de la B,
     porque el atajo ya pasó el momento de reproducir la A (`linea_antes`, su línea de
-    tiempo). El manifiesto lleva la línea de la B (`linea_b`): el sueño, y antes la A."""
+    tiempo). El manifiesto lleva la línea de la B (`linea_b`): el sueño, y antes la A.
+    Con `lineas` (diálogo), cada una con la voz de quien la dice; el cierre, con la de
+    `cierre_quien`."""
     principal, salida = separar_cierre(guion_b, cierre)
     manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
     voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
+    copiloto = manifiesto.get("copiloto") or copiloto_del_dia(dia)
     with tempfile.TemporaryDirectory() as tmp:
         mp3_b, mp3_s = Path(tmp) / "parte_b.mp3", Path(tmp) / "salida.mp3"
-        voz = sintetizar_con_respaldo(principal, dia, mp3_b, voz)
+        if lineas:
+            voz = voz or voz_del_dia(dia, config()["voz"]["opciones"])
+            voces = {"host": voz, "cohost": copiloto}
+            unir_mp3(*sintetizar_lineas(lineas, voces, dia, Path(tmp), "b"), destino=mp3_b)
+            salida, voz_salida = cierre or "", voces.get(cierre_quien or "host", voz)
+        else:
+            voz = sintetizar_con_respaldo(principal, dia, mp3_b, voz)
+            voz_salida = voz
         linea = [{"tema": "sueno", "inicio": 0.0}]
         if antes:
             mp3_a, mp3_ab = Path(tmp) / "a.mp3", Path(tmp) / "ab.mp3"
@@ -216,9 +258,10 @@ def publicar_parte_b(
         manifiesto["parte_b"] = _subir(mp3_b, "parte_b.mp3", dia)
         manifiesto["salida"] = None  # nunca dejar el cierre de otro día
         if salida:
-            sintetizar_con_respaldo(salida, dia, mp3_s, voz)
+            sintetizar_con_respaldo(salida, dia, mp3_s, voz_salida)
             manifiesto["salida"] = _subir(mp3_s, "salida.mp3", dia)
         manifiesto["voz"] = manifiesto.get("voz") or voz
+        manifiesto["copiloto"] = manifiesto.get("copiloto") or (copiloto if lineas else None)
     manifiesto["parte_b_fecha"] = dia.isoformat()
     almacen.subir_json_publico(MANIFIESTO, manifiesto)
     return manifiesto
