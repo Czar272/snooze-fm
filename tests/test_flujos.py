@@ -46,3 +46,39 @@ def test_cancion_del_dia_elegida_por_la_b(monkeypatch):
 def test_calificar_voto_invalido():
     with pytest.raises(ValueError):
         flujos.calificar("meh", HOY)
+
+
+def test_parte_a_de_respaldo(monkeypatch):
+    """Sin A de hoy, la B la genera (sin dias/) y trae su audio para ir dentro de la B."""
+    llamadas = []
+
+    def parte_a(hoy, forzar=False, dias_anteriores=True):
+        llamadas.append(dias_anteriores)
+        return flujos.Resultado(True, "ok", ["clima: Timeout"])
+
+    class Audio:
+        content = b"AUDIO-A"
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(flujos, "parte_a", parte_a)
+    monkeypatch.setattr(
+        flujos.almacen, "leer_json_privado", lambda r: {"parte_a": {"guion": {"guion": "Hi"}}}
+    )
+    monkeypatch.setattr(flujos.almacen, "leer_json_publico", lambda n: {"parte_a": "https://x/a"})
+    monkeypatch.setattr(flujos.requests, "get", lambda url, timeout: Audio())
+    avisos = []
+    a, audio = flujos._parte_a_de_respaldo(HOY, avisos)
+    assert a == {"guion": {"guion": "Hi"}} and audio == b"AUDIO-A" and llamadas == [False]
+    assert avisos == ["no había parte A de hoy: se generó en la mañana", "clima: Timeout"]
+
+
+def test_parte_a_de_respaldo_que_falla(monkeypatch):
+    def parte_a(*a, **k):
+        raise RuntimeError("sin Claude")
+
+    monkeypatch.setattr(flujos, "parte_a", parte_a)
+    avisos = []
+    assert flujos._parte_a_de_respaldo(HOY, avisos) == ({}, None)
+    assert avisos[-1].startswith("parte A de respaldo: RuntimeError")
