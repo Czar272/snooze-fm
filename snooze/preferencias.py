@@ -10,6 +10,8 @@ Campos (los dos alcances tienen los mismos):
             locutora (el programa sale solo con el co-locutor)
   copiloto  una de config voz.copilotos_disponibles; None = la rotación; "off" = sin
             co-locutor (programa a una voz). Las dos en "off" no se puede
+  actitud   cómo tratan a Cesar: roast / motivate / kind / chill / chaos (snooze/estilo.py)
+  intensidad  qué tan pesado es el humor, de 1 (Clean) a 5 (No filter)
   temas     temas preferidos, como tendencia y no restricción: el guion se inclina a ellos
             al elegir la efeméride, el ejemplo de la palabra y los comentarios
   cancion   pedido libre de canción: un artista, una canción o un mood
@@ -21,13 +23,20 @@ Para un día, cada campo de "manana" (si es de ese día y no está vacío) reemp
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from snooze import ajustes
+from snooze import ajustes, estilo
 from snooze.config import config
 
 ALCANCES = ("siempre", "manana")
 MAX_TEMAS = 8
 MAX_TEXTO = 80
-VACIAS = {"voz": None, "copiloto": None, "temas": [], "cancion": None}
+VACIAS = {
+    "voz": None,
+    "copiloto": None,
+    "actitud": None,
+    "intensidad": None,
+    "temas": [],
+    "cancion": None,
+}
 APAGADO = "off"
 
 
@@ -56,6 +65,14 @@ def limpiar(prefs: dict | None) -> dict:
         raise ValueError(f"Voz de co-locutor desconocida: {copiloto}")
     if voz == APAGADO and copiloto == APAGADO:
         raise ValueError("Al menos una de las dos voces tiene que estar encendida")
+    from snooze.estilo import ACTITUDES, NIVELES
+
+    actitud = prefs.get("actitud") or None
+    if actitud is not None and actitud not in ACTITUDES:
+        raise ValueError(f"Actitud desconocida: {actitud}")
+    intensidad = prefs.get("intensidad") or None
+    if intensidad is not None and intensidad not in NIVELES:
+        raise ValueError(f"Intensidad fuera de rango: {intensidad}")
     temas: list[str] = []
     for t in prefs.get("temas") or []:
         t = _texto(t)
@@ -64,6 +81,8 @@ def limpiar(prefs: dict | None) -> dict:
     return {
         "voz": voz,
         "copiloto": copiloto,
+        "actitud": actitud,
+        "intensidad": intensidad,
         "temas": temas[:MAX_TEMAS],
         "cancion": _texto(prefs.get("cancion")),
     }
@@ -99,6 +118,9 @@ def para_la_app(guardadas: dict | None, proximo: date) -> dict:
         "proximo": proximo.isoformat(),
         "voces": voces(),
         "copilotos": copilotos(),
+        "actitudes": estilo.ACTITUDES,
+        "niveles": {str(k): v for k, v in estilo.NIVELES.items()},
+        "estilo_por_defecto": estilo.por_defecto(),
     }
 
 

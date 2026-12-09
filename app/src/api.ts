@@ -180,6 +180,9 @@ export interface Prefs {
   /** null = la rotación; "off" = sin esa voz (el programa sale a una sola). */
   voz: string | null;
   copiloto: string | null;
+  actitud: string | null;
+  /** 1 Clean … 5 No filter; null = la de siempre. */
+  intensidad: number | null;
   temas: string[];
   cancion: string | null;
 }
@@ -191,6 +194,11 @@ export interface Preferencias {
   proximo: string;
   voces: string[];
   copilotos: string[];
+  actitudes: Record<string, string>;
+  niveles: Record<string, string>;
+  estilo_por_defecto: { actitud: string; intensidad: number };
+  /** Chistes de muestra (URLs) por nivel de intensidad. */
+  chistes?: Record<string, string[]>;
   /** URL de la muestra de cada voz. */
   muestras?: Record<string, string>;
 }

@@ -9,9 +9,13 @@ const MAX_TEMAS = 8;
 
 const iguales = (a: Prefs, b: Prefs) =>
   a.voz === b.voz &&
-  a.copiloto === b.copiloto && (a.cancion ?? "") === (b.cancion ?? "") && a.temas.join("|") === b.temas.join("|");
+  a.copiloto === b.copiloto &&
+  a.actitud === b.actitud &&
+  a.intensidad === b.intensidad && (a.cancion ?? "") === (b.cancion ?? "") && a.temas.join("|") === b.temas.join("|");
 
-const vacias = (p: Prefs) => !p.voz && !p.copiloto && !p.temas.length && !p.cancion;
+const vacias = (p: Prefs) =>
+  !p.voz && !p.copiloto && !p.actitud && !p.intensidad && !p.temas.length && !p.cancion;
+const VACIAS: Prefs = { voz: null, copiloto: null, actitud: null, intensidad: null, temas: [], cancion: null };
 
 /** Quién conduce el próximo programa, en palabras. */
 function quienes(p: Prefs) {
@@ -28,6 +32,8 @@ function vigentes(p: Preferencias): Prefs {
   return {
     voz: p.manana.voz || p.siempre.voz,
     copiloto: p.manana.copiloto || p.siempre.copiloto,
+    actitud: p.manana.actitud || p.siempre.actitud,
+    intensidad: p.manana.intensidad || p.siempre.intensidad,
     temas: p.manana.temas.length ? p.manana.temas : p.siempre.temas,
     cancion: p.manana.cancion || p.siempre.cancion,
   };
@@ -44,7 +50,7 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
   const [datos, setDatos] = useState<Preferencias | null>(null);
   const [error, setError] = useState<string>();
   const [alcance, setAlcance] = useState<Alcance>("manana");
-  const [borrador, setBorrador] = useState<Prefs>({ voz: null, copiloto: null, temas: [], cancion: null });
+  const [borrador, setBorrador] = useState<Prefs>(VACIAS);
   const [tema, setTema] = useState("");
   const [guardando, setGuardando] = useState(false);
   // Muestra de voz que suena (una a la vez); se detiene al salir de la pantalla.
@@ -198,6 +204,65 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
       <p className="prefs-hint">Both on: a two-host show. Turn one off for a solo show.</p>
 
       <section className="preference-card">
+        <span className="card-kicker">ATTITUDE</span>
+        <p className="prefs-note">How they treat you.</p>
+        <div className="prefs-chips">
+          <button className={!borrador.actitud ? "on" : ""} onClick={() => setBorrador({ ...borrador, actitud: null })}>
+            {alcance === "manana" ? "As usual" : `Default · ${datos.actitudes[datos.estilo_por_defecto.actitud]}`}
+          </button>
+          {Object.entries(datos.actitudes).map(([clave, nombre]) => (
+            <button key={clave} className={borrador.actitud === clave ? "on" : ""} onClick={() => setBorrador({ ...borrador, actitud: clave })}>
+              {nombre}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="preference-card">
+        <span className="card-kicker">JOKE INTENSITY</span>
+        <p className="prefs-note">At you, at each other and out into the world. Tap ▶ to hear a joke at that level.</p>
+        <div className="intensity">
+          <div className="intensity-bars" role="radiogroup" aria-label="Joke intensity">
+            {Object.entries(datos.niveles).map(([n, nombre]) => {
+              const nivel = Number(n);
+              const actual = borrador.intensidad ?? datos.estilo_por_defecto.intensidad;
+              return (
+                <button
+                  key={n}
+                  role="radio"
+                  aria-checked={actual === nivel}
+                  aria-label={nombre}
+                  className={`${nivel <= actual ? "lit" : ""}${borrador.intensidad == null ? " default" : ""}`}
+                  style={{ height: `${12 + nivel * 7}px` }}
+                  onClick={() => setBorrador({ ...borrador, intensidad: nivel })}
+                />
+              );
+            })}
+          </div>
+          <div className="intensity-label">
+            <strong>{datos.niveles[String(borrador.intensidad ?? datos.estilo_por_defecto.intensidad)]}</strong>
+            <span>{borrador.intensidad == null ? (alcance === "manana" ? "as usual" : "default") : `level ${borrador.intensidad} of 5`}</span>
+          </div>
+          <button
+            className={`intensity-play${oyendo === "chiste" ? " playing" : ""}`}
+            aria-label={oyendo === "chiste" ? "Stop the joke" : "Hear a joke at this level"}
+            onClick={() => {
+              const nivel = String(borrador.intensidad ?? datos.estilo_por_defecto.intensidad);
+              const lista = datos.chistes?.[nivel] ?? [];
+              escuchar("chiste", lista[Math.floor(Math.random() * lista.length)]);
+            }}
+          >
+            <Icon name={oyendo === "chiste" ? "pause" : "play"} size={16} strokeWidth={2.4} />
+          </button>
+        </div>
+        {borrador.intensidad != null && (
+          <button className="text-button" onClick={() => setBorrador({ ...borrador, intensidad: null })}>
+            {alcance === "manana" ? "Back to as usual" : "Back to default"}
+          </button>
+        )}
+      </section>
+
+      <section className="preference-card">
         <span className="card-kicker">TOPICS YOU ENJOY</span>
         <p className="prefs-note">A nudge, not a rule: the host leans toward these for On this day, the word and small talk.</p>
         {borrador.temas.length > 0 && (
@@ -251,7 +316,7 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
 
       <div className="prefs-actions">
         {!vacias(guardadas) && (
-          <button className="text-button" disabled={guardando} onClick={() => guardar({ voz: null, copiloto: null, temas: [], cancion: null })}>
+          <button className="text-button" disabled={guardando} onClick={() => guardar(VACIAS)}>
             Clear {alcance === "manana" ? "tomorrow" : "defaults"}
           </button>
         )}
@@ -266,6 +331,11 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
           {quienes(ahora)}
           {ahora.temas.length ? `, leaning toward ${ahora.temas.join(", ")}` : ""}
           {ahora.cancion ? `, and tries to play "${ahora.cancion}".` : "."}
+          <br />
+          <span className="prefs-note">
+            {datos.actitudes[ahora.actitud ?? datos.estilo_por_defecto.actitud]} ·{" "}
+            {datos.niveles[String(ahora.intensidad ?? datos.estilo_por_defecto.intensidad)]} jokes
+          </span>
         </p>
       </section>
     </div>

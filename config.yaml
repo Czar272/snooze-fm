@@ -54,3 +54,9 @@ precios:
 notificaciones:
   vapid_publica: BEoy1Da6IRiZ92Ly_Mx6mWaqRWlk7H9zHKRd0afhSovMUZps6FBNfIe635m8GMpGp9EcABu3lVMJx0DieVDvZY8
   contacto: https://snooze-fm-644762394163.us-central1.run.app
+
+# Actitud e intensidad del humor por defecto (Preferences las cambia; ver snooze/estilo.py
+# y la sección "Attitude and intensity" de prompts/locutora.md).
+estilo:
+  actitud: roast     # roast | motivate | kind | chill | chaos
+  intensidad: 3      # 1 Clean · 2 Cheeky · 3 Spicy · 4 Dark · 5 No filter

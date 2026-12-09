@@ -303,6 +303,8 @@ def test_preferencias(cliente, monkeypatch):
     v = cliente.get("/api/preferencias", headers=AUTH).json()
     assert v["proximo"] == "2026-12-10" and v["siempre"]["temas"] == []
     assert v["muestras"]["Aoede"] == "https://x/muestras/Aoede.mp3"
+    assert v["chistes"]["5"][0] == "https://x/muestras/chistes/5-0.mp3"
+    assert v["actitudes"]["roast"] == "Roast me" and v["niveles"]["4"] == "Dark"
     r = cliente.put(
         "/api/preferencias",
         json={"alcance": "manana", "voz": "Aoede", "cancion": "Tame Impala"},
