@@ -25,7 +25,7 @@ from snooze.datos import datos_parte_a, datos_parte_b, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
 
-VOTOS = {"down": "👎", "up": "👍", "favorita": "⭐"}
+VOTOS = {"down": "👎", "up": "👍", "favorita": "❤️", "ninguno": "∅"}
 
 
 @dataclass
@@ -215,7 +215,8 @@ def cancion_del_dia(dia: date) -> dict | None:
 def calificar(voto: str, dia: date) -> dict:
     """Registra el voto de la canción del programa de `dia`. Devuelve la canción.
 
-    down 👎 sale de la rotación · up 👍 rotación normal · favorita ⭐ vuelve antes.
+    down 👎 sale de la rotación · ninguno: rotación normal (quitar el voto)
+    up 👍 se recomienda 1.5 veces más · favorita ❤️ el doble (ver cancion.PESOS).
     Manda el último voto emitido (`votado`), así se puede cambiar de opinión.
     """
     if voto not in VOTOS:

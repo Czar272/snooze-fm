@@ -127,6 +127,8 @@ def test_votos_el_ultimo_manda_y_no_se_podan():
     m.podar(HOY)
     assert m.votos() == {"a": "up", "b": "down"}
     assert len(m.datos["calificaciones"]) == 3
+    m.registrar("calificaciones", HOY, {"id": "a", "voto": "ninguno"})  # quitó el voto
+    assert m.votos() == {"b": "down"}
 
 
 def test_down_no_vuelve_y_favorita_vuelve_antes():
@@ -179,4 +181,25 @@ def test_me_gusta_no_es_favorita():
     m = Memoria()
     m.registrar("calificaciones", HOY, {"id": "v003", "voto": "up"})
     c = next(c for c in cancion.candidatas(lista, m, HOY, n=40) if c["id"] == "v003")
-    assert c["favorita"] is False
+    assert c["favorita"] is False and c["me_gusta"] is True
+
+
+def test_me_gusta_vuelve_a_los_dos_tercios():
+    lista = canciones(40)  # ventana = 20 días; 👍 vuelven a los 13
+    m = Memoria()
+    m.registrar("calificaciones", HOY, {"id": "v001", "voto": "up"})
+    m.registrar("canciones", HOY - timedelta(days=15), {"id": "v001", "artista": "Artist 1"})
+    assert "v001" in {c["id"] for c in cancion.candidatas(lista, m, HOY, n=40)}
+
+
+def test_los_votos_pesan_en_el_sorteo():
+    lista = canciones(40)
+    m = Memoria()
+    for i in range(20):
+        m.registrar("calificaciones", HOY, {"id": f"v{i:03d}", "voto": "favorita"})
+    primeras = 0
+    for d in range(60):  # en promedio, las favoritas (mitad de la lista) ganan 2 a 1
+        dia = HOY + timedelta(days=d)
+        c = cancion.candidatas(lista, Memoria(m.datos), dia, n=1)[0]
+        primeras += c["favorita"]
+    assert primeras > 30

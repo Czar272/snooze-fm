@@ -183,8 +183,9 @@ export const api = {
     pedir<{ metas: Metas }>("/api/metas", { method: "PUT", body: JSON.stringify(cambios) }),
   hoy: () => pedir<Dia>("/api/hoy"),
   semana: (fecha?: string) => pedir<Semana>(`/api/semana${fecha ? `?fecha=${fecha}` : ""}`),
-  calificar: (voto: Voto, fecha: string) =>
-    pedir<{ voto: Voto }>("/api/calificar", {
+  /** "ninguno" quita el voto: la canción vuelve a la rotación normal. */
+  calificar: (voto: Voto | "ninguno", fecha: string) =>
+    pedir<{ voto: Voto | "ninguno" }>("/api/calificar", {
       method: "POST",
       body: JSON.stringify({ voto, fecha }),
     }),
