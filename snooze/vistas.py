@@ -69,6 +69,8 @@ def vista_dia(
             "voz": a.get("voz") or m.get("voz"),
             "audios": audios,
             "cancion": cancion,
+            # Qué tema suena en cada segundo de cada audio (solo programas desde 2026-12-10).
+            "linea": _sin_vacios({"parte_a": a.get("linea"), "parte_b": b.get("linea")}),
             "guion": _sin_vacios(
                 {"parte_a": guion_a.get("guion"), "parte_b": guion_b.get("guion")}
             ),
