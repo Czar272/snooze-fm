@@ -316,15 +316,12 @@ export function Today({
   avisar,
   pasado = false,
   alVotar,
-  recargar,
 }: {
   dia: Dia;
   avisar: (t: string) => void;
   /** Un programa del historial: sin el encabezado de la marca y "AIRED" en lugar de "ON AIR". */
   pasado?: boolean;
   alVotar?: (v: Voto) => void;
-  /** Volver a pedir el programa (después de regenerarlo). */
-  recargar?: () => void;
 }) {
   const d = fecha(dia.fecha);
   const etiqueta = d
@@ -376,7 +373,7 @@ export function Today({
           <div className="spark">✦</div>
         </section>
       )}
-      {!pasado && recargar && <Rehacer avisar={avisar} listo={recargar} />}
+      {!pasado && <Rehacer avisar={avisar} />}
     </div>
   );
 }
