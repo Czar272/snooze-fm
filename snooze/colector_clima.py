@@ -50,16 +50,73 @@ CIELO = {
 
 BLOQUES = {"manana": range(6, 12), "tarde": range(12, 18), "noche": range(18, 22)}
 
+# Ventana para hacer ejercicio afuera: horas entre las 5 a.m. y las 9 p.m., puntuadas por
+# temperatura cómoda, poca lluvia, UV bajo y luz de día. El calendario se cruza después.
+HORAS_EJERCICIO = range(5, 21)
+TEMP_COMODA = (12, 23)
+LLUVIA_INTERIOR = 60  # si todas las horas tienen al menos esto, mejor bajo techo
+
+
+def puntuar_hora(h: dict, amanecer: int, atardecer: int) -> tuple[float, list[str]]:
+    """Qué tan buena es una hora para salir a moverse (más alto = mejor) y por qué."""
+    puntos, motivos = 100.0, []
+    lluvia, temp, uv = h["lluvia"] or 0, h["temp"], h.get("uv") or 0
+    puntos -= lluvia * 1.2
+    if lluvia < 20:
+        motivos.append("dry")
+    bajo, alto = TEMP_COMODA
+    if temp < bajo:
+        puntos -= (bajo - temp) * 4
+    elif temp > alto:
+        puntos -= (temp - alto) * 5
+    else:
+        motivos.append("comfortable temperature")
+    if uv >= 6:
+        puntos -= (uv - 5) * 6
+    elif uv < 3:
+        motivos.append("low UV")
+    if h["hora"] < amanecer or h["hora"] >= atardecer:
+        puntos -= 25  # de noche: se puede, pero peor
+    else:
+        motivos.append("daylight")
+    return puntos, motivos
+
+
+def ventanas_ejercicio(por_hora: list[dict], amanecer: int, atardecer: int, n: int = 10) -> dict:
+    """Las mejores horas para hacer ejercicio afuera, ordenadas, o "interior" si llueve
+    todo el día."""
+    candidatas = [h for h in por_hora if h["hora"] in HORAS_EJERCICIO]
+    if not candidatas:
+        return {"interior": False, "mejores": []}
+    if all((h["lluvia"] or 0) >= LLUVIA_INTERIOR for h in candidatas):
+        return {"interior": True, "mejores": []}
+    puntuadas = []
+    for h in candidatas:
+        puntos, motivos = puntuar_hora(h, amanecer, atardecer)
+        puntuadas.append(
+            {
+                "hora": h["hora"],
+                "temp": round(h["temp"]),
+                "prob_lluvia": h["lluvia"] or 0,
+                "uv": round(h.get("uv") or 0, 1),
+                "motivos": motivos,
+                "puntos": round(puntos),
+            }
+        )
+    puntuadas.sort(key=lambda x: (-x["puntos"], x["hora"]))
+    return {"interior": False, "mejores": puntuadas[:n]}
+
 
 def resumir_clima(datos: dict, ciudad: str) -> dict:
     diario, horas = datos["daily"], datos["hourly"]
     por_hora = [
-        {"hora": int(t[11:13]), "temp": temp, "lluvia": prob, "codigo": cod}
-        for t, temp, prob, cod in zip(
+        {"hora": int(t[11:13]), "temp": temp, "lluvia": prob, "codigo": cod, "uv": uv}
+        for t, temp, prob, cod, uv in zip(
             horas["time"],
             horas["temperature_2m"],
             horas["precipitation_probability"],
             horas["weather_code"],
+            horas.get("uv_index") or [None] * len(horas["time"]),
             strict=False,
         )
     ]
@@ -92,6 +149,9 @@ def resumir_clima(datos: dict, ciudad: str) -> dict:
         "amanecer": diario["sunrise"][0][11:16],
         "atardecer": diario["sunset"][0][11:16],
         "bloques": bloques,
+        "ejercicio": ventanas_ejercicio(
+            por_hora, int(diario["sunrise"][0][11:13]), int(diario["sunset"][0][11:13])
+        ),
     }
 
 
@@ -108,7 +168,7 @@ def recolectar_clima(cfg: dict) -> dict:
             "forecast_days": 1,
             "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,"
             "precipitation_sum,weather_code,uv_index_max,sunrise,sunset",
-            "hourly": "temperature_2m,precipitation_probability,weather_code",
+            "hourly": "temperature_2m,precipitation_probability,weather_code,uv_index",
         },
     )
     r.raise_for_status()
