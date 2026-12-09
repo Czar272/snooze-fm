@@ -59,4 +59,4 @@ notificaciones:
 # y la sección "Attitude and intensity" de prompts/locutora.md).
 estilo:
   actitud: roast     # roast | motivate | kind | chill | chaos
-  intensidad: 3      # 1 Clean · 2 Cheeky · 3 Spicy · 4 Dark · 5 No filter
+  intensidad: 3      # 1 Clean · 2 Cheeky · 3 Spicy · 4 Dark · 5 No filter · 6 After Dark (18+)

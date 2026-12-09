@@ -21,6 +21,7 @@ NIVELES = {
     3: "Spicy",
     4: "Dark",
     5: "No filter",
+    6: "After Dark",  # 18+: humor adulto; sin confirmación porque solo lo usa Cesar
 }
 
 # Chistes de muestra para oír cada nivel en Preferences (▶). Se alternan las dos voces.
@@ -49,6 +50,11 @@ CHISTES = {
         "Ten thousand steps, Cesar. It's not fucking rocket science, it's walking. Toddlers do it drunk on milk.",
         "Your sleep score is so bad the coroner asked us to stop sending him your data. He thought it was a case.",
         "Politicians and your workout plan have one thing in common: big promises in January, and by March everybody pretends it never happened. At least the politicians get paid for that shit.",
+    ],
+    6: [
+        "Cesar, your sex life and your step count have the same problem: a lot of lying down, almost no cardio, and nobody's impressed.",
+        "Six hours of sleep. At this rate you'll donate your body to science, and science is going to send it back with a one-star review.",
+        "Charon's love life is like a Sunday confession: dark, quiet, and somehow he still walks out feeling guilty.",
     ],
 }
 

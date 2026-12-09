@@ -522,3 +522,4 @@ a, button { -webkit-touch-callout: none; }
 .intensity-play { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: var(--coral); color: white; display: grid; place-items: center; }
 .intensity-play.playing { animation: en-vivo 1s ease-in-out infinite; }
 .prefs-summary .prefs-note { display: inline-block; margin-top: 4px; }
+.intensity-bars button.lit:nth-child(6) { background: #5b2340; box-shadow: 0 0 10px rgba(184, 50, 42, .45); }
