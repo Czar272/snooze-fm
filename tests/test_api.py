@@ -1,0 +1,124 @@
+"""API del centro de control: token, vistas y rangos (sin nube)."""
+
+from datetime import date
+
+import pytest
+
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from snooze import api  # noqa: E402
+from snooze.vistas import vista_dia  # noqa: E402
+
+FICHA = {
+    "parte_a": {
+        "datos": {
+            "edicion": "regular",
+            "clima": {"ciudad": "Ciudad de Guatemala"},
+            "palabra_del_dia": {"palabra": "debonair", "enlace": "https://mw/debonair"},
+            "errores": ["clima: Timeout"],
+        },
+        "guion": {"guion": "Good morning", "por_que_cancion": "Funk for a Monday."},
+        "cancion": {
+            "id": "v1",
+            "titulo": "Superstition",
+            "artista": "Stevie Wonder",
+            "duracion_s": 245,
+        },
+        "voz": "Aoede",
+        "efemeride": {"anio": 1968, "texto": "Demo", "enlace": "https://w/demo"},
+    },
+    "parte_b": {
+        "datos": {"sueno": {"disponible": True, "horas": 7.1}, "errores": []},
+        "guion": {
+            "guion": "You slept well.",
+            "conclusion_sueno": "Solid night.",
+            "consejo": "Bed by 23:00.",
+        },
+    },
+}
+
+
+def url(nombre):
+    return f"https://x/2026-12-09/{nombre}"
+
+
+def test_vista_dia_completa():
+    v = vista_dia("2026-12-09", FICHA, None, {"v1": "favorita"}, url)
+    assert v["cancion"]["voto"] == "favorita" and v["cancion"]["por_que"] == "Funk for a Monday."
+    assert v["cancion"]["url"].endswith("v1") and v["cancion"]["duracion_s"] == 245
+    assert v["audios"] == {
+        "parte_a": url("parte_a.mp3"),
+        "parte_b": url("parte_b.mp3"),
+        "salida": url("salida.mp3"),
+    }
+    assert v["conclusion_sueno"] == "Solid night." and v["consejo"] == "Bed by 23:00."
+    assert v["palabra"]["enlace"] == "https://mw/debonair"
+    assert v["efemeride"]["enlace"] == "https://w/demo"
+    assert v["errores"] == ["clima: Timeout"]
+    assert "dato_curioso" not in v  # vacíos fuera
+
+
+def test_vista_sin_programa():
+    assert vista_dia("2026-12-09", None, None, {}, url) is None
+
+
+def test_vista_solo_b_con_cancion_del_manifiesto():
+    m = {
+        "parte_b_fecha": "2026-12-09",
+        "cancion": {"titulo": "T", "artista": "A", "url": "https://music.youtube.com/watch?v=v9"},
+    }
+    v = vista_dia("2026-12-09", {"parte_b": FICHA["parte_b"]}, m, {}, url)
+    assert v["cancion"]["id"] == "v9" and "parte_a" not in v["audios"]
+
+
+@pytest.fixture
+def cliente(monkeypatch):
+    monkeypatch.setenv("API_TOKEN", "secreto")
+    fichas = {"fichas/2026-12-08.json": FICHA}
+    monkeypatch.setattr(api.almacen, "leer_json_privado", lambda r: fichas.get(r))
+    monkeypatch.setattr(api.almacen, "leer_json_publico", lambda n: None)
+    monkeypatch.setattr(api.almacen, "url_publica", lambda n: f"https://x/{n}")
+    monkeypatch.setattr(api.Memoria, "cargar", classmethod(lambda cls: cls()))
+    monkeypatch.setattr(api.programa, "hoy_local", lambda: date(2026, 12, 9))
+    monkeypatch.setattr(
+        api.almacen, "leer_jsons_privados", lambda c, d, h: [{"fecha": d}, {"fecha": h}]
+    )
+    return TestClient(api.app)
+
+
+AUTH = {"Authorization": "Bearer secreto"}
+
+
+def test_sin_token_o_con_token_malo(cliente):
+    assert cliente.get("/api/salud").json() == {"ok": True}
+    assert cliente.get("/api/hoy").status_code == 401
+    assert cliente.get("/api/hoy", headers={"Authorization": "Bearer otro"}).status_code == 401
+
+
+def test_sin_api_token_configurado_nadie_entra(cliente, monkeypatch):
+    monkeypatch.delenv("API_TOKEN")
+    assert cliente.get("/api/hoy", headers={"Authorization": "Bearer "}).status_code == 401
+
+
+def test_hoy_cae_a_ayer_antes_de_las_2(cliente):
+    r = cliente.get("/api/hoy", headers=AUTH)
+    assert r.status_code == 200 and r.json()["fecha"] == "2026-12-08"
+    assert r.json()["audios"]["parte_a"] == "https://x/2026-12-08/parte_a.mp3"
+
+
+def test_dia_y_errores(cliente):
+    assert cliente.get("/api/dia/2026-12-08", headers=AUTH).json()["voz"] == "Aoede"
+    assert cliente.get("/api/dia/2026-12-01", headers=AUTH).status_code == 404
+    assert cliente.get("/api/dia/ayer", headers=AUTH).status_code == 400
+
+
+def test_rango_de_dias(cliente):
+    r = cliente.get("/api/dias?desde=2026-12-01&hasta=2026-12-08", headers=AUTH)
+    assert r.json() == [{"fecha": "2026-12-01"}, {"fecha": "2026-12-08"}]
+    assert (
+        cliente.get("/api/dias?desde=2026-12-08&hasta=2026-12-01", headers=AUTH).status_code == 400
+    )
+    assert (
+        cliente.get("/api/dias?desde=2026-01-01&hasta=2026-12-08", headers=AUTH).status_code == 400
+    )

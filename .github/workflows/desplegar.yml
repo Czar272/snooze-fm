@@ -1,0 +1,71 @@
+# CD: cada push a main que toque la API o la app la despliega en Cloud Run.
+# Usa una cuenta de servicio solo para desplegar, que la federación con Google solo
+# entrega a pushes en main (ni PRs ni otras ramas).
+name: desplegar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "snooze/**"
+      - "app/**"
+      - "config.yaml"
+      - "metas.yaml"
+      - "prompts/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Dockerfile"
+      - ".github/workflows/desplegar.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: desplegar
+  cancel-in-progress: false
+
+env:
+  REGION: us-central1
+  IMAGEN: us-central1-docker.pkg.dev/snooze-fm/snooze/api
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: snooze-fm-deploy@snooze-fm.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Construir y subir la imagen
+        run: |
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker build -t "$IMAGEN:${GITHUB_SHA::7}" .
+          docker push "$IMAGEN:${GITHUB_SHA::7}"
+
+      - name: Desplegar en Cloud Run
+        env:
+          AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}
+          AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
+          PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
+        run: |
+          gcloud run deploy snooze-fm \
+            --image "$IMAGEN:${GITHUB_SHA::7}" \
+            --region "$REGION" \
+            --service-account snooze-fm-api@snooze-fm.iam.gserviceaccount.com \
+            --set-secrets API_TOKEN=snooze-api-token:latest \
+            --set-env-vars "AUDIO_BUCKET=$AUDIO_BUCKET,AUDIO_PREFIX=$AUDIO_PREFIX,PRIVATE_BUCKET=$PRIVATE_BUCKET" \
+            --min-instances 0 --max-instances 1 --memory 512Mi --cpu 1 \
+            --quiet
+
+      - name: Comprobar que responde
+        run: |
+          url=$(gcloud run services describe snooze-fm --region "$REGION" --format 'value(status.url)')
+          curl -sf "$url/api/salud"
