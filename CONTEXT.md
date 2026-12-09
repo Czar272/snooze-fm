@@ -126,7 +126,11 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Temas preferidos = tendencia, no restricción: se le pasan al guion como preferencia ("inclínate a estos cuando haya opciones parecidas"), sin sistema de pesos; se agrega uno solo si en la práctica no basta · usuario + Claude
 - 2026-12-08 · Idioma: dos opciones separadas e independientes, el idioma del programa (en las preferencias del programa) y el idioma de la app (en los ajustes de la app) · usuario
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
+- 2026-12-08 · Arquitectura del centro de control: app web instalable (PWA) + API propia pequeña en Cloud Run (mismo proyecto de Google) con token personal; las Actions siguen con el trabajo pesado (partes A y B). Descartadas: app nativa (cuenta de Apple, caduca cada 7 días) y llamar Actions desde la app (~30 s por botón, sin confirmación). Revisado por el abogado del diablo: "sí, con cambios" (endurecer el backend antes) · usuario + Claude
+- 2026-12-08 · Todo en inglés por ahora (programa y app). Alternar idioma queda para cuando se abra a otras personas · usuario
+- 2026-12-08 · Se quedan en la app el costo diario/mensual y las gráficas de Garmin · usuario
+- 2026-12-08 · Forma de trabajo: ramas cortas por tarea + PR, aunque se trabaje solo; CI (ruff + pytest) en cada PR; dependencias fijas en `uv.lock` con PR semanal de Dependabot. Repo privado en plan gratis: `main` no se puede bloquear, la disciplina es manual · usuario + Claude
+- 2026-12-08 · Orden: (1) base del repo, (2) endurecer el backend (hallazgos del abogado del diablo), (3) ampliar la ficha del día, (4) la app por pantallas · usuario
 
 ## Preguntas abiertas
-- Arquitectura del centro de control: propuesta de Claude = app web instalable (PWA) + una API propia pequeña en Cloud Run (mismo proyecto de Google), con las Actions solo para el trabajo pesado programado (partes A y B). Pendiente de que Cesar decida.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
