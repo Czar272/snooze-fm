@@ -213,11 +213,19 @@ def _proximo() -> date:
     return preferencias.proximo_programa(preferencias.ahora(), manifiesto.get("fecha"))
 
 
+def _con_muestras(vista: dict) -> dict:
+    """Agrega la URL de la muestra de cada voz (scripts/muestras_app.py las genera)."""
+    return {
+        **vista,
+        "muestras": {v: almacen.url_publica(f"muestras/{v}.mp3") for v in vista["voces"]},
+    }
+
+
 @app.get("/api/preferencias", dependencies=[Depends(autorizado)])
 def ver_preferencias() -> dict:
     """Las de siempre, las del próximo programa (si siguen pendientes) y las voces."""
     guardadas, _ = ajustes.leer()
-    return preferencias.para_la_app(guardadas.get("preferencias"), _proximo())
+    return _con_muestras(preferencias.para_la_app(guardadas.get("preferencias"), _proximo()))
 
 
 @app.put("/api/preferencias", dependencies=[Depends(autorizado)])
@@ -229,7 +237,7 @@ def cambiar_preferencias(p: Preferencias) -> dict:
         raise HTTPException(400, str(e)) from None
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from None
-    return preferencias.para_la_app(guardadas, proximo)
+    return _con_muestras(preferencias.para_la_app(guardadas, proximo))
 
 
 @app.get("/api/estudio", dependencies=[Depends(autorizado)])

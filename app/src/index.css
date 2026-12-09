@@ -479,3 +479,11 @@ a, button { -webkit-touch-callout: none; }
 .run-dot.fail { background: var(--gold); }
 .run-dot.running { background: var(--coral); animation: en-vivo 1.2s ease-in-out infinite; }
 .studio-garmin p { margin: 6px 0 0; font-size: 14px; }
+.voice-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; transition: background .15s ease; }
+.prefs-chips .voice-chip button { border: 0; border-radius: 0; background: transparent; }
+.prefs-chips .voice-chip .voice-name { padding: 8px 6px 8px 13px; }
+.prefs-chips .voice-chip .voice-play { padding: 8px 11px 8px 7px; color: var(--muted); display: grid; place-items: center; }
+.voice-chip.on { background: var(--coral); border-color: transparent; }
+.prefs-chips .voice-chip.on button { color: white; font-weight: 600; }
+.voice-chip.playing .voice-play { animation: en-vivo 1s ease-in-out infinite; color: var(--coral); }
+.voice-chip.on.playing .voice-play { color: white; }

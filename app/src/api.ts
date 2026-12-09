@@ -186,6 +186,8 @@ export interface Preferencias {
   /** Fecha del próximo programa: a la que va "solo mañana". */
   proximo: string;
   voces: string[];
+  /** URL de la muestra de cada voz. */
+  muestras?: Record<string, string>;
 }
 
 export interface ParteEstudio {
