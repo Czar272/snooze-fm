@@ -174,7 +174,24 @@ export interface Corrida {
   actualizada: string;
 }
 
+export interface Prefs {
+  voz: string | null;
+  temas: string[];
+  cancion: string | null;
+}
+
+export interface Preferencias {
+  siempre: Prefs;
+  manana: Prefs;
+  /** Fecha del próximo programa: a la que va "solo mañana". */
+  proximo: string;
+  voces: string[];
+}
+
 export const api = {
+  preferencias: () => pedir<Preferencias>("/api/preferencias"),
+  guardarPreferencias: (alcance: "siempre" | "manana", p: Prefs) =>
+    pedir<Preferencias>("/api/preferencias", { method: "PUT", body: JSON.stringify({ alcance, ...p }) }),
   rehacer: () => pedir<{ lanzada: string }>("/api/rehacer", { method: "POST" }),
   estadoRehacer: () => pedir<{ corrida: Corrida | null }>("/api/rehacer"),
   dia: (fecha: string) => pedir<Dia>(`/api/dia/${fecha}`),
