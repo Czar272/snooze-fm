@@ -127,4 +127,6 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas
+- Arquitectura del centro de control: propuesta técnica = app web instalable (PWA) + una API propia pequeña en Cloud Run (mismo proyecto de Google), con las Actions solo para el trabajo pesado programado (partes A y B). Pendiente de que Cesar decida.
+- Idioma del programa como preferencia: confirmar si se refiere al programa (locutora en español o inglés) o a la app.
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
