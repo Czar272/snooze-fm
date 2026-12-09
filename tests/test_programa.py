@@ -142,5 +142,44 @@ def test_unir_mp3_sin_ffmpeg(tmp_path, monkeypatch):
     a, b, ab = tmp_path / "a.mp3", tmp_path / "b.mp3", tmp_path / "ab.mp3"
     a.write_bytes(b"AAA")
     b.write_bytes(b"BB")
-    programa.unir_mp3(a, b, ab)
+    programa.unir_mp3(a, b, destino=ab)
     assert ab.read_bytes() == b"AAABB"
+
+
+def test_sintetizar_por_secciones_marca_donde_empieza_cada_tema(tmp_path, monkeypatch):
+    duraciones = iter([4.5, 10.25, 3.0])
+    voces = []
+
+    def sintetizar(texto, dia, destino, voz=None):
+        destino.write_bytes(texto.encode())
+        voces.append(voz)
+        return voz or "Aoede"
+
+    monkeypatch.setattr(programa, "sintetizar_con_respaldo", sintetizar)
+    monkeypatch.setattr(programa, "duracion_mp3", lambda ruta: next(duraciones))
+    monkeypatch.setattr(programa.shutil, "which", lambda nombre: None)
+    secciones = [
+        {"tema": "saludo", "texto": "Hi. "},
+        {"tema": "clima", "texto": "Sunny. "},
+        {"tema": "cierre", "texto": "Bye."},
+    ]
+    destino = tmp_path / "a.mp3"
+    voz, linea = programa.sintetizar_por_secciones(secciones, date(2026, 12, 10), tmp_path, destino)
+    assert voz == "Aoede" and voces == [None, "Aoede", "Aoede"]  # todas con la misma voz
+    assert linea == [
+        {"tema": "saludo", "inicio": 0.0},
+        {"tema": "clima", "inicio": 4.5},
+        {"tema": "cierre", "inicio": 14.75},
+    ]
+    assert destino.read_bytes() == b"Hi. Sunny. Bye."
+
+
+def test_respaldo_parte_a_tambien_va_por_secciones():
+    a = respaldo_parte_a(
+        {
+            "fecha": "2026-12-09",
+            "clima": {"temp_min": 15, "temp_max": 25, "horas_con_lluvia_probable": []},
+        }
+    )
+    assert [s["tema"] for s in a["secciones"]] == ["saludo", "clima", "cierre"]
+    assert a["guion"] == " ".join(s["texto"] for s in a["secciones"])

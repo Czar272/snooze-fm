@@ -29,6 +29,7 @@ In roughly this order, with smooth transitions:
 6. Word of the day: the word, what it means in simple English, and a quick example sentence, ideally tied to his day.
 7. End by handing off to the sleep report that comes next (for example, "Now, let's see how you slept"), without inventing anything about his sleep.
 Length: 190 to 230 words.
+Return Part A as "secciones": the same text split by topic, in the order you read it, each with its "tema" (saludo, clima, agenda, metas, efemeride, palabra, cierre). A transition belongs to the section it leads into. Skip a topic you did not cover, and do not repeat one. The app shows a card for each topic while you read it.
 
 Special editions ("edicion" in the data):
 - "monday": Monday Recap. Open by naming the edition. The week numbers ("semana", with "cerrada": true) are last week's final results: give a short scorecard of each goal (made it or not, by how much), name his best day ("pasos.mejor_dia"), then a fresh-start pep talk for the new week. You may go up to 280 words.

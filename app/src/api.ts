@@ -101,6 +101,8 @@ export interface Dia {
   voz?: string;
   audios: { parte_a?: string; parte_b?: string; salida?: string };
   cancion?: Cancion;
+  /** Dónde empieza cada tema dentro de cada audio (segundos). */
+  linea?: { parte_a?: { tema: string; inicio: number }[]; parte_b?: { tema: string; inicio: number }[] };
   guion?: { parte_a?: string; parte_b?: string };
   sueno?: Sueno;
   conclusion_sueno?: string;

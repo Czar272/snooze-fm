@@ -80,16 +80,50 @@ def datos_cancion(elegida: dict | None) -> dict | None:
     }
 
 
-def preparar_parte_a(dia: date, guion_a: str, elegida: dict | None, voz: str | None = None) -> dict:
+def duracion_mp3(ruta: Path) -> float:
+    from mutagen.mp3 import MP3
+
+    return MP3(ruta).info.length
+
+
+def sintetizar_por_secciones(
+    secciones: list[dict], dia: date, carpeta: Path, destino: Path, voz: str | None = None
+) -> tuple[str, list[dict]]:
+    """Cada sección en su propio audio y luego todas unidas en `destino`. Devuelve la voz
+    usada y la línea de tiempo: [{"tema", "inicio"}] (segundos desde el inicio del audio),
+    para que la app muestre la tarjeta de lo que la locutora está diciendo."""
+    partes, linea, inicio = [], [], 0.0
+    for i, s in enumerate(secciones):
+        parte = carpeta / f"seccion_{i:02d}.mp3"
+        voz = sintetizar_con_respaldo(s["texto"], dia, parte, voz)
+        linea.append({"tema": s["tema"], "inicio": round(inicio, 2)})
+        inicio += duracion_mp3(parte)
+        partes.append(parte)
+    unir_mp3(*partes, destino=destino)
+    return voz, linea
+
+
+def preparar_parte_a(
+    dia: date,
+    guion_a: str,
+    elegida: dict | None,
+    voz: str | None = None,
+    secciones: list[dict] | None = None,
+) -> dict:
     """Sintetiza y sube el audio de la A; devuelve el manifiesto SIN publicarlo.
 
     El manifiesto se publica al final (publicar_manifiesto), después de la ficha y la
     memoria: si algo falla antes, hoy.json sigue con la fecha vieja y el reintento de
     las 3:47 vuelve a generar todo. `voz`: la de las preferencias; None = la del día.
+    Con `secciones`, el manifiesto lleva la línea de tiempo (`linea_a`).
     """
+    linea = None
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = Path(tmp) / "parte_a.mp3"
-        voz = sintetizar_con_respaldo(guion_a, dia, mp3, voz)
+        if secciones:
+            voz, linea = sintetizar_por_secciones(secciones, dia, Path(tmp), mp3, voz)
+        else:
+            voz = sintetizar_con_respaldo(guion_a, dia, mp3, voz)
         url_a = _subir(mp3, "parte_a.mp3", dia)
     manifiesto = {
         "fecha": dia.isoformat(),
@@ -99,6 +133,7 @@ def preparar_parte_a(dia: date, guion_a: str, elegida: dict | None, voz: str | N
         "salida": None,
         "parte_b_fecha": None,
         "cancion": datos_cancion(elegida),
+        "linea_a": linea,
     }
     return manifiesto
 
@@ -125,19 +160,21 @@ def manifiesto_para_b(actual: dict | None, dia: date, cancion_b: dict | None) ->
     return m
 
 
-def unir_mp3(primero: Path, segundo: Path, destino: Path) -> None:
+def unir_mp3(*partes: Path, destino: Path) -> None:
     """Un audio detrás del otro (mismo formato de TTS): ffmpeg sin recodificar si está;
     si no, los cuadros MP3 seguidos, que los reproductores leen igual."""
-    if shutil.which("ffmpeg"):
+    if len(partes) == 1:
+        shutil.copyfile(partes[0], destino)
+    elif shutil.which("ffmpeg"):
         lista = destino.with_suffix(".txt")
-        lista.write_text(f"file '{primero.as_posix()}'\nfile '{segundo.as_posix()}'\n")
+        lista.write_text("".join(f"file '{p.as_posix()}'\n" for p in partes))
         subprocess.run(
             ["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lista)]
             + ["-c", "copy", str(destino)],
             check=True,
         )
     else:
-        destino.write_bytes(primero.read_bytes() + segundo.read_bytes())
+        destino.write_bytes(b"".join(p.read_bytes() for p in partes))
 
 
 def publicar_parte_b(
@@ -146,22 +183,36 @@ def publicar_parte_b(
     cancion_b: dict | None = None,
     cierre: str | None = None,
     antes: bytes | None = None,
+    linea_antes: list[dict] | None = None,
 ) -> dict:
     """Sube la B y su cierre y marca el manifiesto como listo para hoy.
 
     `antes` = el audio de una A generada en la mañana (respaldo): va dentro de la B,
-    porque el atajo ya pasó el momento de reproducir la A."""
+    porque el atajo ya pasó el momento de reproducir la A (`linea_antes`, su línea de
+    tiempo). El manifiesto lleva la línea de la B (`linea_b`): el sueño, y antes la A."""
     principal, salida = separar_cierre(guion_b, cierre)
     manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
     voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
     with tempfile.TemporaryDirectory() as tmp:
         mp3_b, mp3_s = Path(tmp) / "parte_b.mp3", Path(tmp) / "salida.mp3"
         voz = sintetizar_con_respaldo(principal, dia, mp3_b, voz)
+        linea = [{"tema": "sueno", "inicio": 0.0}]
         if antes:
             mp3_a, mp3_ab = Path(tmp) / "a.mp3", Path(tmp) / "ab.mp3"
             mp3_a.write_bytes(antes)
-            unir_mp3(mp3_a, mp3_b, mp3_ab)
+            unir_mp3(mp3_a, mp3_b, destino=mp3_ab)
             mp3_b = mp3_ab
+            try:
+                inicio_b = round(duracion_mp3(mp3_a), 2)
+            except Exception:  # noqa: BLE001 — sin duración, la B no lleva línea
+                inicio_b = None
+            linea = (
+                (linea_antes or [{"tema": "saludo", "inicio": 0.0}])
+                + [{"tema": "sueno", "inicio": inicio_b}]
+                if inicio_b is not None
+                else None
+            )
+        manifiesto["linea_b"] = linea
         manifiesto["parte_b"] = _subir(mp3_b, "parte_b.mp3", dia)
         manifiesto["salida"] = None  # nunca dejar el cierre de otro día
         if salida:

@@ -42,13 +42,34 @@ def _esquema(propiedades: dict) -> dict:
     }
 
 
+# Temas de las secciones de la parte A, en el orden en que suenan. Cada sección se sintetiza
+# aparte para saber en qué segundo empieza: la app muestra la tarjeta de ese tema.
+TEMAS_A = ["saludo", "clima", "agenda", "metas", "efemeride", "palabra", "cierre"]
+
+
+def unir_secciones(secciones: list[dict]) -> str:
+    return " ".join(s["texto"].strip() for s in secciones if s.get("texto", "").strip())
+
+
 def esquema_parte_a(ids_canciones: list[str]) -> dict:
     cancion = {"type": "string", "description": "id of the chosen song candidate"}
     if ids_canciones:
         cancion["enum"] = ids_canciones
     return _esquema(
         {
-            "guion": {"type": "string", "description": "Part A, exactly as it will be read aloud"},
+            "secciones": {
+                "type": "array",
+                "description": "Part A exactly as it will be read aloud, split by topic in the order it is read",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "tema": {"type": "string", "enum": TEMAS_A},
+                        "texto": {"type": "string"},
+                    },
+                    "required": ["tema", "texto"],
+                    "additionalProperties": False,
+                },
+            },
             "cancion_id": cancion,
             "efemeride": {
                 "type": "string",
@@ -137,9 +158,12 @@ def _json(datos) -> str:
 
 def generar_parte_a(datos: dict) -> dict:
     ids = [c["id"] for c in datos.get("candidatas_cancion") or []]
-    return _pedir(
+    a = _pedir(
         "Write Part A of today's show from this data:\n\n" + _json(datos), esquema_parte_a(ids)
     )
+    a["secciones"] = [s for s in a["secciones"] if s.get("texto", "").strip()]
+    a["guion"] = unir_secciones(a["secciones"])
+    return a
 
 
 def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
@@ -157,29 +181,40 @@ def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
 def respaldo_parte_a(datos: dict) -> dict:
     """Parte A mínima sin Claude (si la API falla): saludo, clima y paso a la parte B."""
     dia = date.fromisoformat(datos["fecha"])
-    frases = [
-        f"Good morning, Cesar! It's {dia.strftime('%A, %B')} {dia.day}, and this is Snooze FM.",
-        "Our script writer overslept today, so this is the short version.",
+    secciones = [
+        {
+            "tema": "saludo",
+            "texto": f"Good morning, Cesar! It's {dia.strftime('%A, %B')} {dia.day}, and this is "
+            "Snooze FM. Our script writer overslept today, so this is the short version.",
+        }
     ]
     clima = datos.get("clima")
     if clima:
-        frases.append(
-            f"In Guatemala City, expect {clima['temp_min']} to {clima['temp_max']} degrees"
-            + (
-                ", with a chance of rain, so bring an umbrella."
-                if clima["horas_con_lluvia_probable"]
-                else ", and it looks dry."
-            )
+        secciones.append(
+            {
+                "tema": "clima",
+                "texto": f"In Guatemala City, expect {clima['temp_min']} to {clima['temp_max']} degrees"
+                + (
+                    ", with a chance of rain, so bring an umbrella."
+                    if clima["horas_con_lluvia_probable"]
+                    else ", and it looks dry."
+                ),
+            }
         )
     palabra = datos.get("palabra_del_dia")
     if palabra and palabra.get("definicion"):
-        frases.append(
-            f"Your word of the day is {palabra['palabra']}. It means: {palabra['definicion']}."
+        secciones.append(
+            {
+                "tema": "palabra",
+                "texto": f"Your word of the day is {palabra['palabra']}. "
+                f"It means: {palabra['definicion']}.",
+            }
         )
-    frases.append("Now, let's see how you slept.")
+    secciones.append({"tema": "cierre", "texto": "Now, let's see how you slept."})
     cands = datos.get("candidatas_cancion") or []
     return {
-        "guion": " ".join(frases),
+        "guion": unir_secciones(secciones),
+        "secciones": secciones,
         "cancion_id": cands[0]["id"] if cands else "",
         "efemeride": "",
         "efemeride_anio": 0,

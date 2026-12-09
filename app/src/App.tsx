@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, SinAutorizacion, token, type Dia } from "./api";
 import { Icon, Wave } from "./Icon";
 import { History } from "./History";
 import { Progress } from "./Progress";
+import { Expandido, usePrograma } from "./Reproductor";
 import { mmss, Today } from "./Today";
 
 type Tab = "today" | "progress" | "history" | "preferences" | "studio";
@@ -25,80 +26,6 @@ function useOscuro() {
     return () => m.removeEventListener("change", cambio);
   }, []);
   return oscuro;
-}
-
-/** El programa como en la mañana: parte A → parte B → cierre (sin la canción).
- *  `alCargar` = empezar a sonar en cuanto cambia el día (al elegir uno del historial). */
-function usePrograma(dia: Dia | null, alCargar = false, alTerminar?: () => void) {
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const [pista, setPista] = useState(0);
-  const [sonando, setSonando] = useState(false);
-  const [duraciones, setDuraciones] = useState<number[]>([]);
-  const [actual, setActual] = useState(0);
-  const pistas = dia ? [dia.audios.parte_a, dia.audios.parte_b, dia.audios.salida].filter((u): u is string => !!u) : [];
-  const clave = pistas.join("|");
-
-  useEffect(() => {
-    setPista(0);
-    setSonando(alCargar);
-    setActual(0);
-    setDuraciones([]);
-    // Duración total: se leen los metadatos de cada audio.
-    pistas.forEach((url, i) => {
-      const a = new Audio();
-      a.preload = "metadata";
-      a.src = url;
-      a.onloadedmetadata = () =>
-        setDuraciones((d) => {
-          const n = [...d];
-          n[i] = a.duration;
-          return n;
-        });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clave]);
-
-  useEffect(() => {
-    if (!audio.current) audio.current = new Audio();
-    const a = audio.current;
-    a.ontimeupdate = () => setActual(a.currentTime);
-    a.onended = () => {
-      if (pista + 1 < pistas.length) setPista(pista + 1);
-      else {
-        setSonando(false);
-        setPista(0);
-        setActual(0);
-        alTerminar?.();
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pista, clave]);
-
-  useEffect(() => {
-    const a = audio.current;
-    if (!a || !pistas[pista]) return;
-    if (a.src !== pistas[pista]) a.src = pistas[pista];
-    if (sonando) a.play().catch(() => setSonando(false));
-    else a.pause();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pista, sonando, clave]);
-
-  const total = duraciones.reduce((s, d) => s + (d || 0), 0);
-  const transcurrido = duraciones.slice(0, pista).reduce((s, d) => s + (d || 0), 0) + actual;
-  return {
-    hay: pistas.length > 0,
-    sonando,
-    alternar: () => setSonando((s) => !s),
-    desdeElInicio: () => {
-      if (audio.current) audio.current.currentTime = 0;
-      setActual(0);
-      if (pista === 0 && audio.current) audio.current.play().catch(() => setSonando(false));
-      setPista(0);
-      setSonando(true);
-    },
-    restante: total ? Math.max(0, total - transcurrido) : null,
-    total: total || null,
-  };
 }
 
 function PantallaToken({ error, listo }: { error?: string; listo: () => void }) {
@@ -147,6 +74,7 @@ export default function App() {
   const [escucha, setEscucha] = useState<Dia | null>(null);
   const enReproductor = escucha ?? dia;
   const programa = usePrograma(enReproductor, escucha !== null, () => setEscucha(null));
+  const [abierto, setAbierto] = useState(false); // el reproductor a pantalla completa
   const escuchar = (d: Dia) => {
     if (enReproductor && d.fecha === enReproductor.fecha) programa.desdeElInicio();
     else setEscucha(d);
@@ -230,10 +158,10 @@ export default function App() {
 
       {dentro && enReproductor && programa.hay && (
         <div className="mini-player">
-          <div className="mini-cover">
+          <button className="mini-cover" onClick={() => setAbierto(true)} aria-label="Open player">
             <Wave dark />
-          </div>
-          <button className="mini-meta" onClick={programa.alternar}>
+          </button>
+          <button className="mini-meta" onClick={() => setAbierto(true)}>
             <span>
               {programa.sonando ? "NOW PLAYING" : delPasado ? "FROM THE ARCHIVE" : "TODAY'S SHOW"}
               {programa.restante != null ? ` · ${mmss(programa.restante)} ${programa.sonando ? "LEFT" : ""}` : ""}
@@ -245,6 +173,9 @@ export default function App() {
             <Icon name={programa.sonando ? "pause" : "play"} size={19} />
           </button>
         </div>
+      )}
+      {dentro && enReproductor && programa.hay && abierto && (
+        <Expandido dia={enReproductor} p={programa} titulo={`${nombreDia}'s show`} cerrar={() => setAbierto(false)} />
       )}
 
       {dentro && (
