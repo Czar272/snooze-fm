@@ -1,8 +1,9 @@
 # Ideas, extensiones y alternativas — snooze-fm
 
 ## Extensiones a futuro
-- Integración con el tablero de proyectos (avances, deadlines) → Fase 5.
-- Dos locutores en conversación → Fase 4.
+- Integración con el tablero de proyectos (avances, deadlines) → Fase 6.
+- App "bitácora" → adoptada como Fase 4, el centro de control (2026-12-08).
+- Dos locutores en conversación → Fase 5.
 - **App "bitácora" del programa** (idea de Cesar, 2026-12-08): una web app instalable en el iPhone (PWA, se agrega a la pantalla de inicio; sin cuenta de Apple ni App Store) para ver todo el día lo que dijo el programa y más:
   - Por día: pasos/calorías/metas de ayer, conclusión del sueño, el consejo, la canción con el porqué de la elección, el dato curioso (de la canción o de "On this day") con enlace a Wikipedia u otra fuente, la palabra del día, y los audios para volver a escucharlos.
   - Historial de días anteriores y resumen semanal (cómo fue la semana vs metas).
