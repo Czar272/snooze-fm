@@ -18,3 +18,12 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+      day: saturday
+    groups:
+      app:
+        patterns: ["*"]
