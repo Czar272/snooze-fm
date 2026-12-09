@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+import requests
+
 from snooze import almacen, cancion, guion, programa
 from snooze.ajustes import metas
 from snooze.colector_garmin import recolectar_dias
@@ -51,8 +53,10 @@ def _con_garmin(recolectar, hoy: date, memoria: Memoria) -> dict:
         return datos
 
 
-def parte_a(hoy: date, forzar: bool = False) -> Resultado:
-    """Si la A de hoy ya está publicada, no hace nada (el cron corre dos veces)."""
+def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Resultado:
+    """Si la A de hoy ya está publicada, no hace nada (el cron corre dos veces).
+
+    `dias_anteriores=False` salta la recolección de dias/ (en la mañana, para ganar tiempo)."""
     actual = almacen.leer_json_publico(programa.MANIFIESTO)
     if actual and actual.get("fecha") == hoy.isoformat() and not forzar:
         return Resultado(False, f"La parte A del {hoy} ya está publicada; nada que hacer.")
@@ -94,12 +98,13 @@ def parte_a(hoy: date, forzar: bool = False) -> Resultado:
 
     # Ya con el programa publicado (si esto falla, la mañana no se entera): los días
     # anteriores con datos definitivos de Garmin, para el historial de la app.
-    try:
-        with SesionGarmin() as g:
-            for dia in recolectar_dias(g.api, hoy, metas()):
-                almacen.escribir_json_privado(f"dias/{dia['fecha']}.json", dia)
-    except Exception as e:  # noqa: BLE001
-        avisos.append(f"dias anteriores: {describir_error(e)}")
+    if dias_anteriores:
+        try:
+            with SesionGarmin() as g:
+                for dia in recolectar_dias(g.api, hoy, metas()):
+                    almacen.escribir_json_privado(f"dias/{dia['fecha']}.json", dia)
+        except Exception as e:  # noqa: BLE001
+            avisos.append(f"dias anteriores: {describir_error(e)}")
 
     if elegida is None:
         avisos.append("sin canción: la playlist no respondió")
@@ -122,6 +127,24 @@ def elegir_cancion_sin_a(hoy: date, memoria: Memoria) -> dict | None:
         return None
 
 
+def _parte_a_de_respaldo(hoy: date, avisos: list[str]) -> tuple[dict, bytes | None]:
+    """No hubo A de hoy (fallaron los disparos de la madrugada): se genera ahora, completa,
+    y su audio se devuelve para ir dentro de la B. Si falla, la B sale sola como antes."""
+    avisos.append("no había parte A de hoy: se generó en la mañana")
+    try:
+        r = parte_a(hoy, dias_anteriores=False)
+        avisos.extend(r.avisos)
+        ficha = almacen.leer_json_privado(f"fichas/{hoy.isoformat()}.json") or {}
+        manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
+        audio = requests.get(manifiesto["parte_a"], timeout=30)
+        audio.raise_for_status()
+        return ficha.get("parte_a") or {}, audio.content
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        avisos.append(f"parte A de respaldo: {describir_error(e)}")
+        return {}, None
+
+
 def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     """Tiene que terminar mientras suena la A (~1.5 min). Si la B de hoy ya existe (el
     atajo se disparó dos veces), no hace nada salvo con `forzar`."""
@@ -132,13 +155,14 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
 
     ficha = almacen.leer_json_privado(f"fichas/{hoy.isoformat()}.json") or {}
     a = ficha.get("parte_a") or {}
+    avisos: list[str] = []
+    audio_a = None
+    if not a:
+        a, audio_a = _parte_a_de_respaldo(hoy, avisos)
     texto_a = (a.get("guion") or {}).get("guion", "")
     elegida = a.get("cancion")
 
-    avisos: list[str] = []
     memoria = _cargar_memoria(avisos)
-    if not a:
-        avisos.append("no había parte A de hoy")
     elegida_por_b = None
     if elegida is None:  # no hay A de hoy: la B elige la canción para no repetir la de ayer
         elegida_por_b = elegida = elegir_cancion_sin_a(hoy, memoria)
@@ -159,7 +183,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         avisos.append(f"guion de respaldo: {describir_error(e)}")
     print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
 
-    programa.publicar_parte_b(hoy, b["guion"], elegida, b.get("cierre"))
+    programa.publicar_parte_b(hoy, b["guion"], elegida, b.get("cierre"), antes=audio_a)
     programa.guardar_ficha(hoy, "parte_b", {"datos": datos, "guion": b})
     programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
     memoria.guardar(hoy)
