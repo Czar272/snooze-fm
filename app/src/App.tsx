@@ -201,7 +201,7 @@ export default function App() {
         </button>
       </div>
     );
-  else if (tab === "today" && dia) contenido = <Today dia={dia} avisar={avisar} />;
+  else if (tab === "today" && dia) contenido = <Today dia={dia} avisar={avisar} recargar={cargar} />;
   else if (tab === "progress") contenido = <Progress hoy={dia} />;
   else if (tab === "history") contenido = <History avisar={avisar} escuchar={escuchar} />;
   else
