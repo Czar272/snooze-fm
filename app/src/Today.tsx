@@ -25,10 +25,34 @@ function Ring({ value, label, detail, color }: { value: number; label: string; d
 }
 
 const VOTOS: { voto: Voto; icono: string; texto: string }[] = [
-  { voto: "down", icono: "down", texto: "Not for me" },
-  { voto: "up", icono: "heart", texto: "Like" },
-  { voto: "favorita", icono: "star", texto: "Favorite" },
+  { voto: "down", icono: "thumbDown", texto: "Dislike" },
+  { voto: "up", icono: "thumbUp", texto: "Like" },
+  { voto: "favorita", icono: "heart", texto: "Favorite" },
 ];
+
+function Portada({ c }: { c: NonNullable<Dia["cancion"]> }) {
+  const [falla, setFalla] = useState(false);
+  if (c.portada && !falla) {
+    return (
+      <div className="album-art cover">
+        {/* La miniatura de video (canciones viejas) trae franjas negras: se recorta. */}
+        <img
+          src={c.portada}
+          alt=""
+          className={c.portada.includes("i.ytimg.com") ? "video" : undefined}
+          onError={() => setFalla(true)}
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="album-art">
+      <div className="sun-disc" />
+      <div className="album-type">{c.artista}</div>
+      <Wave dark />
+    </div>
+  );
+}
 
 function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => void; alVotar?: (v: Voto) => void }) {
   const c = dia.cancion!;
@@ -53,11 +77,7 @@ function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => v
 
   return (
     <section className="song-card">
-      <div className="album-art">
-        <div className="sun-disc" />
-        <div className="album-type">{c.artista}</div>
-        <Wave dark />
-      </div>
+      <Portada c={c} />
       <div className="song-copy">
         <span className="card-kicker">SONG OF THE DAY</span>
         <h2>{c.titulo}</h2>
@@ -79,9 +99,10 @@ function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => v
             onClick={() => votar(o.voto)}
             className={voto === o.voto ? "selected" : ""}
             aria-pressed={voto === o.voto}
+            aria-label={o.texto}
+            title={o.texto}
           >
-            <Icon name={o.icono} size={18} />
-            <span>{o.texto}</span>
+            <Icon name={o.icono} size={23} />
           </button>
         ))}
       </div>

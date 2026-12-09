@@ -36,6 +36,7 @@ export interface Cancion {
   artista: string;
   url: string;
   duracion_s?: number;
+  portada?: string;
   por_que?: string;
   voto?: Voto;
 }
