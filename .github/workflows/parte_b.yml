@@ -11,8 +11,8 @@ on:
         description: "Regenerar aunque ya exista la de hoy"
         type: boolean
         default: false
-      prueba:
-        description: "No anotar en la memoria anti-repetición"
+      ensayo:
+        description: "Publicar en la carpeta ensayo/ (no toca el programa real)"
         type: boolean
         default: false
 
@@ -51,5 +51,5 @@ jobs:
         run: |
           args=""
           if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
-          if [ "${{ inputs.prueba }}" = "true" ]; then args="$args --prueba"; fi
+          if [ "${{ inputs.ensayo }}" = "true" ]; then args="$args --ensayo"; fi
           uv run --no-sync python scripts/parte_b.py $args
