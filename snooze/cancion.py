@@ -12,11 +12,14 @@ mismo nombre, cambia el ID y hay que actualizarlo.
 """
 
 import random
+import re
 from datetime import date, timedelta
 
 VENTANA_MAX_DIAS = 60  # nunca bloquear una canción más de esto
 DIAS_SIN_REPETIR_ARTISTA = 3
 CANDIDATAS = 8
+CANDIDATAS_CON_PEDIDO = 15  # con un pedido de mood, más opciones para elegir
+PEDIDAS = 3
 
 
 def url(video_id: str) -> str:
@@ -84,6 +87,57 @@ def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -
     libres = sorted(libres, key=lambda c: c["id"])  # orden estable antes de barajar
     random.Random(f"snooze-fm-cancion-{hoy.isoformat()}").shuffle(libres)
     return libres[:n]
+
+
+def coincide(c: dict, pedido: str) -> bool:
+    """¿La canción es lo que se pidió? El título o el artista aparece como palabras
+    completas en el pedido, o el pedido (4+ letras) aparece en el título o el artista."""
+    p = pedido.lower().strip()
+    for campo in (c.get("titulo"), c.get("artista")):
+        x = (campo or "").lower().strip()
+        if len(x) >= 3 and re.search(rf"(?<!\w){re.escape(x)}(?!\w)", p):
+            return True
+        if len(p) >= 4 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", x):
+            return True
+    return False
+
+
+def con_pedido(cands: list[dict], canciones: list[dict], pedido: str | None, memoria, buscar=None):
+    """Pone primero hasta 3 canciones que coinciden con el pedido (marcadas "pedida"),
+    sin importar si sonaron hace poco. Si la playlist no tiene ninguna, se buscan en
+    YouTube Music (`buscar`, marcadas además "fuera_de_playlist"); el guion decide si de
+    verdad son lo pedido. Un pedido de mood no coincide con nada: lo resuelve el guion."""
+    if not pedido:
+        return cands
+    votos = memoria.votos()
+    pedidas = [
+        {**c, "favorita": votos.get(c["id"]) == "favorita", "pedida": True}
+        for c in canciones
+        if votos.get(c["id"]) != "down" and coincide(c, pedido)
+    ][:PEDIDAS]
+    if not pedidas and buscar is not None:
+        try:
+            encontradas = buscar(pedido)
+        except Exception as e:  # noqa: BLE001 — sin búsqueda, se elige de la playlist
+            print(f"⚠ No se pudo buscar el pedido ({type(e).__name__})")
+            encontradas = []
+        vistas: set[tuple] = set()  # la búsqueda trae la misma canción de varios álbumes
+        pedidas = []
+        for c in encontradas:
+            clave = ((c.get("titulo") or "").lower(), (c.get("artista") or "").lower())
+            if votos.get(c["id"]) != "down" and clave not in vistas:
+                vistas.add(clave)
+                pedidas.append({**c, "pedida": True, "fuera_de_playlist": True})
+        pedidas = pedidas[:PEDIDAS]
+    ids = {c["id"] for c in pedidas}
+    return pedidas + [c for c in cands if c["id"] not in ids]
+
+
+def buscar(texto: str, limite: int = 5) -> list[dict]:
+    """Canciones de YouTube Music para un texto (sin login)."""
+    from ytmusicapi import YTMusic
+
+    return normalizar(YTMusic().search(texto, filter="songs", limit=limite))
 
 
 def respaldo(cands: list[dict]) -> dict | None:
