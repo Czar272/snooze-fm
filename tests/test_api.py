@@ -155,3 +155,28 @@ def test_calificar(cliente, monkeypatch):
         cliente.post("/api/calificar", json={"voto": "up", "fecha": "2026-12-08"}).status_code
         == 401
     )
+
+
+def test_semana(cliente, monkeypatch):
+    pedidos = []
+
+    def leer(c, d, h):
+        pedidos.append((c, d, h))
+        return []
+
+    monkeypatch.setattr(api.almacen, "leer_jsons_privados", leer)
+    v = cliente.get("/api/semana", headers=AUTH).json()  # hoy = miércoles 9
+    assert (v["desde"], v["hasta"]) == ("2026-12-07", "2026-12-13")
+    assert pedidos[-1] == ("dias", "2026-12-07", "2026-12-13")
+    v = cliente.get("/api/semana?fecha=2026-12-03", headers=AUTH).json()
+    assert v["desde"] == "2026-11-30" and not v["en_curso"]
+    assert cliente.get("/api/semana?fecha=x", headers=AUTH).status_code == 400
+
+
+def test_index_sin_cache(tmp_path, monkeypatch):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<title>Snooze FM</title>")
+    (tmp_path / "assets" / "app-123.js").write_text("1")
+    web = TestClient(api.AppWeb(directory=tmp_path, html=True))
+    assert web.get("/").headers["cache-control"] == "no-cache"
+    assert "immutable" in web.get("/assets/app-123.js").headers["cache-control"]

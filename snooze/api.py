@@ -18,9 +18,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from snooze import almacen, flujos, programa
-from snooze.config import RAIZ
+from snooze.colector_garmin import lunes_de
+from snooze.config import RAIZ, metas
 from snooze.memoria import Memoria
-from snooze.vistas import vista_dia
+from snooze.vistas import vista_dia, vista_semana
 
 MAX_DIAS = 120
 
@@ -86,6 +87,17 @@ def dias(desde: Annotated[str, Query()], hasta: Annotated[str, Query()]) -> list
     return almacen.leer_jsons_privados("dias", d.isoformat(), h.isoformat())
 
 
+@app.get("/api/semana", dependencies=[Depends(autorizado)])
+def semana(fecha: Annotated[str | None, Query()] = None) -> dict:
+    """La semana (lunes a domingo) que contiene `fecha` (por defecto, hoy): por día y totales
+    contra las metas, para la pestaña Progress."""
+    hoy = programa.hoy_local()
+    lunes = lunes_de(_fecha(fecha) if fecha else hoy)
+    domingo = lunes + timedelta(days=6)
+    docs = almacen.leer_jsons_privados("dias", lunes.isoformat(), domingo.isoformat())
+    return vista_semana(lunes, hoy, docs, metas())
+
+
 class Calificacion(BaseModel):
     voto: Literal["down", "up", "favorita"]
     fecha: str
@@ -103,6 +115,19 @@ def calificar(c: Calificacion) -> dict:
     return {"voto": c.voto, "id": cancion["id"], "titulo": cancion["titulo"]}
 
 
+class AppWeb(StaticFiles):
+    """La app compilada. index.html nunca se guarda en caché (así cada despliegue llega en
+    cuanto se abre la app); los assets llevan hash en el nombre y se guardan un año."""
+
+    async def get_response(self, path: str, scope):
+        r = await super().get_response(path, scope)
+        if path.replace("\\", "/").startswith("assets/"):
+            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
 _APP_WEB = Path(os.getenv("SNOOZE_APP_WEB", RAIZ / "app" / "dist"))
 if _APP_WEB.is_dir():  # la app web compilada; en desarrollo puede no existir
-    app.mount("/", StaticFiles(directory=_APP_WEB, html=True), name="app")
+    app.mount("/", AppWeb(directory=_APP_WEB, html=True), name="app")
