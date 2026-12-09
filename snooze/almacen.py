@@ -10,6 +10,7 @@ tokens de Garmin son la excepción: son los mismos (`garmin/`).
 
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
@@ -106,6 +107,27 @@ def escribir_json_privado(ruta: str, datos, si_version: int | None = None) -> No
         json.dumps(datos, ensure_ascii=False, indent=1),
         content_type="application/json",
         if_generation_match=si_version,
+    )
+
+
+def leer_jsons_privados(carpeta: str, desde: str, hasta: str) -> list:
+    """Los JSON de `carpeta/` cuyo nombre (sin .json) está entre desde y hasta, en orden.
+    Para rangos de días (dias/AAAA-MM-DD.json): una sola consulta y descargas en paralelo."""
+    prefijo = ruta_privada(f"{carpeta}/")
+    blobs = [
+        b
+        for b in _cliente().list_blobs(requerida("PRIVATE_BUCKET"), prefix=prefijo)
+        if b.name.endswith(".json") and desde <= b.name[len(prefijo) : -5] <= hasta
+    ]
+    blobs.sort(key=lambda b: b.name)
+    with ThreadPoolExecutor(max_workers=8) as hilos:
+        return list(hilos.map(lambda b: json.loads(b.download_as_text(encoding="utf-8")), blobs))
+
+
+def url_publica(nombre: str) -> str:
+    """URL de un archivo bajo la carpeta secreta del bucket público."""
+    return (
+        f"https://storage.googleapis.com/{requerida('AUDIO_BUCKET')}/{carpeta_publica()}/{nombre}"
     )
 
 

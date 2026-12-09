@@ -1,0 +1,90 @@
+"""API del centro de control (Cloud Run). Sirve la app web en / y los datos en /api.
+
+Protegida con un token personal (`Authorization: Bearer <token>`); el token vive en
+Secret Manager y Cloud Run lo entrega como la variable API_TOKEN.
+
+Local:  API_TOKEN=prueba uv run --extra api uvicorn snooze.api:app --reload
+"""
+
+import hmac
+import os
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
+
+from snooze import almacen, programa
+from snooze.config import RAIZ
+from snooze.memoria import Memoria
+from snooze.vistas import vista_dia
+
+MAX_DIAS = 120
+
+app = FastAPI(title="Snooze FM", docs_url=None, redoc_url=None, openapi_url=None)
+_bearer = HTTPBearer(auto_error=False)
+
+
+def autorizado(
+    cred: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> None:
+    esperado = os.getenv("API_TOKEN", "")
+    if not esperado or cred is None or not hmac.compare_digest(cred.credentials, esperado):
+        raise HTTPException(401, "Token inválido", headers={"WWW-Authenticate": "Bearer"})
+
+
+def _fecha(texto: str) -> date:
+    try:
+        return date.fromisoformat(texto)
+    except ValueError:
+        raise HTTPException(400, "Fecha inválida (AAAA-MM-DD)") from None
+
+
+def _vista(dia: date) -> dict | None:
+    f = dia.isoformat()
+    return vista_dia(
+        f,
+        almacen.leer_json_privado(f"fichas/{f}.json"),
+        almacen.leer_json_publico(programa.MANIFIESTO),
+        Memoria.cargar().votos(),
+        lambda nombre: almacen.url_publica(f"{f}/{nombre}"),
+    )
+
+
+@app.get("/api/salud")
+def salud() -> dict:
+    return {"ok": True}
+
+
+@app.get("/api/hoy", dependencies=[Depends(autorizado)])
+def hoy() -> dict:
+    """El programa de hoy; si aún no hay (antes de las 2:17), el de ayer."""
+    dia = programa.hoy_local()
+    vista = _vista(dia) or _vista(dia - timedelta(days=1))
+    if vista is None:
+        raise HTTPException(404, "Todavía no hay programa")
+    return vista
+
+
+@app.get("/api/dia/{fecha}", dependencies=[Depends(autorizado)])
+def dia(fecha: str) -> dict:
+    vista = _vista(_fecha(fecha))
+    if vista is None:
+        raise HTTPException(404, "Ese día no hubo programa")
+    return vista
+
+
+@app.get("/api/dias", dependencies=[Depends(autorizado)])
+def dias(desde: Annotated[str, Query()], hasta: Annotated[str, Query()]) -> list[dict]:
+    """Datos definitivos de Garmin por día (actividad y sueño), para gráficas e historial."""
+    d, h = _fecha(desde), _fecha(hasta)
+    if h < d or (h - d).days >= MAX_DIAS:
+        raise HTTPException(400, f"Rango inválido (máximo {MAX_DIAS} días)")
+    return almacen.leer_jsons_privados("dias", d.isoformat(), h.isoformat())
+
+
+_APP_WEB = Path(os.getenv("SNOOZE_APP_WEB", RAIZ / "app" / "dist"))
+if _APP_WEB.is_dir():  # la app web compilada; en desarrollo puede no existir
+    app.mount("/", StaticFiles(directory=_APP_WEB, html=True), name="app")
