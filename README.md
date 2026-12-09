@@ -7,3 +7,8 @@ Radio despertador personal: al apagar la alarma del iPhone, una locutora en ingl
 - [ROADMAP.md](ROADMAP.md): fases y tareas
 - [IDEAS.md](IDEAS.md): extensiones y alternativas
 - [docs/investigacion.md](docs/investigacion.md): costos, voces y riesgos
+
+## Desarrollo
+- Dependencias con [uv](https://docs.astral.sh/uv/): `uv sync` (crea `.venv` e instala el paquete `snooze`).
+- Antes de un PR: `uv run ruff check .`, `uv run ruff format .` y `uv run pytest -q` (lo mismo corre el CI).
+- Cada cambio va en una rama corta con su PR hacia `main`.

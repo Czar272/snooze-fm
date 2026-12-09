@@ -31,31 +31,56 @@ def _cliente() -> anthropic.Anthropic:
 
 
 def _esquema(propiedades: dict) -> dict:
-    return {"type": "json_schema", "schema": {
-        "type": "object", "properties": propiedades,
-        "required": list(propiedades), "additionalProperties": False}}
+    return {
+        "type": "json_schema",
+        "schema": {
+            "type": "object",
+            "properties": propiedades,
+            "required": list(propiedades),
+            "additionalProperties": False,
+        },
+    }
 
 
 def esquema_parte_a(ids_canciones: list[str]) -> dict:
     cancion = {"type": "string", "description": "id of the chosen song candidate"}
     if ids_canciones:
         cancion["enum"] = ids_canciones
-    return _esquema({
-        "guion": {"type": "string", "description": "Part A, exactly as it will be read aloud"},
-        "cancion_id": cancion,
-        "efemeride": {"type": "string", "description": "the On this day event you told (its text)"},
-        "chistes": {"type": "array", "items": {"type": "string"},
-                    "description": "each joke or pun you used, in a few words"},
-        "dato_curioso": {"type": "string", "description": "a fact you stated about the song or the artist, or empty string (On this day does not count)"},
-    })
+    return _esquema(
+        {
+            "guion": {"type": "string", "description": "Part A, exactly as it will be read aloud"},
+            "cancion_id": cancion,
+            "efemeride": {
+                "type": "string",
+                "description": "the On this day event you told (its text)",
+            },
+            "chistes": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "each joke or pun you used, in a few words",
+            },
+            "dato_curioso": {
+                "type": "string",
+                "description": "a fact you stated about the song or the artist, or empty string (On this day does not count)",
+            },
+        }
+    )
 
 
-ESQUEMA_PARTE_B = _esquema({
-    "guion": {"type": "string", "description": "Part B, exactly as it will be read aloud"},
-    "chistes": {"type": "array", "items": {"type": "string"},
-                "description": "each joke or pun you used, in a few words"},
-    "dato_curioso": {"type": "string", "description": "a fact you stated about the song or the artist, or empty string (On this day does not count)"},
-})
+ESQUEMA_PARTE_B = _esquema(
+    {
+        "guion": {"type": "string", "description": "Part B, exactly as it will be read aloud"},
+        "chistes": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "each joke or pun you used, in a few words",
+        },
+        "dato_curioso": {
+            "type": "string",
+            "description": "a fact you stated about the song or the artist, or empty string (On this day does not count)",
+        },
+    }
+)
 
 
 def _pedir(mensaje: str, formato: dict) -> dict:
@@ -75,8 +100,11 @@ def _pedir(mensaje: str, formato: dict) -> dict:
         raise RuntimeError("El guion se cortó por max_tokens")
     texto = next(b.text for b in respuesta.content if b.type == "text")
     resultado = json.loads(texto)
-    resultado["_uso"] = {"modelo": respuesta.model, "entrada": respuesta.usage.input_tokens,
-                         "salida": respuesta.usage.output_tokens}
+    resultado["_uso"] = {
+        "modelo": respuesta.model,
+        "entrada": respuesta.usage.input_tokens,
+        "salida": respuesta.usage.output_tokens,
+    }
     return resultado
 
 
@@ -86,46 +114,74 @@ def _json(datos) -> str:
 
 def generar_parte_a(datos: dict) -> dict:
     ids = [c["id"] for c in datos.get("candidatas_cancion") or []]
-    return _pedir("Write Part A of today's show from this data:\n\n" + _json(datos), esquema_parte_a(ids))
+    return _pedir(
+        "Write Part A of today's show from this data:\n\n" + _json(datos), esquema_parte_a(ids)
+    )
 
 
 def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
-    mensaje = ("Write Part B of today's show.\n\n"
-               f"Part A, as it was aired:\n<part_a>\n{parte_a}\n</part_a>\n\n"
-               f"Today's song:\n{_json(cancion)}\n\n"
-               f"Data:\n{_json(datos)}")
+    mensaje = (
+        "Write Part B of today's show.\n\n"
+        f"Part A, as it was aired:\n<part_a>\n{parte_a}\n</part_a>\n\n"
+        f"Today's song:\n{_json(cancion)}\n\n"
+        f"Data:\n{_json(datos)}"
+    )
     return _pedir(mensaje, ESQUEMA_PARTE_B)
 
 
 def respaldo_parte_a(datos: dict) -> dict:
     """Parte A mínima sin Claude (si la API falla): saludo, clima y paso a la parte B."""
     dia = date.fromisoformat(datos["fecha"])
-    frases = [f"Good morning, Cesar! It's {dia.strftime('%A, %B')} {dia.day}, and this is Snooze FM.",
-              "Our script writer overslept today, so this is the short version."]
+    frases = [
+        f"Good morning, Cesar! It's {dia.strftime('%A, %B')} {dia.day}, and this is Snooze FM.",
+        "Our script writer overslept today, so this is the short version.",
+    ]
     clima = datos.get("clima")
     if clima:
-        frases.append(f"In Guatemala City, expect {clima['temp_min']} to {clima['temp_max']} degrees"
-                      + (", with a chance of rain, so bring an umbrella." if clima["horas_con_lluvia_probable"]
-                         else ", and it looks dry."))
+        frases.append(
+            f"In Guatemala City, expect {clima['temp_min']} to {clima['temp_max']} degrees"
+            + (
+                ", with a chance of rain, so bring an umbrella."
+                if clima["horas_con_lluvia_probable"]
+                else ", and it looks dry."
+            )
+        )
     palabra = datos.get("palabra_del_dia")
     if palabra and palabra.get("definicion"):
-        frases.append(f"Your word of the day is {palabra['palabra']}. It means: {palabra['definicion']}.")
+        frases.append(
+            f"Your word of the day is {palabra['palabra']}. It means: {palabra['definicion']}."
+        )
     frases.append("Now, let's see how you slept.")
     cands = datos.get("candidatas_cancion") or []
-    return {"guion": " ".join(frases), "cancion_id": cands[0]["id"] if cands else "",
-            "efemeride": "", "chistes": [], "dato_curioso": "", "_uso": {"respaldo": True}}
+    return {
+        "guion": " ".join(frases),
+        "cancion_id": cands[0]["id"] if cands else "",
+        "efemeride": "",
+        "chistes": [],
+        "dato_curioso": "",
+        "_uso": {"respaldo": True},
+    }
 
 
 def respaldo_parte_b(datos: dict, cancion: dict | None) -> dict:
     """Parte B mínima sin Claude: sueño en una frase y presentación simple de la canción."""
     s = datos.get("sueno") or {}
     if s.get("disponible"):
-        frases = [f"Cesar, you slept about {round(s['horas'], 1)} hours, and your goal is {s['meta_horas']}."]
+        frases = [
+            f"Cesar, you slept about {round(s['horas'], 1)} hours, and your goal is {s['meta_horas']}."
+        ]
         if s.get("puntaje") is not None:
             frases.append(f"Your sleep score is {s['puntaje']}.")
     else:
-        frases = ["Your watch hasn't synced last night's sleep yet. Open Garmin Connect when you get a chance."]
+        frases = [
+            "Your watch hasn't synced last night's sleep yet. Open Garmin Connect when you get a chance."
+        ]
     frases.append("Have a great day.")
     if cancion:
         frases.append(f"Here's {cancion['titulo']}, by {cancion['artista']}.")
-    return {"guion": " ".join(frases), "chistes": [], "dato_curioso": "", "_uso": {"respaldo": True}}
+    return {
+        "guion": " ".join(frases),
+        "chistes": [],
+        "dato_curioso": "",
+        "_uso": {"respaldo": True},
+    }

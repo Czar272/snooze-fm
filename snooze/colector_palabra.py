@@ -28,7 +28,7 @@ def _recortar(texto: str, maximo: int = 600) -> str:
     if len(texto) <= maximo:
         return texto
     corte = max(texto.rfind(". ", 0, maximo), texto.rfind(".”", 0, maximo))
-    return texto[:corte + 1] if corte > 0 else texto[:maximo]
+    return texto[: corte + 1] if corte > 0 else texto[:maximo]
 
 
 def _item_de_hoy(items: list[ET.Element], hoy: date) -> ET.Element | None:

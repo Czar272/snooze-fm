@@ -44,7 +44,8 @@ def leer_json_privado(ruta: str):
 
 def escribir_json_privado(ruta: str, datos) -> None:
     _blob(requerida("PRIVATE_BUCKET"), ruta).upload_from_string(
-        json.dumps(datos, ensure_ascii=False, indent=1), content_type="application/json")
+        json.dumps(datos, ensure_ascii=False, indent=1), content_type="application/json"
+    )
 
 
 def subir_audio(origen: Path, nombre: str) -> str:
@@ -61,8 +62,9 @@ def subir_json_publico(nombre: str, datos) -> str:
     bucket, prefijo = requerida("AUDIO_BUCKET"), requerida("AUDIO_PREFIX")
     blob = _blob(bucket, f"{prefijo}/{nombre}")
     blob.cache_control = "no-store"
-    blob.upload_from_string(json.dumps(datos, ensure_ascii=False, indent=1),
-                            content_type="application/json")
+    blob.upload_from_string(
+        json.dumps(datos, ensure_ascii=False, indent=1), content_type="application/json"
+    )
     return f"https://storage.googleapis.com/{bucket}/{prefijo}/{nombre}"
 
 

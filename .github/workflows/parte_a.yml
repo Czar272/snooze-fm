@@ -40,12 +40,11 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-          cache: pip
+          enable-cache: true
 
-      - run: pip install -q -r requirements.txt
+      - run: uv sync --frozen --no-dev
 
       - name: Generar y publicar la parte A
         env:
@@ -58,4 +57,4 @@ jobs:
           args=""
           if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
           if [ "${{ inputs.prueba }}" = "true" ]; then args="$args --prueba"; fi
-          python scripts/parte_a.py $args
+          uv run --no-sync python scripts/parte_a.py $args

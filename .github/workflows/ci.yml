@@ -1,0 +1,37 @@
+# CI: en cada PR (y en cada push a main) revisa estilo y corre las pruebas.
+# No toca la nube: sin secretos ni permisos de Google.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Dependencias (desde el lockfile)
+        run: uv sync --frozen
+
+      - name: Estilo (ruff)
+        run: |
+          uv run --no-sync ruff check --output-format github .
+          uv run --no-sync ruff format --check .
+
+      - name: Pruebas (pytest)
+        run: uv run --no-sync pytest -q

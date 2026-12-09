@@ -41,7 +41,8 @@ def sintetizar(texto: str, voz: str, destino) -> None:
     respuesta = tts.TextToSpeechClient().synthesize_speech(
         input=tts.SynthesisInput(text=texto),
         voice=tts.VoiceSelectionParams(
-            language_code=c["idioma"], name=f"{c['idioma']}-{c['modelo']}-{voz}"),
+            language_code=c["idioma"], name=f"{c['idioma']}-{c['modelo']}-{voz}"
+        ),
         audio_config=tts.AudioConfig(audio_encoding=tts.AudioEncoding.MP3),
     )
     with open(destino, "wb") as f:
