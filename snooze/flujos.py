@@ -8,6 +8,7 @@ Cada flujo devuelve un Resultado; quien lo llama decide qué hacer con los aviso
 scripts terminan en rojo para que GitHub avise por correo).
 """
 
+import os
 import time
 import traceback
 from dataclasses import dataclass, field
@@ -35,6 +36,16 @@ class Resultado:
     avisos: list[str] = field(default_factory=list)
 
 
+def _origen() -> str:
+    """Quién lanzó esta corrida (lo pone el workflow): scheduler, github-cron, alarma,
+    rebuild, manual. Se guarda en la ficha y Studio lo muestra."""
+    return os.getenv("SNOOZE_ORIGEN", "manual")
+
+
+def _ahora() -> str:
+    return datetime.now(ZoneInfo(config()["zona_horaria"])).isoformat(timespec="seconds")
+
+
 def _cargar_memoria(avisos: list[str]) -> Memoria:
     memoria = Memoria.cargar()
     if memoria.version is None:
@@ -54,10 +65,13 @@ def _con_garmin(recolectar, hoy: date, memoria: Memoria) -> dict:
         return datos
 
 
-def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Resultado:
+def parte_a(
+    hoy: date, forzar: bool = False, dias_anteriores: bool = True, origen: str | None = None
+) -> Resultado:
     """Si la A de hoy ya está publicada, no hace nada (el cron corre dos veces).
 
     `dias_anteriores=False` salta la recolección de dias/ (en la mañana, para ganar tiempo)."""
+    inicio = time.monotonic()
     actual = almacen.leer_json_publico(programa.MANIFIESTO)
     if actual and actual.get("fecha") == hoy.isoformat() and not forzar:
         return Resultado(False, f"La parte A del {hoy} ya está publicada; nada que hacer.")
@@ -95,6 +109,10 @@ def parte_a(hoy: date, forzar: bool = False, dias_anteriores: bool = True) -> Re
             "voz": manifiesto["voz"],
             "efemeride": programa.efemeride_elegida(datos, a),
             "linea": manifiesto.get("linea_a"),
+            "origen": origen or _origen(),
+            "generada": _ahora(),
+            "segundos": round(time.monotonic() - inicio),
+            "avisos": avisos + datos["errores"],
         },
     )
     programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
@@ -137,7 +155,7 @@ def _parte_a_de_respaldo(hoy: date, avisos: list[str]) -> tuple[dict, bytes | No
     y su audio se devuelve para ir dentro de la B. Si falla, la B sale sola como antes."""
     avisos.append("no había parte A de hoy: se generó en la mañana")
     try:
-        r = parte_a(hoy, dias_anteriores=False)
+        r = parte_a(hoy, dias_anteriores=False, origen="respaldo")
         avisos.extend(r.avisos)
         ficha = almacen.leer_json_privado(f"fichas/{hoy.isoformat()}.json") or {}
         manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
@@ -192,7 +210,17 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         hoy, b["guion"], elegida, b.get("cierre"), antes=audio_a, linea_antes=a.get("linea")
     )
     programa.guardar_ficha(
-        hoy, "parte_b", {"datos": datos, "guion": b, "linea": publicado.get("linea_b")}
+        hoy,
+        "parte_b",
+        {
+            "datos": datos,
+            "guion": b,
+            "linea": publicado.get("linea_b"),
+            "origen": _origen(),
+            "generada": _ahora(),
+            "segundos": round(time.monotonic() - inicio),
+            "avisos": avisos + datos["errores"],
+        },
     )
     programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
     memoria.guardar(hoy)
