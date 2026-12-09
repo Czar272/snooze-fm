@@ -15,7 +15,8 @@ Uso:
 from datetime import date, timedelta
 
 RUTA = "memoria/memoria.json"
-CATEGORIAS = ("canciones", "chistes", "efemerides", "palabras", "datos_curiosos")
+CATEGORIAS = ("canciones", "chistes", "efemerides", "palabras", "datos_curiosos", "calificaciones")
+SIN_PODAR = ("calificaciones",)  # 👍/👎: valen para siempre
 DIAS_A_GUARDAR = 400
 
 
@@ -53,8 +54,17 @@ class Memoria:
         fechas = [e["fecha"] for e in self.datos[categoria] if e.get("id") == id_]
         return max(fechas) if fechas else None
 
+    def votos(self) -> dict[str, str]:
+        """Voto vigente por canción ("up"/"down"): el último registrado manda."""
+        vigentes = {}
+        for e in sorted(self.datos["calificaciones"], key=lambda e: e["fecha"]):
+            vigentes[e["id"]] = e["voto"]
+        return vigentes
+
     def podar(self, hoy: date) -> None:
         limite = (hoy - timedelta(days=DIAS_A_GUARDAR)).isoformat()
         for c in CATEGORIAS:
+            if c in SIN_PODAR:
+                continue
             self.datos[c] = sorted((e for e in self.datos[c] if e["fecha"] >= limite),
                                    key=lambda e: e["fecha"])

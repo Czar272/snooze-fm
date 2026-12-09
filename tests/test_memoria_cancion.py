@@ -79,3 +79,39 @@ def test_ventana():
     assert cancion.ventana_dias(95) == 47
     assert cancion.ventana_dias(500) == 60
     assert cancion.ventana_dias(1) == 1
+
+
+# ---------- calificaciones 👍/👎 ----------
+
+def test_votos_el_ultimo_manda_y_no_se_podan():
+    m = Memoria()
+    m.registrar("calificaciones", date(2024, 1, 1), {"id": "a", "voto": "down"})
+    m.registrar("calificaciones", HOY - timedelta(days=1), {"id": "a", "voto": "up"})
+    m.registrar("calificaciones", HOY - timedelta(days=1), {"id": "b", "voto": "down"})
+    m.podar(HOY)
+    assert m.votos() == {"a": "up", "b": "down"}
+    assert len(m.datos["calificaciones"]) == 3
+
+
+def test_down_no_vuelve_y_up_vuelve_antes():
+    lista = canciones(40)  # ventana = 20 días; favoritas vuelven a los 10
+    m = Memoria()
+    m.registrar("calificaciones", HOY, {"id": "v000", "voto": "down"})
+    m.registrar("calificaciones", HOY, {"id": "v001", "voto": "up"})
+    m.registrar("canciones", HOY - timedelta(days=12), {"id": "v001", "artista": "Artist 1"})
+    m.registrar("canciones", HOY - timedelta(days=12), {"id": "v002", "artista": "Artist 2"})
+    ids = {c["id"] for c in cancion.candidatas(lista, m, HOY, n=40)}
+    assert "v000" not in ids          # 👎
+    assert "v001" in ids              # 👍, sonó hace 12 días > 10
+    assert "v002" not in ids          # normal, sonó hace 12 días < 20
+    fav = next(c for c in cancion.candidatas(lista, m, HOY, n=40) if c["id"] == "v001")
+    assert fav["favorita"] is True
+
+
+def test_favorita_que_sono_hace_poco_sigue_bloqueada():
+    lista = canciones(40)
+    m = Memoria()
+    m.registrar("calificaciones", HOY, {"id": "v001", "voto": "up"})
+    m.registrar("canciones", HOY - timedelta(days=15), {"id": "v001", "artista": "Artist 1"})
+    m.registrar("canciones", HOY - timedelta(days=4), {"id": "v001", "artista": "Artist 1"})
+    assert "v001" not in {c["id"] for c in cancion.candidatas(lista, m, HOY, n=40)}

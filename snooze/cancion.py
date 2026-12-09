@@ -12,7 +12,7 @@ mismo nombre, cambia el ID y hay que actualizarlo.
 """
 
 import random
-from datetime import date
+from datetime import date, timedelta
 
 VENTANA_MAX_DIAS = 60     # nunca bloquear una canción más de esto
 DIAS_SIN_REPETIR_ARTISTA = 3
@@ -45,13 +45,28 @@ def ventana_dias(total: int) -> int:
 
 
 def candidatas(canciones: list[dict], memoria, hoy: date, n: int = CANDIDATAS) -> list[dict]:
-    recientes = memoria.recientes("canciones", ventana_dias(len(canciones)), hoy)
-    ids_recientes = {e["id"] for e in recientes}
+    votos = memoria.votos()
+    canciones = [{**c, "favorita": votos.get(c["id"]) == "up"}
+                 for c in canciones if votos.get(c["id"]) != "down"]  # 👎: no vuelve a sonar
+    ventana = ventana_dias(len(canciones))
+    ultima = {}  # última vez que sonó cada canción dentro de la ventana (sin contar hoy)
+    for e in memoria.recientes("canciones", ventana, hoy):
+        ultima[e["id"]] = max(ultima.get(e["id"], ""), e["fecha"])
+
+    def bloqueada(c: dict) -> bool:
+        if c["id"] not in ultima:
+            return False
+        dias = ventana // 2 if c["favorita"] else ventana  # 👍: vuelve en la mitad del tiempo
+        return ultima[c["id"]] >= (hoy - timedelta(days=dias)).isoformat()
+
+    ids_recientes = {c["id"] for c in canciones if bloqueada(c)}
     artistas_recientes = {e.get("artista") for e in memoria.recientes("canciones", DIAS_SIN_REPETIR_ARTISTA, hoy)}
 
     libres = [c for c in canciones if c["id"] not in ids_recientes and c["artista"] not in artistas_recientes]
     if not libres:  # playlist muy chica: relajar el artista
         libres = [c for c in canciones if c["id"] not in ids_recientes]
+    if not libres and not canciones:
+        return []
     if not libres:  # todas sonaron: las que hace más tiempo no suenan
         libres = sorted(canciones, key=lambda c: memoria.ultima_vez("canciones", c["id"]) or "")[:n]
 
