@@ -18,9 +18,9 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from snooze import almacen, cancion, estilo, guion, preferencias, programa
+from snooze import almacen, cancion, estilo, guion, podcast, preferencias, programa
 from snooze.ajustes import metas
-from snooze.colector_garmin import recolectar_dias
+from snooze.colector_garmin import racha_sueno, recolectar_dias
 from snooze.config import config
 from snooze.datos import datos_parte_a, datos_parte_b, describir_error
 from snooze.garmin import SesionGarmin
@@ -212,6 +212,8 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     datos = _con_garmin(datos_parte_b, hoy, memoria)
     datos["locutores"] = locutores
     datos["estilo"] = estilo_b
+    previa = ((a.get("datos") or {}).get("garmin") or {}).get("racha_sueno_previa")
+    datos["racha_sueno"] = racha_sueno(previa, datos["sueno"])
     print(
         f"Datos listos en {time.monotonic() - inicio:.0f} s · "
         f"sueño disponible: {datos['sueno'].get('disponible')}"
@@ -252,6 +254,12 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     )
     programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
     memoria.guardar(hoy)
+
+    # Ya con todo publicado: el episodio del podcast privado y su feed.
+    try:
+        podcast.publicar_dia(hoy)
+    except Exception as e:  # noqa: BLE001 — el programa ya salió; el podcast espera
+        avisos.append(f"podcast: {describir_error(e)}")
 
     return Resultado(
         True,

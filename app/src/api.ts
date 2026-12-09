@@ -107,6 +107,8 @@ export interface Dia {
   linea?: { parte_a?: { tema: string; inicio: number }[]; parte_b?: { tema: string; inicio: number }[] };
   guion?: { parte_a?: string; parte_b?: string };
   sueno?: Sueno;
+  /** Noches seguidas durmiendo lo necesario (contando anoche). */
+  racha_sueno?: { actual: number; anoche_cumplida: boolean | null; previa: number | null };
   conclusion_sueno?: string;
   consejo?: string;
   garmin?: Garmin;
@@ -224,6 +226,8 @@ export interface Estudio {
   };
   corridas: { nombre: string; evento: string; estado: string; resultado: string | null; creada: string; url: string }[] | null;
   garmin_renovado: string | null;
+  /** Feed RSS privado (Apple Podcasts › Seguir un programa por URL). */
+  podcast?: string;
   avisos: { nivel: "error" | "aviso" | "info"; texto: string }[];
 }
 

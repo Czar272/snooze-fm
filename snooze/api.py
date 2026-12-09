@@ -25,6 +25,7 @@ from snooze import (
     estudio,
     flujos,
     notificaciones,
+    podcast,
     preferencias,
     programa,
 )
@@ -275,9 +276,10 @@ def ver_estudio() -> dict:
         garmin = almacen.actualizado_privado("garmin/garmin_tokens.json")
     except Exception:  # noqa: BLE001
         garmin = None
-    return estudio.vista_estudio(
+    vista = estudio.vista_estudio(
         dia, preferencias.ahora(), ficha, mes, corridas, garmin, config()["precios"]
     )
+    return {**vista, "podcast": podcast.url_feed()}
 
 
 class Suscripcion(BaseModel):

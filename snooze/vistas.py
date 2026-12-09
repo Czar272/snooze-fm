@@ -77,6 +77,7 @@ def vista_dia(
                 {"parte_a": guion_a.get("guion"), "parte_b": guion_b.get("guion")}
             ),
             "sueno": datos_b.get("sueno"),
+            "racha_sueno": datos_b.get("racha_sueno"),
             "conclusion_sueno": guion_b.get("conclusion_sueno"),
             "consejo": guion_b.get("consejo"),
             "garmin": datos_a.get("garmin"),

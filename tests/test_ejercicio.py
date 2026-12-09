@@ -72,3 +72,26 @@ def test_estres_de_la_semana():
         "diferencia": 17,
     }
     assert estres_de_la_semana([{"estres_promedio": None}]) is None
+
+
+def test_racha_de_sueno():
+    from datetime import date
+
+    from snooze.colector_garmin import noche_cumplida, racha_sueno, racha_sueno_previa
+
+    assert noche_cumplida({"disponible": True, "diferencia_min": -10}) is True  # margen de 15
+    assert noche_cumplida({"disponible": True, "diferencia_min": -40}) is False
+    assert noche_cumplida({"disponible": False}) is None
+    bien = {"disponible": True, "diferencia_min": 5}
+    assert racha_sueno(2, bien) == {"actual": 3, "anoche_cumplida": True, "previa": 2}
+    assert racha_sueno(4, {"disponible": True, "diferencia_min": -90})["actual"] == 0
+
+    class Api:  # 8 h de sueño las dos últimas noches, 5 h la anterior
+        def get_sleep_data(self, d):
+            horas = {"2026-12-09": 8, "2026-12-08": 8}.get(d, 5)
+            return {
+                "dailySleepDTO": {"sleepTimeSeconds": horas * 3600, "sleepNeed": {"actual": 480}}
+            }
+
+    metas = {"sueno": {"horas": "garmin"}}
+    assert racha_sueno_previa(Api(), date(2026, 12, 9), metas) == 2
