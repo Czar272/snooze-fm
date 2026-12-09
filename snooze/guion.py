@@ -47,8 +47,26 @@ def _esquema(propiedades: dict) -> dict:
 TEMAS_A = ["saludo", "clima", "agenda", "metas", "efemeride", "palabra", "cierre"]
 
 
+# Dos locutores: "host" (la locutora del día) y "cohost" (el co-locutor). Cada línea se
+# graba con la voz de quien la dice.
+QUIENES = ["host", "cohost"]
+
+
+def lineas_de(seccion: dict) -> list[dict]:
+    """Las líneas de una sección; las de antes (o del respaldo) son un solo texto del host."""
+    if seccion.get("lineas"):
+        return [ln for ln in seccion["lineas"] if ln.get("texto", "").strip()]
+    texto = (seccion.get("texto") or "").strip()
+    return [{"quien": "host", "texto": texto}] if texto else []
+
+
 def unir_secciones(secciones: list[dict]) -> str:
-    return " ".join(s["texto"].strip() for s in secciones if s.get("texto", "").strip())
+    return " ".join(ln["texto"].strip() for s in secciones for ln in lineas_de(s))
+
+
+def transcripcion(lineas: list[dict], nombres: dict) -> str:
+    """El diálogo con el nombre de quien habla en cada línea (para que la B lo lea)."""
+    return "\n".join(f"{nombres.get(ln['quien'], ln['quien'])}: {ln['texto']}" for ln in lineas)
 
 
 def esquema_parte_a(ids_canciones: list[str]) -> dict:
@@ -64,9 +82,21 @@ def esquema_parte_a(ids_canciones: list[str]) -> dict:
                     "type": "object",
                     "properties": {
                         "tema": {"type": "string", "enum": TEMAS_A},
-                        "texto": {"type": "string"},
+                        "lineas": {
+                            "type": "array",
+                            "description": "the dialogue of this topic, line by line, in order",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "quien": {"type": "string", "enum": QUIENES},
+                                    "texto": {"type": "string"},
+                                },
+                                "required": ["quien", "texto"],
+                                "additionalProperties": False,
+                            },
+                        },
                     },
-                    "required": ["tema", "texto"],
+                    "required": ["tema", "lineas"],
                     "additionalProperties": False,
                 },
             },
@@ -98,13 +128,28 @@ def esquema_parte_a(ids_canciones: list[str]) -> dict:
 
 ESQUEMA_PARTE_B = _esquema(
     {
-        "cuerpo": {
-            "type": "string",
-            "description": "Part B up to (not including) the song introduction, as it will be read aloud",
+        "lineas": {
+            "type": "array",
+            "description": "Part B up to (not including) the song introduction, as a dialogue, line by line",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "quien": {"type": "string", "enum": QUIENES},
+                    "texto": {"type": "string"},
+                },
+                "required": ["quien", "texto"],
+                "additionalProperties": False,
+            },
         },
         "cierre": {
-            "type": "string",
-            "description": "the song introduction, one or two sentences that end Part B; they play over the start of the song",
+            "type": "object",
+            "description": "the song introduction: one or two sentences by ONE host that end Part B; they play over the start of the song",
+            "properties": {
+                "quien": {"type": "string", "enum": QUIENES},
+                "texto": {"type": "string"},
+            },
+            "required": ["quien", "texto"],
+            "additionalProperties": False,
         },
         "conclusion_sueno": {
             "type": "string",
@@ -161,7 +206,7 @@ def generar_parte_a(datos: dict) -> dict:
     a = _pedir(
         "Write Part A of today's show from this data:\n\n" + _json(datos), esquema_parte_a(ids)
     )
-    a["secciones"] = [s for s in a["secciones"] if s.get("texto", "").strip()]
+    a["secciones"] = [s for s in a["secciones"] if lineas_de(s)]
     a["guion"] = unir_secciones(a["secciones"])
     return a
 
@@ -174,7 +219,11 @@ def generar_parte_b(datos: dict, parte_a: str, cancion: dict | None) -> dict:
         f"Data:\n{_json(datos)}"
     )
     b = _pedir(mensaje, ESQUEMA_PARTE_B)
-    b["guion"] = f"{b['cuerpo'].strip()} {b['cierre'].strip()}".strip()
+    b["lineas"] = [ln for ln in b["lineas"] if ln.get("texto", "").strip()]
+    cierre = b["cierre"]
+    b["cierre"], b["cierre_quien"] = cierre["texto"].strip(), cierre["quien"]
+    b["cuerpo"] = " ".join(ln["texto"].strip() for ln in b["lineas"])
+    b["guion"] = f"{b['cuerpo']} {b['cierre']}".strip()
     return b
 
 

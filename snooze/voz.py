@@ -31,6 +31,13 @@ def voz_del_dia(dia: date, voces: list[str]) -> str:
     return orden[i]
 
 
+def copiloto_del_dia(dia: date) -> str:
+    """El co-locutor del día (config voz.copilotos), con la misma rotación que la locutora."""
+    from snooze.config import config
+
+    return voz_del_dia(dia, config()["voz"]["copilotos"])
+
+
 def sintetizar(texto: str, voz: str, destino) -> None:
     """Genera un MP3 con la voz Chirp 3 HD indicada (credenciales de Google por ADC)."""
     from google.cloud import texttospeech as tts  # import tardío: las pruebas no lo necesitan

@@ -25,6 +25,7 @@ from snooze.config import config
 from snooze.datos import datos_parte_a, datos_parte_b, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
+from snooze.voz import copiloto_del_dia, voz_del_dia
 
 VOTOS = {"down": "👎", "up": "👍", "favorita": "❤️", "ninguno": "∅"}
 
@@ -80,6 +81,10 @@ def parte_a(
     memoria = _cargar_memoria(avisos)
     prefs = preferencias.leer_del_dia(hoy)
     datos = _con_garmin(partial(datos_parte_a, preferencias=prefs), hoy, memoria)
+    # Los dos locutores del día: el guion los nombra y cada línea se graba con su voz.
+    voz = prefs.get("voz") or voz_del_dia(hoy, config()["voz"]["opciones"])
+    copiloto = copiloto_del_dia(hoy)
+    datos["locutores"] = {"host": voz, "cohost": copiloto}
 
     try:
         a = guion.generar_parte_a(datos)
@@ -97,7 +102,7 @@ def parte_a(
     # Orden: audio → ficha → memoria → manifiesto. El manifiesto va al final porque es lo
     # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
     manifiesto = programa.preparar_parte_a(
-        hoy, a["guion"], elegida, prefs.get("voz"), a.get("secciones")
+        hoy, a["guion"], elegida, voz, a.get("secciones"), copiloto
     )
     programa.guardar_ficha(
         hoy,
@@ -107,6 +112,7 @@ def parte_a(
             "guion": a,
             "cancion": elegida,
             "voz": manifiesto["voz"],
+            "copiloto": copiloto,
             "efemeride": programa.efemeride_elegida(datos, a),
             "linea": manifiesto.get("linea_a"),
             "origen": origen or _origen(),
@@ -182,8 +188,17 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     audio_a = None
     if not a:
         a, audio_a = _parte_a_de_respaldo(hoy, avisos)
-    texto_a = (a.get("guion") or {}).get("guion", "")
     elegida = a.get("cancion")
+    locutores = {
+        "host": a.get("voz") or voz_del_dia(hoy, config()["voz"]["opciones"]),
+        "cohost": a.get("copiloto") or copiloto_del_dia(hoy),
+    }
+    secciones_a = (a.get("guion") or {}).get("secciones") or []
+    texto_a = (
+        guion.transcripcion([ln for s in secciones_a for ln in guion.lineas_de(s)], locutores)
+        if secciones_a
+        else (a.get("guion") or {}).get("guion", "")
+    )
 
     memoria = _cargar_memoria(avisos)
     elegida_por_b = None
@@ -192,6 +207,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         print(f"⚠ Sin parte A de hoy; canción elegida por la B: {elegida and elegida['titulo']}")
 
     datos = _con_garmin(datos_parte_b, hoy, memoria)
+    datos["locutores"] = locutores
     print(
         f"Datos listos en {time.monotonic() - inicio:.0f} s · "
         f"sueño disponible: {datos['sueno'].get('disponible')}"
@@ -207,7 +223,14 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
 
     publicado = programa.publicar_parte_b(
-        hoy, b["guion"], elegida, b.get("cierre"), antes=audio_a, linea_antes=a.get("linea")
+        hoy,
+        b["guion"],
+        elegida,
+        b.get("cierre"),
+        antes=audio_a,
+        linea_antes=a.get("linea"),
+        lineas=b.get("lineas"),
+        cierre_quien=b.get("cierre_quien"),
     )
     programa.guardar_ficha(
         hoy,

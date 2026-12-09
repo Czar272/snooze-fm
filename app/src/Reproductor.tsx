@@ -191,7 +191,11 @@ function TarjetaDeTema({ dia, tema }: { dia: Dia; tema: Tema | null }) {
         <Tarjeta tema="saludo" kicker="GOOD MORNING">
           <strong className="np-big">{f.toLocaleDateString("en-US", { weekday: "long" })}</strong>
           <p>{f.toLocaleDateString("en-US", { month: "long", day: "numeric" })}</p>
-          {dia.voz && <p className="np-soft">With your host, {dia.voz}</p>}
+          {dia.voz && (
+            <p className="np-soft">
+              {dia.copiloto ? `With ${dia.voz} & ${dia.copiloto}` : `With your host, ${dia.voz}`}
+            </p>
+          )}
         </Tarjeta>
       );
     case "clima": {
@@ -385,7 +389,7 @@ export function Expandido({ dia, p, titulo, cerrar }: { dia: Dia; p: Programa; t
       <div className="np-info">
         <div>
           <strong>{cancion ? cancion.titulo : titulo}</strong>
-          <span>{cancion ? cancion.artista : `Snooze FM${dia.voz ? ` · ${dia.voz}` : ""}`}</span>
+          <span>{cancion ? cancion.artista : `Snooze FM${dia.voz ? ` · ${dia.voz}${dia.copiloto ? ` & ${dia.copiloto}` : ""}` : ""}`}</span>
         </div>
         {cancion && (
           <a className="np-yt" href={cancion.url} target="_blank" rel="noreferrer">

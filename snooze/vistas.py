@@ -67,6 +67,8 @@ def vista_dia(
             "fecha": fecha,
             "edicion": datos_a.get("edicion"),
             "voz": a.get("voz") or m.get("voz"),
+            "copiloto": a.get("copiloto")
+            or (m.get("copiloto") if m.get("fecha") == fecha else None),
             "audios": audios,
             "cancion": cancion,
             # Qué tema suena en cada segundo de cada audio (solo programas desde 2026-12-10).
