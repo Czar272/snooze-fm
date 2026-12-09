@@ -133,3 +133,14 @@ def test_datos_cancion_lleva_la_duracion():
 def test_version_de_la_ficha():
     v = programa.version()
     assert set(v) == {"commit", "modelo", "prompt"} and len(v["prompt"]) == 8
+
+
+def test_unir_mp3_sin_ffmpeg(tmp_path, monkeypatch):
+    from snooze import programa
+
+    monkeypatch.setattr(programa.shutil, "which", lambda n: None)
+    a, b, ab = tmp_path / "a.mp3", tmp_path / "b.mp3", tmp_path / "ab.mp3"
+    a.write_bytes(b"AAA")
+    b.write_bytes(b"BB")
+    programa.unir_mp3(a, b, ab)
+    assert ab.read_bytes() == b"AAABB"

@@ -48,6 +48,7 @@ jobs:
           AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ICAL_URLS: ${{ secrets.ICAL_URLS }}  # por si tiene que generar la A (respaldo)
         run: |
           args=""
           if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
