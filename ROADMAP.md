@@ -56,13 +56,13 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [ ] Ampliar la ficha del día (por qué de la canción, conclusión del sueño, consejo, fuentes, versión, duración de la canción) y recalcular los días anteriores con datos definitivos
 - [ ] Lógica de los scripts movida a `snooze/` para que la API la reutilice
 - [ ] API en Cloud Run (solo lectura primero) + despliegue automático
-- [ ] Hoy: lo que dijo el programa y lo que no (por qué la canción, conclusión del sueño, consejo, dato curioso con fuente, palabra con enlace), dato curioso extra de la app si existe, y los audios para volver a escucharlos
+- [ ] Hoy (con la agenda): lo que dijo el programa y lo que no (por qué la canción, conclusión del sueño, consejo, dato curioso con fuente, palabra con enlace), dato curioso extra de la app si existe, y los audios para volver a escucharlos
 - [ ] Calificar la canción: 👍 me gusta, 👎 no me gusta, ⭐ favorita (adaptar `calificar.yml`/memoria a tres niveles)
 - [ ] Notificación al terminar la canción para calificarla
 - [ ] Historial de 90 días: fichas y audios de cada día; canciones sonadas con su calificación (y poder cambiarla)
 - [ ] Metas y progreso: semana actual con gráficas, rachas, resumen semanal; editar las metas desde la app
-- [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, temas (como tendencia, no restricción), canción/artista/ánimo
-- [ ] Estado del sistema: corrida de anoche, fuentes que fallaron, hora de sincronización del sueño, costo del día/mes, avisos (token de Garmin, ID de la playlist, token del atajo), botones de regenerar/probar
+- [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, temas (como tendencia, no restricción) y pedido de canción (artista, canción o mood)
+- [ ] Estado del sistema: corrida de anoche, fuentes que fallaron, hora de sincronización del sueño, costo del día/mes, avisos (sesión de Garmin, ID de la playlist, token del atajo), botón de regenerar la parte A
 
 ## Fase 5 — El show (hito: un programa con dos locutores)
 - [ ] Investigar voces multi-hablante (Google) y costo
