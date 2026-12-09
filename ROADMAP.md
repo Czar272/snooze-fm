@@ -69,6 +69,7 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Preferencias con alcance "solo mañana" / "para siempre": voz, temas (como tendencia, no restricción) y pedido de canción (artista, canción o mood)
   - [x] Backend: `preferencias.py`, `GET/PUT /api/preferencias`, voz en el audio, temas y pedido en el guion, búsqueda en YouTube Music si la playlist no tiene lo pedido
   - [x] Pantalla en la app: alcance Just tomorrow / Always, voz, temas con sugerencias, pedido de canción y resumen del próximo programa
+  - [x] Muestras de voz: ▶ junto a cada voz (`scripts/muestras_app.py` las genera en muestras/)
 - [x] Estado del sistema (Studio): cómo salió el programa de hoy (hora, quién lo lanzó, cuánto tardó, sueño sincronizado), avisos (Garmin, playlist, guion de respaldo, fuentes caídas, corridas con avisos), costo estimado del día y del mes, corridas recientes, sesión de Garmin y botón Rebuild
 
 ## Fase 5 — El show (hito: un programa con dos locutores)
