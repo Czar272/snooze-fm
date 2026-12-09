@@ -4,7 +4,7 @@ audio de la B y de su cierre → manifiesto (parte_b_fecha = hoy), ficha y memor
 Tiene que terminar mientras suena la parte A (~1.5 min). Si la B de hoy ya existe
 (el atajo se disparó dos veces), no hace nada salvo con --forzar.
 
-Uso:  python scripts/parte_b.py [--forzar] [--prueba] [--fecha AAAA-MM-DD]
+Uso:  python scripts/parte_b.py [--forzar] [--ensayo] [--fecha AAAA-MM-DD]
 """
 
 import argparse
@@ -33,9 +33,12 @@ def main() -> None:
     inicio = time.monotonic()
     p = argparse.ArgumentParser()
     p.add_argument("--forzar", action="store_true")
-    p.add_argument("--prueba", action="store_true", help="no anotar en la memoria")
+    p.add_argument("--ensayo", action="store_true", help="publicar en ensayo/")
     p.add_argument("--fecha", type=date.fromisoformat)
     args = p.parse_args()
+    if args.ensayo:
+        almacen.activar_ensayo()
+        print("Modo ensayo: todo va a la carpeta ensayo/")
     hoy = args.fecha or programa.hoy_local()
 
     manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
@@ -81,9 +84,9 @@ def main() -> None:
 
     programa.publicar_parte_b(hoy, b["guion"], elegida, b.get("cierre"))
     programa.guardar_ficha(hoy, "parte_b", {"datos": datos, "guion": b})
-    if not args.prueba:
-        programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
-        memoria.guardar(hoy)
+    # en ensayo, la memoria (y la ficha) son las de ensayo/
+    programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
+    memoria.guardar(hoy)
 
     print(
         f"✔ Parte B del {hoy} publicada en {time.monotonic() - inicio:.0f} s · "
