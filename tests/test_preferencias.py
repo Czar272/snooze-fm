@@ -15,7 +15,7 @@ def test_limpiar():
     p = preferencias.limpiar(
         {"voz": "", "temas": [" Marvel ", "marvel", "", "tech  stuff"], "cancion": "  "}
     )
-    assert p == {"voz": None, "temas": ["Marvel", "tech stuff"], "cancion": None}
+    assert p == {"voz": None, "copiloto": None, "temas": ["Marvel", "tech stuff"], "cancion": None}
     assert len(preferencias.limpiar({"temas": [f"t{i}" for i in range(20)]})["temas"]) == 8
     with pytest.raises(ValueError):
         preferencias.limpiar({"voz": "Nadie"})
@@ -40,11 +40,12 @@ def test_manana_reemplaza_a_siempre_solo_ese_dia():
     }
     assert preferencias.del_dia(guardadas, DIA) == {
         "voz": "Aoede",  # mañana no eligió voz: vale la de siempre
+        "copiloto": None,
         "temas": ["Marvel"],
         "cancion": "Tame Impala",
     }
     otro = preferencias.del_dia(guardadas, date(2026, 12, 11))
-    assert otro == {"voz": "Aoede", "temas": ["tech"], "cancion": None}
+    assert otro == {"voz": "Aoede", "copiloto": None, "temas": ["tech"], "cancion": None}
     assert preferencias.del_dia(None, DIA) == preferencias.VACIAS
 
 
@@ -108,3 +109,22 @@ def test_con_pedido_busca_fuera_de_la_playlist():
 
     sin_busqueda = cancion.con_pedido([CANCIONES[1]], CANCIONES[1:], "x y z", Memoria(), falla)
     assert sin_busqueda == [CANCIONES[1]]
+
+
+def test_copiloto_y_voces_apagadas():
+    assert preferencias.limpiar({"copiloto": "off"})["copiloto"] == "off"
+    with pytest.raises(ValueError):
+        preferencias.limpiar({"voz": "off", "copiloto": "off"})
+    with pytest.raises(ValueError):
+        preferencias.limpiar({"copiloto": "Aoede"})  # no es voz de co-locutor
+
+
+def test_locutores_del_dia():
+    duo = preferencias.locutores({"voz": "Aoede", "copiloto": "Puck"}, DIA)
+    assert duo == {"host": "Aoede", "cohost": "Puck"}
+    assert preferencias.locutores({"voz": "Aoede", "copiloto": "off"}, DIA) == {"host": "Aoede"}
+    assert preferencias.locutores({"voz": "off", "copiloto": "Puck"}, DIA) == {"host": "Puck"}
+    rotacion = preferencias.locutores({}, DIA)
+    assert set(rotacion) == {"host", "cohost"}  # por defecto, a dos voces
+    # "manana" apaga una y "siempre" la otra: gana mañana, la otra se enciende
+    assert set(preferencias.locutores({"voz": "off", "copiloto": "off"}, DIA)) == {"host"}

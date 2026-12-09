@@ -177,7 +177,9 @@ export interface Corrida {
 }
 
 export interface Prefs {
+  /** null = la rotación; "off" = sin esa voz (el programa sale a una sola). */
   voz: string | null;
+  copiloto: string | null;
   temas: string[];
   cancion: string | null;
 }
@@ -188,6 +190,7 @@ export interface Preferencias {
   /** Fecha del próximo programa: a la que va "solo mañana". */
   proximo: string;
   voces: string[];
+  copilotos: string[];
   /** URL de la muestra de cada voz. */
   muestras?: Record<string, string>;
 }
