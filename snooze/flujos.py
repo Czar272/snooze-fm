@@ -25,7 +25,6 @@ from snooze.config import config
 from snooze.datos import datos_parte_a, datos_parte_b, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
-from snooze.voz import copiloto_del_dia, voz_del_dia
 
 VOTOS = {"down": "👎", "up": "👍", "favorita": "❤️", "ninguno": "∅"}
 
@@ -81,10 +80,10 @@ def parte_a(
     memoria = _cargar_memoria(avisos)
     prefs = preferencias.leer_del_dia(hoy)
     datos = _con_garmin(partial(datos_parte_a, preferencias=prefs), hoy, memoria)
-    # Los dos locutores del día: el guion los nombra y cada línea se graba con su voz.
-    voz = prefs.get("voz") or voz_del_dia(hoy, config()["voz"]["opciones"])
-    copiloto = copiloto_del_dia(hoy)
-    datos["locutores"] = {"host": voz, "cohost": copiloto}
+    # Los locutores del día (uno o dos, según Preferences): el guion los nombra y cada
+    # línea se graba con la voz de quien la dice.
+    datos["locutores"] = preferencias.locutores(prefs, hoy)
+    voz, copiloto = datos["locutores"]["host"], datos["locutores"].get("cohost")
 
     try:
         a = guion.generar_parte_a(datos)
@@ -189,10 +188,10 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     if not a:
         a, audio_a = _parte_a_de_respaldo(hoy, avisos)
     elegida = a.get("cancion")
-    locutores = {
-        "host": a.get("voz") or voz_del_dia(hoy, config()["voz"]["opciones"]),
-        "cohost": a.get("copiloto") or copiloto_del_dia(hoy),
-    }
+    if a.get("voz"):  # los de la A de hoy (la ficha dice si fue a una o dos voces)
+        locutores = {"host": a["voz"]} | ({"cohost": a["copiloto"]} if a.get("copiloto") else {})
+    else:
+        locutores = preferencias.locutores(preferencias.leer_del_dia(hoy), hoy)
     secciones_a = (a.get("guion") or {}).get("secciones") or []
     texto_a = (
         guion.transcripcion([ln for s in secciones_a for ln in guion.lineas_de(s)], locutores)
@@ -231,6 +230,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         linea_antes=a.get("linea"),
         lineas=b.get("lineas"),
         cierre_quien=b.get("cierre_quien"),
+        locutores=locutores,
     )
     programa.guardar_ficha(
         hoy,

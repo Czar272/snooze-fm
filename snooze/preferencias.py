@@ -6,7 +6,10 @@ Dos alcances:
   manana    solo para el próximo programa: se guardan con su fecha y después ya no cuentan
 
 Campos (los dos alcances tienen los mismos):
-  voz       una de config voz.opciones; None = la rotación diaria de siempre
+  voz       una de config voz.opciones; None = la rotación diaria de siempre; "off" = sin
+            locutora (el programa sale solo con el co-locutor)
+  copiloto  una de config voz.copilotos_disponibles; None = la rotación; "off" = sin
+            co-locutor (programa a una voz). Las dos en "off" no se puede
   temas     temas preferidos, como tendencia y no restricción: el guion se inclina a ellos
             al elegir la efeméride, el ejemplo de la palabra y los comentarios
   cancion   pedido libre de canción: un artista, una canción o un mood
@@ -24,11 +27,17 @@ from snooze.config import config
 ALCANCES = ("siempre", "manana")
 MAX_TEMAS = 8
 MAX_TEXTO = 80
-VACIAS = {"voz": None, "temas": [], "cancion": None}
+VACIAS = {"voz": None, "copiloto": None, "temas": [], "cancion": None}
+APAGADO = "off"
 
 
 def voces() -> list[str]:
     return sorted(config()["voz"]["opciones"])
+
+
+def copilotos() -> list[str]:
+    c = config()["voz"]
+    return list(c.get("copilotos_disponibles") or c["copilotos"])
 
 
 def _texto(valor) -> str | None:
@@ -40,14 +49,24 @@ def limpiar(prefs: dict | None) -> dict:
     """Las preferencias en forma canónica. Lanza ValueError con una voz desconocida."""
     prefs = prefs or {}
     voz = prefs.get("voz") or None
-    if voz is not None and voz not in voces():
+    if voz is not None and voz not in [*voces(), APAGADO]:
         raise ValueError(f"Voz desconocida: {voz}")
+    copiloto = prefs.get("copiloto") or None
+    if copiloto is not None and copiloto not in [*copilotos(), APAGADO]:
+        raise ValueError(f"Voz de co-locutor desconocida: {copiloto}")
+    if voz == APAGADO and copiloto == APAGADO:
+        raise ValueError("Al menos una de las dos voces tiene que estar encendida")
     temas: list[str] = []
     for t in prefs.get("temas") or []:
         t = _texto(t)
         if t and t.lower() not in {x.lower() for x in temas}:
             temas.append(t)
-    return {"voz": voz, "temas": temas[:MAX_TEMAS], "cancion": _texto(prefs.get("cancion"))}
+    return {
+        "voz": voz,
+        "copiloto": copiloto,
+        "temas": temas[:MAX_TEMAS],
+        "cancion": _texto(prefs.get("cancion")),
+    }
 
 
 def proximo_programa(ahora: datetime, fecha_publicada: str | None) -> date:
@@ -79,6 +98,7 @@ def para_la_app(guardadas: dict | None, proximo: date) -> dict:
         "manana": limpiar(manana) if pendiente else dict(VACIAS),
         "proximo": proximo.isoformat(),
         "voces": voces(),
+        "copilotos": copilotos(),
     }
 
 
@@ -109,6 +129,22 @@ def guardar(alcance: str, prefs: dict, proximo: date, almacen=None) -> dict:
         datos["preferencias"] = todas
 
     return ajustes.escribir(cambiar, almacen).get("preferencias") or {}
+
+
+def locutores(prefs: dict, dia) -> dict:
+    """Quién conduce el programa de `dia` según las preferencias: {"host": voz} y, si es
+    a dos voces, también "cohost". Con la locutora apagada, conduce el co-locutor solo.
+    Si "manana" apaga una y "siempre" la otra, gana lo de mañana (la otra se enciende)."""
+    from snooze.voz import copiloto_del_dia, voz_del_dia
+
+    voz, copiloto = prefs.get("voz"), prefs.get("copiloto")
+    if voz == APAGADO and copiloto == APAGADO:
+        copiloto = None
+    host = None if voz == APAGADO else voz or voz_del_dia(dia, config()["voz"]["opciones"])
+    cohost = None if copiloto == APAGADO else copiloto or copiloto_del_dia(dia)
+    if host is None:
+        return {"host": cohost}
+    return {"host": host, "cohost": cohost} if cohost else {"host": host}
 
 
 def ahora() -> datetime:

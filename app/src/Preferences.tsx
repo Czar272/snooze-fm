@@ -8,14 +8,26 @@ const SUGERENCIAS = ["Movies", "Tech", "Science", "History", "Philosophy", "Marv
 const MAX_TEMAS = 8;
 
 const iguales = (a: Prefs, b: Prefs) =>
-  a.voz === b.voz && (a.cancion ?? "") === (b.cancion ?? "") && a.temas.join("|") === b.temas.join("|");
+  a.voz === b.voz &&
+  a.copiloto === b.copiloto && (a.cancion ?? "") === (b.cancion ?? "") && a.temas.join("|") === b.temas.join("|");
 
-const vacias = (p: Prefs) => !p.voz && !p.temas.length && !p.cancion;
+const vacias = (p: Prefs) => !p.voz && !p.copiloto && !p.temas.length && !p.cancion;
+
+/** Quién conduce el próximo programa, en palabras. */
+function quienes(p: Prefs) {
+  // Las dos apagadas (mañana una, siempre la otra): gana la de mañana, como en el servidor.
+  const copiloto = p.voz === "off" && p.copiloto === "off" ? null : p.copiloto;
+  const host = p.voz === "off" ? null : (p.voz ?? "The day's host");
+  const co = copiloto === "off" ? null : (copiloto ?? "the day's co-host");
+  if (host && co) return `${host} and ${co} host the show`;
+  return `${host ?? (co === "the day's co-host" ? "The day's co-host" : co)} hosts solo`;
+}
 
 /** Lo que de verdad suena en el próximo programa: lo de "solo mañana" encima de "siempre". */
 function vigentes(p: Preferencias): Prefs {
   return {
     voz: p.manana.voz || p.siempre.voz,
+    copiloto: p.manana.copiloto || p.siempre.copiloto,
     temas: p.manana.temas.length ? p.manana.temas : p.siempre.temas,
     cancion: p.manana.cancion || p.siempre.cancion,
   };
@@ -32,7 +44,7 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
   const [datos, setDatos] = useState<Preferencias | null>(null);
   const [error, setError] = useState<string>();
   const [alcance, setAlcance] = useState<Alcance>("manana");
-  const [borrador, setBorrador] = useState<Prefs>({ voz: null, temas: [], cancion: null });
+  const [borrador, setBorrador] = useState<Prefs>({ voz: null, copiloto: null, temas: [], cancion: null });
   const [tema, setTema] = useState("");
   const [guardando, setGuardando] = useState(false);
   // Muestra de voz que suena (una a la vez); se detiene al salir de la pantalla.
@@ -140,30 +152,50 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
           : "Your default for every show, until you change it."}
       </p>
 
-      <section className="preference-card">
-        <span className="card-kicker">HOST VOICE</span>
-        <div className="prefs-chips">
-          <button className={!borrador.voz ? "on" : ""} onClick={() => setBorrador({ ...borrador, voz: null })}>
-            {alcance === "manana" ? "As usual" : "Rotate daily"}
-          </button>
-          {datos.voces.map((v) => (
-            <span key={v} className={`voice-chip${borrador.voz === v ? " on" : ""}${oyendo === v ? " playing" : ""}`}>
-              <button className="voice-name" onClick={() => setBorrador({ ...borrador, voz: v })} aria-pressed={borrador.voz === v}>
-                {v}
+      {(
+        [
+          ["voz", "HOST VOICE", datos.voces],
+          ["copiloto", "CO-HOST VOICE", datos.copilotos],
+        ] as const
+      ).map(([campo, titulo, lista]) => {
+        const otro = campo === "voz" ? "copiloto" : "voz";
+        const valor = borrador[campo];
+        const elegir = (v: string | null) => {
+          // Las dos apagadas no: el programa necesita al menos una voz.
+          if (v === "off" && borrador[otro] === "off") return avisar("At least one voice has to stay on");
+          setBorrador({ ...borrador, [campo]: v });
+        };
+        return (
+          <section key={campo} className="preference-card">
+            <span className="card-kicker">{titulo}</span>
+            <div className="prefs-chips">
+              <button className={!valor ? "on" : ""} onClick={() => elegir(null)}>
+                {alcance === "manana" ? "As usual" : "Rotate daily"}
               </button>
-              {datos.muestras?.[v] && (
-                <button
-                  className="voice-play"
-                  onClick={() => escuchar(v, datos.muestras?.[v])}
-                  aria-label={oyendo === v ? `Stop ${v}'s sample` : `Hear ${v}`}
-                >
-                  <Icon name={oyendo === v ? "pause" : "play"} size={13} strokeWidth={2.4} />
-                </button>
-              )}
-            </span>
-          ))}
-        </div>
-      </section>
+              <button className={valor === "off" ? "on off" : "off"} onClick={() => elegir("off")}>
+                Off
+              </button>
+              {lista.map((v) => (
+                <span key={v} className={`voice-chip${valor === v ? " on" : ""}${oyendo === v ? " playing" : ""}`}>
+                  <button className="voice-name" onClick={() => elegir(v)} aria-pressed={valor === v}>
+                    {v}
+                  </button>
+                  {datos.muestras?.[v] && (
+                    <button
+                      className="voice-play"
+                      onClick={() => escuchar(v, datos.muestras?.[v])}
+                      aria-label={oyendo === v ? `Stop ${v}'s sample` : `Hear ${v}`}
+                    >
+                      <Icon name={oyendo === v ? "pause" : "play"} size={13} strokeWidth={2.4} />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      <p className="prefs-hint">Both on: a two-host show. Turn one off for a solo show.</p>
 
       <section className="preference-card">
         <span className="card-kicker">TOPICS YOU ENJOY</span>
@@ -219,7 +251,7 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
 
       <div className="prefs-actions">
         {!vacias(guardadas) && (
-          <button className="text-button" disabled={guardando} onClick={() => guardar({ voz: null, temas: [], cancion: null })}>
+          <button className="text-button" disabled={guardando} onClick={() => guardar({ voz: null, copiloto: null, temas: [], cancion: null })}>
             Clear {alcance === "manana" ? "tomorrow" : "defaults"}
           </button>
         )}
@@ -231,7 +263,7 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
       <section className="prefs-summary">
         <span className="card-kicker">ON {manana.toUpperCase()}</span>
         <p>
-          <strong>{ahora.voz ?? "The rotating voice"}</strong> hosts
+          {quienes(ahora)}
           {ahora.temas.length ? `, leaning toward ${ahora.temas.join(", ")}` : ""}
           {ahora.cancion ? `, and tries to play "${ahora.cancion}".` : "."}
         </p>
