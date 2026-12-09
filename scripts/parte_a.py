@@ -4,8 +4,8 @@ ficha del día y memoria anti-repetición.
 Si la parte A de hoy ya está publicada, no hace nada (el cron corre dos veces por si
 GitHub se atrasa o se salta la primera). --forzar la regenera.
 
-Uso:  python scripts/parte_a.py [--forzar] [--fecha AAAA-MM-DD] [--prueba]
-       --prueba: publica pero no anota nada en la memoria anti-repetición
+Uso:  python scripts/parte_a.py [--forzar] [--fecha AAAA-MM-DD] [--ensayo]
+       --ensayo: todo va a la carpeta ensayo/ (no toca el programa real ni su memoria)
 """
 
 import argparse
@@ -22,8 +22,11 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--forzar", action="store_true")
     p.add_argument("--fecha", type=date.fromisoformat)
-    p.add_argument("--prueba", action="store_true")
+    p.add_argument("--ensayo", action="store_true", help="publicar en ensayo/")
     args = p.parse_args()
+    if args.ensayo:
+        almacen.activar_ensayo()
+        print("Modo ensayo: todo va a la carpeta ensayo/")
     hoy = args.fecha or programa.hoy_local()
 
     actual = almacen.leer_json_publico(programa.MANIFIESTO)
@@ -62,9 +65,9 @@ def main() -> None:
     programa.guardar_ficha(
         hoy, "parte_a", {"datos": datos, "guion": a, "cancion": elegida, "voz": manifiesto["voz"]}
     )
-    if not args.prueba:
-        programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
-        memoria.guardar(hoy)
+    # en ensayo, la memoria (y la ficha) son las de ensayo/
+    programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
+    memoria.guardar(hoy)
     programa.publicar_manifiesto(manifiesto)
 
     palabras = len(a["guion"].split())
