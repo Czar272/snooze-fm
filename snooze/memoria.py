@@ -99,12 +99,13 @@ class Memoria:
     def votos(self) -> dict[str, str]:
         """Voto vigente por canción ("down" / "up" / "favorita"): manda el último que se
         emitió (`votado`, hora del voto), no el del programa más reciente; así se puede
-        cambiar de opinión sobre una canción vieja desde el historial."""
+        cambiar de opinión sobre una canción vieja desde el historial. Si el último es
+        "ninguno" (quitó el voto), la canción no aparece: vuelve a ser normal."""
         vigentes = {}
         orden = sorted(self.datos["calificaciones"], key=lambda e: e.get("votado") or e["fecha"])
         for e in orden:
             vigentes[e["id"]] = e["voto"]
-        return vigentes
+        return {i: v for i, v in vigentes.items() if v != "ninguno"}
 
     def podar(self, hoy: date) -> None:
         limite = (hoy - timedelta(days=DIAS_A_GUARDAR)).isoformat()
