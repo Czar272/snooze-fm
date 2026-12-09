@@ -12,3 +12,4 @@ Radio despertador personal: al apagar la alarma del iPhone, una locutora en ingl
 - Dependencias con [uv](https://docs.astral.sh/uv/): `uv sync` (crea `.venv` e instala el paquete `snooze`).
 - Antes de un PR: `uv run ruff check .`, `uv run ruff format .` y `uv run pytest -q` (lo mismo corre el CI).
 - Cada cambio va en una rama corta con su PR hacia `main`.
+- API local: `API_TOKEN=prueba uv run --extra api uvicorn snooze.api:app --reload` (lee los buckets con tus credenciales de `gcloud`).

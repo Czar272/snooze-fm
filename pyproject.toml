@@ -16,8 +16,18 @@ dependencies = [
     "anthropic>=2.18,<3",
 ]
 
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.120",
+    "uvicorn[standard]>=0.38",
+]
+
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.15"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=8",
+    "ruff>=0.15",
+]
 
 [build-system]
 requires = ["hatchling"]
