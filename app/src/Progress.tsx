@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Dia, type DiaSemana, type Semana } from "./api";
 import { Icon } from "./Icon";
+import { MetasCard } from "./Metas";
 
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`);
 const iso = (d: Date) =>
@@ -72,6 +73,7 @@ export function Progress({ hoy }: { hoy: Dia | null }) {
   const [ancla, setAncla] = useState<string | undefined>(undefined);
   const [semana, setSemana] = useState<Semana | null>(null);
   const [error, setError] = useState<string>();
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
     let vigente = true;
@@ -83,7 +85,7 @@ export function Progress({ hoy }: { hoy: Dia | null }) {
     return () => {
       vigente = false;
     };
-  }, [ancla]);
+  }, [ancla, recarga]);
 
   if (error)
     return (
@@ -228,26 +230,10 @@ export function Progress({ hoy }: { hoy: Dia | null }) {
         </p>
       </section>
 
-      <section className="goals-card">
-        <div className="section-heading">
-          <div>
-            <span className="card-kicker">YOUR TARGETS</span>
-            <h2>Weekly goals</h2>
-          </div>
-        </div>
-        {[
-          ["Daily steps", num(s.pasos.meta_diaria)],
-          ["Weekly calories", num(s.kcal.meta)],
-          ["Exercise days", `${s.ejercicio.meta} days`],
-          ["Intensity", `${s.intensidad.meta} min`],
-          ["Sleep", `${metaSueno} h`],
-        ].map(([k, v]) => (
-          <div className="goal-row" key={k}>
-            <span>{k}</span>
-            <strong>{v}</strong>
-          </div>
-        ))}
-      </section>
+      <MetasCard
+        vigentesGarmin={{ intensidad_semanal: s.intensidad.meta, sueno_horas: s.sueno.meta_horas }}
+        guardadas={() => setRecarga((n) => n + 1)}
+      />
     </div>
   );
 }

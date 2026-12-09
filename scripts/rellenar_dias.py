@@ -8,8 +8,8 @@ Uso:  python scripts/rellenar_dias.py [--dias 60] [--ensayo]
 import argparse
 
 from snooze import almacen, programa
+from snooze.ajustes import metas
 from snooze.colector_garmin import recolectar_dias
-from snooze.config import metas
 from snooze.garmin import SesionGarmin
 
 
