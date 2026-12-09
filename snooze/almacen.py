@@ -23,18 +23,24 @@ def _blob(bucket: str, ruta: str) -> storage.Blob:
     return _cliente().bucket(bucket).blob(ruta)
 
 
-def descargar_privado(ruta: str, destino: Path) -> bool:
-    """Baja un archivo del bucket privado. Devuelve False si no existe."""
+def descargar_privado(ruta: str, destino: Path) -> int:
+    """Baja un archivo del bucket privado. Devuelve su versión (generation), o 0 si no existe."""
     blob = _blob(requerida("PRIVATE_BUCKET"), ruta)
-    if not blob.exists():
-        return False
+    try:
+        datos = blob.download_as_bytes()
+    except NotFound:
+        return 0
     destino.parent.mkdir(parents=True, exist_ok=True)
-    blob.download_to_filename(str(destino))
-    return True
+    destino.write_bytes(datos)
+    return blob.generation
 
 
-def subir_privado(origen: Path, ruta: str) -> None:
-    _blob(requerida("PRIVATE_BUCKET"), ruta).upload_from_filename(str(origen))
+def subir_privado(origen: Path, ruta: str, si_version: int | None = None) -> int:
+    """Sube un archivo. Con `si_version`, solo si nadie lo cambió desde esa versión
+    (si no, ConflictoDeVersion). Devuelve la versión nueva."""
+    blob = _blob(requerida("PRIVATE_BUCKET"), ruta)
+    blob.upload_from_filename(str(origen), if_generation_match=si_version)
+    return blob.generation
 
 
 def leer_json_privado(ruta: str):
