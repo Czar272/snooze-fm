@@ -241,7 +241,7 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
           </div>
           <div className="intensity-label">
             <strong>{datos.niveles[String(borrador.intensidad ?? datos.estilo_por_defecto.intensidad)]}</strong>
-            <span>{borrador.intensidad == null ? (alcance === "manana" ? "as usual" : "default") : `level ${borrador.intensidad} of 5`}</span>
+            <span>{borrador.intensidad == null ? (alcance === "manana" ? "as usual" : "default") : `level ${borrador.intensidad} of ${Object.keys(datos.niveles).length}`}</span>
           </div>
           <button
             className={`intensity-play${oyendo === "chiste" ? " playing" : ""}`}
