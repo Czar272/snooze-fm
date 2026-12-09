@@ -36,9 +36,10 @@
 ## Fase 2 — Motivación inteligente (hito: el programa te habla de tus metas y progreso)
 - [x] Definir metas y crear `metas.yaml` (leer de Garmin Connect las que existan) (2026-12-07)
 - [x] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta" (2026-12-08; `resumir_semana`: total, faltan y por día restante)
-- [ ] Ejercicio según el clima
+- [x] Ejercicio según el clima: mejor hora para moverse afuera (temperatura, lluvia, UV, luz) que no choca con el calendario, más una alternativa; bajo techo si llueve todo el día
+- [x] Estrés y Body Battery: estrés de ayer contra la semana, minutos de estrés alto, Body Battery mínima y el veredicto de Garmin; Body Battery al despertar en la parte B
 - [ ] Rachas (días seguidos cumpliendo metas) — pasos listo (2026-12-08, ventana de 60 días); faltan otras metas si se quieren
-- [ ] Calificar la canción y usarlo en la elección — Action `calificar.yml` y elección listas (2026-12-08); se calificará desde la app (no con atajo)
+- [x] Calificar la canción y usarlo en la elección (desde la app, con 4 niveles de peso)
 - [ ] Feed de podcast privado con los programas en Cloud Storage
 
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
