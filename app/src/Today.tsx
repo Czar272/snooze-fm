@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { api, type Dia, type Evento, type Voto } from "./api";
 import { Icon, Wave } from "./Icon";
-import { Rehacer } from "./Rehacer";
 
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`);
 const pct = (valor: number | null | undefined, meta: number) =>
@@ -409,7 +408,7 @@ export function Today({
           <div className="spark">✦</div>
         </section>
       )}
-      {!pasado && <Rehacer avisar={avisar} />}
+
     </div>
   );
 }
