@@ -8,7 +8,10 @@ Copias con fecha (AAAA-MM-DD/...) para el historial; el bucket las borra a los 9
 En el bucket privado: fichas/AAAA-MM-DD.json con datos, guion y lo usado (para la app futura).
 """
 
+import hashlib
+import os
 import re
+import subprocess
 import sys
 import tempfile
 from datetime import date, datetime
@@ -16,7 +19,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from snooze import almacen, cancion
-from snooze.config import config
+from snooze.config import RAIZ, config
 from snooze.voz import sintetizar, voz_del_dia
 
 MANIFIESTO = "hoy.json"
@@ -72,6 +75,7 @@ def datos_cancion(elegida: dict | None) -> dict | None:
         "titulo": elegida["titulo"],
         "artista": elegida["artista"],
         "url": cancion.url(elegida["id"]),
+        "duracion_s": elegida.get("duracion_s"),  # para avisar al terminar la canción
     }
 
 
@@ -149,11 +153,42 @@ def terminar(avisos: list[str]) -> None:
         sys.exit(1)
 
 
+def version() -> dict:
+    """Con qué se generó: commit, modelo y huella del prompt (para comparar fichas)."""
+    commit = os.getenv("GITHUB_SHA", "")[:7]
+    if not commit:
+        try:
+            commit = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=RAIZ,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        except Exception:  # noqa: BLE001
+            commit = "local"
+    prompt = (RAIZ / "prompts" / "locutora.md").read_bytes()
+    return {
+        "commit": commit,
+        "modelo": config()["guion"]["modelo"],
+        "prompt": hashlib.sha256(prompt).hexdigest()[:8],
+    }
+
+
+def efemeride_elegida(datos: dict, guion_a: dict) -> dict | None:
+    """La efeméride que contó la locutora, con su enlace a Wikipedia (por el año)."""
+    anio = guion_a.get("efemeride_anio")
+    for e in datos.get("on_this_day") or []:
+        if anio and e.get("anio") == anio:
+            return {k: e.get(k) for k in ("anio", "texto", "tema", "enlace")}
+    return None
+
+
 def guardar_ficha(dia: date, seccion: str, contenido: dict) -> None:
     """Agrega una sección (parte_a / parte_b) a la ficha del día en el bucket privado."""
     ruta = f"fichas/{dia.isoformat()}.json"
     ficha = almacen.leer_json_privado(ruta) or {"fecha": dia.isoformat()}
-    ficha[seccion] = contenido
+    ficha[seccion] = {**contenido, "version": version()}
     almacen.escribir_json_privado(ruta, ficha)
 
 

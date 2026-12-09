@@ -54,6 +54,14 @@ def esquema_parte_a(ids_canciones: list[str]) -> dict:
                 "type": "string",
                 "description": "the On this day event you told (its text)",
             },
+            "efemeride_anio": {
+                "type": "integer",
+                "description": "the year (anio) of the On this day event you told, or 0 if none",
+            },
+            "por_que_cancion": {
+                "type": "string",
+                "description": "for the app, not read aloud: one short sentence on why this song fits today",
+            },
             "chistes": {
                 "type": "array",
                 "items": {"type": "string"},
@@ -76,6 +84,14 @@ ESQUEMA_PARTE_B = _esquema(
         "cierre": {
             "type": "string",
             "description": "the song introduction, one or two sentences that end Part B; they play over the start of the song",
+        },
+        "conclusion_sueno": {
+            "type": "string",
+            "description": "for the app, not read aloud: one-line takeaway about last night's sleep (or that it has not synced)",
+        },
+        "consejo": {
+            "type": "string",
+            "description": "for the app, not read aloud: one practical tip for tonight, based on the sleep data (empty string if there is no data)",
         },
         "chistes": {
             "type": "array",
@@ -166,6 +182,8 @@ def respaldo_parte_a(datos: dict) -> dict:
         "guion": " ".join(frases),
         "cancion_id": cands[0]["id"] if cands else "",
         "efemeride": "",
+        "efemeride_anio": 0,
+        "por_que_cancion": "",
         "chistes": [],
         "dato_curioso": "",
         "_uso": {"respaldo": True},
@@ -190,6 +208,8 @@ def respaldo_parte_b(datos: dict, cancion: dict | None) -> dict:
     return {
         "guion": " ".join([*frases, cierre]).strip(),
         "cierre": cierre,
+        "conclusion_sueno": frases[0],
+        "consejo": "",
         "chistes": [],
         "dato_curioso": "",
         "_uso": {"respaldo": True},

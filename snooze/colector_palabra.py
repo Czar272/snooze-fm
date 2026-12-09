@@ -61,6 +61,7 @@ def resumir_palabra(rss: bytes, hoy: date) -> dict | None:
         "ejemplo": ejemplo.group(1).strip() if ejemplo else None,
         "origen": _recortar(origen.group(1)) if origen else None,
         "fecha": parsedate_to_datetime(it.findtext("pubDate")).date().isoformat(),
+        "enlace": (it.findtext("link") or "").strip() or None,
     }
 
 
