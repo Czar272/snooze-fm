@@ -3,6 +3,7 @@ from datetime import date
 from snooze.colector_garmin import (
     lunes_de,
     racha_pasos,
+    recolectar_dias,
     recolectar_parte_a,
     resumir_dia,
     resumir_semana,
@@ -161,6 +162,9 @@ class ApiFalsa:
     def get_stats(self, fecha):
         return stats(fecha)
 
+    def get_sleep_data(self, fecha):
+        return {}
+
     def get_daily_steps(self, desde, hasta):
         return [
             {"calendarDate": "2026-12-07", "totalSteps": 11000},
@@ -198,3 +202,11 @@ def test_racha_pasos_se_corta_con_dias_sin_datos():
     assert (
         racha_pasos(diarios[:-1], 10000, date(2026, 12, 8))["actual"] == 0
     )  # el 8 falta en la lista
+
+
+def test_recolectar_dias_los_tres_anteriores():
+    dias = recolectar_dias(ApiFalsa(), date(2026, 12, 9), METAS)
+    assert [d["fecha"] for d in dias] == ["2026-12-06", "2026-12-07", "2026-12-08"]
+    assert len(dias[-1]["actividad"]["actividades"]) == 1  # la del 8 cae en su día
+    assert dias[0]["actividad"]["actividades"] == []
+    assert dias[0]["sueno"]["disponible"] is False
