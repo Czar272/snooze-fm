@@ -52,7 +52,7 @@ def test_parte_a_de_respaldo(monkeypatch):
     """Sin A de hoy, la B la genera (sin dias/) y trae su audio para ir dentro de la B."""
     llamadas = []
 
-    def parte_a(hoy, forzar=False, dias_anteriores=True):
+    def parte_a(hoy, forzar=False, dias_anteriores=True, origen=None):
         llamadas.append(dias_anteriores)
         return flujos.Resultado(True, "ok", ["clima: Timeout"])
 
