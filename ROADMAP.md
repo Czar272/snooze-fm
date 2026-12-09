@@ -77,6 +77,7 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Guion en formato diálogo (se turnan los temas, pase por nombre, humor pesado)
 - [x] Mezcla de dos voces y prueba (ensayo en Actions: B en 14 s)
 - [x] Voz del co-locutor en Preferences (8 voces con muestra; Off = programa a una voz)
+- [x] Actitud (Roast me, Motivate me, Be kind, Keep it chill, Chaos mode) e intensidad del humor (1 Clean … 5 No filter) en Preferences, con chistes de muestra por nivel
 - [ ] Elegir la voz del co-locutor por defecto (provisional: Charon)
 
 ## Fase 6 — Integración con el tablero de proyectos (cuando ese proyecto esté listo)
