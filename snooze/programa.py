@@ -36,6 +36,15 @@ def dividir_salida(texto: str, frases_salida: int = 2) -> tuple[str, str]:
     return " ".join(frases[:-n]), " ".join(frases[-n:])
 
 
+def separar_cierre(guion_b: str, cierre: str | None) -> tuple[str, str]:
+    """(principal, cierre): el cierre que mandó Claude si el guion termina con él; si no,
+    las dos últimas frases (regla de puntuación, falla con títulos como "Mr. Blue Sky")."""
+    guion_b, cierre = guion_b.strip(), (cierre or "").strip()
+    if cierre and guion_b.endswith(cierre) and len(cierre) < len(guion_b):
+        return guion_b[: -len(cierre)].strip(), cierre
+    return dividir_salida(guion_b)
+
+
 def sintetizar_con_respaldo(texto: str, dia: date, destino: Path, voz: str | None = None) -> str:
     """Sintetiza con `voz` (o la del día); si falla, con la de respaldo. Devuelve la voz usada."""
     c = config()["voz"]
@@ -111,9 +120,11 @@ def manifiesto_para_b(actual: dict | None, dia: date, cancion_b: dict | None) ->
     return m
 
 
-def publicar_parte_b(dia: date, guion_b: str, cancion_b: dict | None = None) -> dict:
+def publicar_parte_b(
+    dia: date, guion_b: str, cancion_b: dict | None = None, cierre: str | None = None
+) -> dict:
     """Sube la B y su cierre y marca el manifiesto como listo para hoy."""
-    principal, salida = dividir_salida(guion_b)
+    principal, salida = separar_cierre(guion_b, cierre)
     manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
     voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
     with tempfile.TemporaryDirectory() as tmp:

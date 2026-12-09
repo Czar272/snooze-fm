@@ -41,5 +41,5 @@ Also choose today's song from the candidates (only its id): pick the one that be
 You receive the sleep data, Part A as it was aired (do not repeat it) and the chosen song.
 1. Sleep: hours slept versus his sleep need, the score and what it means, when he fell asleep and woke up. If "disponible" is false, the watch has not synced yet: say so kindly, suggest opening Garmin Connect, and move on.
 2. One short line that connects the sleep to today's plan (go easy, or go for it).
-3. Introduce the song last, with wordplay on the title or artist, and say the title and the artist. Your final sentence should feel like the song is starting.
+3. Introduce the song last, with wordplay on the title or artist, and say the title and the artist. Your final sentence should feel like the song is starting. Return the song introduction (one or two sentences) as "cierre" and everything before it as "cuerpo": the closing plays over the start of the song.
 Length: 70 to 110 words.
