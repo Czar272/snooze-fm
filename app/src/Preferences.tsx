@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type Preferencias, type Prefs } from "./api";
 import { Icon } from "./Icon";
 
@@ -35,6 +35,30 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
   const [borrador, setBorrador] = useState<Prefs>({ voz: null, temas: [], cancion: null });
   const [tema, setTema] = useState("");
   const [guardando, setGuardando] = useState(false);
+  // Muestra de voz que suena (una a la vez); se detiene al salir de la pantalla.
+  const muestra = useRef<HTMLAudioElement | null>(null);
+  const [oyendo, setOyendo] = useState<string | null>(null);
+  useEffect(() => () => muestra.current?.pause(), []);
+
+  function escuchar(voz: string, url?: string) {
+    if (!url) return;
+    if (!muestra.current) muestra.current = new Audio();
+    const a = muestra.current;
+    if (oyendo === voz) {
+      a.pause();
+      setOyendo(null);
+      return;
+    }
+    a.src = url;
+    a.onended = () => setOyendo(null);
+    a.play().then(
+      () => setOyendo(voz),
+      () => {
+        setOyendo(null);
+        avisar("Couldn't play the sample");
+      },
+    );
+  }
 
   useEffect(() => {
     api
@@ -123,9 +147,20 @@ export function Preferences({ avisar }: { avisar: (t: string) => void }) {
             {alcance === "manana" ? "As usual" : "Rotate daily"}
           </button>
           {datos.voces.map((v) => (
-            <button key={v} className={borrador.voz === v ? "on" : ""} onClick={() => setBorrador({ ...borrador, voz: v })}>
-              {v}
-            </button>
+            <span key={v} className={`voice-chip${borrador.voz === v ? " on" : ""}${oyendo === v ? " playing" : ""}`}>
+              <button className="voice-name" onClick={() => setBorrador({ ...borrador, voz: v })} aria-pressed={borrador.voz === v}>
+                {v}
+              </button>
+              {datos.muestras?.[v] && (
+                <button
+                  className="voice-play"
+                  onClick={() => escuchar(v, datos.muestras?.[v])}
+                  aria-label={oyendo === v ? `Stop ${v}'s sample` : `Hear ${v}`}
+                >
+                  <Icon name={oyendo === v ? "pause" : "play"} size={13} strokeWidth={2.4} />
+                </button>
+              )}
+            </span>
           ))}
         </div>
       </section>
