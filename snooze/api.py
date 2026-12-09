@@ -17,7 +17,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from snooze import acciones, ajustes, almacen, flujos, programa
+from snooze import acciones, ajustes, almacen, flujos, preferencias, programa
 from snooze.colector_garmin import lunes_de
 from snooze.config import RAIZ
 from snooze.memoria import Memoria
@@ -197,6 +197,39 @@ def cambiar_metas(m: Metas) -> dict:
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from None
     return {"metas": ajustes.planas(vigentes)}
+
+
+class Preferencias(BaseModel):
+    """Las de un alcance, completas: lo que no se manda queda vacío."""
+
+    alcance: Literal["siempre", "manana"]
+    voz: str | None = None
+    temas: Annotated[list[str], Field(max_length=preferencias.MAX_TEMAS)] = []
+    cancion: str | None = None
+
+
+def _proximo() -> date:
+    manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
+    return preferencias.proximo_programa(preferencias.ahora(), manifiesto.get("fecha"))
+
+
+@app.get("/api/preferencias", dependencies=[Depends(autorizado)])
+def ver_preferencias() -> dict:
+    """Las de siempre, las del próximo programa (si siguen pendientes) y las voces."""
+    guardadas, _ = ajustes.leer()
+    return preferencias.para_la_app(guardadas.get("preferencias"), _proximo())
+
+
+@app.put("/api/preferencias", dependencies=[Depends(autorizado)])
+def cambiar_preferencias(p: Preferencias) -> dict:
+    proximo = _proximo()
+    try:
+        guardadas = preferencias.guardar(p.alcance, p.model_dump(exclude={"alcance"}), proximo)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from None
+    return preferencias.para_la_app(guardadas, proximo)
 
 
 class Calificacion(BaseModel):

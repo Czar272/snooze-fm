@@ -1,6 +1,6 @@
 """Ajustes que se cambian desde la app (bucket privado `ajustes/ajustes.json`).
 
-Por ahora, las metas: `metas.yaml` del repo tiene los valores por defecto y la app guarda
+Las metas (y las preferencias del programa, ver preferencias.py): `metas.yaml` del repo tiene los valores por defecto y la app guarda
 encima solo lo que se cambió. Todo el sistema (guion, semana, Progress) usa `metas()`,
 que combina las dos; si el bucket no responde, valen las del repo.
 
@@ -68,23 +68,35 @@ def metas(almacen=None) -> dict:
 def guardar_metas(cambios: dict, almacen=None) -> dict:
     """Guarda las metas que cambiaron (ya validadas) y devuelve las vigentes.
 
-    Escritura condicional: si otro proceso escribió en medio, se reintenta una vez sobre
-    lo nuevo. Un valor igual al del repo se quita de los ajustes (vuelve al de fábrica).
+    Un valor igual al del repo se quita de los ajustes (vuelve al de fábrica).
     """
-    almacen = almacen or _almacen()
     desconocidas = set(cambios) - set(EDITABLES)
     if desconocidas:
         raise ValueError(f"Metas desconocidas: {sorted(desconocidas)}")
     base = planas(config.metas())
-    for _ in range(2):
-        ajustes, version = leer(almacen)
+
+    def cambiar(ajustes: dict) -> None:
         propias = {**(ajustes.get("metas") or {}), **cambios}
         ajustes["metas"] = {n: v for n, v in propias.items() if v != base.get(n)}
+
+    return aplicar(config.metas(), escribir(cambiar, almacen))
+
+
+def escribir(cambiar, almacen=None) -> dict:
+    """Lee los ajustes, aplica `cambiar(ajustes)` y los guarda; devuelve lo guardado.
+
+    Escritura condicional: si otro proceso escribió en medio, se reintenta una vez sobre
+    lo nuevo (así guardar metas no pisa unas preferencias, ni al revés).
+    """
+    almacen = almacen or _almacen()
+    for _ in range(2):
+        ajustes, version = leer(almacen)
+        cambiar(ajustes)
         zona = ZoneInfo(config.config()["zona_horaria"])
         ajustes["actualizado"] = datetime.now(zona).isoformat(timespec="seconds")
         try:
             almacen.escribir_json_privado(RUTA, ajustes, si_version=version)
-            return aplicar(config.metas(), ajustes)
+            return ajustes
         except almacen.ConflictoDeVersion:
             continue
     raise RuntimeError("Los ajustes cambiaron mientras se guardaban; intenta de nuevo")
