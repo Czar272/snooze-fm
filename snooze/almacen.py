@@ -160,6 +160,34 @@ def subir_audio(origen: Path, nombre: str) -> str:
     return f"https://storage.googleapis.com/{bucket}/{prefijo}/{nombre}"
 
 
+def listar_publicos(sufijo: str) -> list[dict]:
+    """Los archivos de la carpeta secreta del bucket público que terminan en `sufijo`:
+    [{"nombre" (relativo a la carpeta), "url", "bytes"}], ordenados por nombre."""
+    bucket, prefijo = requerida("AUDIO_BUCKET"), carpeta_publica() + "/"
+    salida = []
+    for b in _cliente().list_blobs(bucket, prefix=prefijo):
+        nombre = b.name[len(prefijo) :]
+        # Fuera de ensayo, la carpeta ensayo/ (que vive dentro de la secreta) no cuenta.
+        if nombre.endswith(sufijo) and not (not en_ensayo() and nombre.startswith(f"{ENSAYO}/")):
+            salida.append(
+                {
+                    "nombre": nombre,
+                    "url": f"https://storage.googleapis.com/{bucket}/{b.name}",
+                    "bytes": b.size,
+                }
+            )
+    return sorted(salida, key=lambda x: x["nombre"])
+
+
+def subir_texto_publico(nombre: str, texto: str, tipo: str) -> str:
+    """Un archivo de texto (p. ej. el feed RSS) bajo la carpeta secreta, sin caché."""
+    bucket, prefijo = requerida("AUDIO_BUCKET"), carpeta_publica()
+    blob = _blob(bucket, f"{prefijo}/{nombre}")
+    blob.cache_control = "no-cache"
+    blob.upload_from_string(texto.encode("utf-8"), content_type=tipo)
+    return f"https://storage.googleapis.com/{bucket}/{prefijo}/{nombre}"
+
+
 def subir_json_publico(nombre: str, datos) -> str:
     """JSON bajo la carpeta secreta del bucket público, sin caché (el atajo lo lee)."""
     bucket, prefijo = requerida("AUDIO_BUCKET"), carpeta_publica()
