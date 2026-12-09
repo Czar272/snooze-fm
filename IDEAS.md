@@ -18,7 +18,7 @@
 
 - **Abrirlo a otras personas** (Cesar, 2026-12-08): cuando toda la funcionalidad personal esté lista. Requiere una forma fácil de conectar cada servicio (correo, streaming de música, metas de ejercicio y de dónde salen, calendario, etc.) y poder alternar el idioma del programa y de la app (español/inglés; hoy todo es inglés por costo: las fuentes y la palabra del día son en inglés).
 
-- **App nativa para el iPhone** (Cesar, 2026-12-08): si al terminar la web app no convence, empaquetarla con Capacitor (misma app React, sin reescribir) y firmarla con la cuenta de desarrollador de Apple (US$99/año; builds en Mac en la nube, sin Mac propia). Abre AlarmKit, notificaciones nativas y widgets.
+- **App nativa para el iPhone** (Cesar, 2026-12-08): cuando la web app esté terminada, empaquetarla con Capacitor (misma app React, sin reescribir). Plan: primero **gratis con su Apple ID**, compilando e instalando desde una Mac prestada (compañeros de trabajo o una amiga); caduca cada 7 días y hay que reinstalarla. La cuenta de desarrollador (US$99/año: dura un año, builds en Mac en la nube, AlarmKit, notificaciones nativas, widgets) solo si el proyecto se abre al público y genera ingresos.
 
 ## Ideas parecidas / variantes
 - Jingle propio de la estación ("You're listening to Snooze FM!").
