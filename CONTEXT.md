@@ -138,6 +138,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Fallos que avisan: si una parte sale degradada (guion de respaldo, colector con error, sin canción, sin A de hoy, memoria ilegible), se publica igual y la Action termina en rojo para que GitHub mande correo. Los errores guardan tipo + mensaje corto sin URLs (las del calendario son secretas) · Claude
 - 2026-12-08 · Tokens de Garmin con escritura condicional: si dos procesos renuevan a la vez, gana el primero que sube y el otro no lo pisa (en sesiones largas adopta los del bucket) · Claude
 - 2026-12-08 · Los límites de palabras del prompt son orientativos: no se ajusta el prompt si un guion sale más largo · usuario
+- 2026-12-08 · Calificaciones con tres niveles: `down` 👎 sale de la rotación, `up` 👍 sigue en la rotación normal, `favorita` ⭐ vuelve en la mitad del tiempo y la locutora lo sabe. Cada voto guarda `votado` (hora del voto) y manda el último emitido, para poder cambiar de opinión desde el historial · usuario (tres niveles) + Claude
 
 ## Preguntas abiertas
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
