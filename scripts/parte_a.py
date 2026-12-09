@@ -13,7 +13,7 @@ import traceback
 from datetime import date
 
 from snooze import almacen, cancion, guion, programa
-from snooze.datos import datos_parte_a
+from snooze.datos import datos_parte_a, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
 
@@ -31,21 +31,25 @@ def main() -> None:
         print(f"La parte A del {hoy} ya está publicada; nada que hacer.")
         return
 
+    avisos = []
     memoria = Memoria.cargar()
+    if memoria.version is None:
+        avisos.append("memoria ilegible: no se guardó nada en ella")
     try:
         with SesionGarmin() as g:
             datos = datos_parte_a(hoy, memoria, g)
-    except Exception as e:  # noqa: BLE001 — sin Garmin el programa sale igual
-        print(f"⚠ Garmin no disponible: {type(e).__name__}")
+    except Exception as e:  # noqa: BLE001 — sin la sesión de Garmin el programa sale igual
+        print(f"⚠ Sesión de Garmin no disponible: {describir_error(e)}")
         datos = datos_parte_a(hoy, memoria, None)
-        datos["errores"].append(f"garmin: {type(e).__name__}")
+        datos["errores"].append(f"sesion_garmin: {describir_error(e)}")
 
     try:
         a = guion.generar_parte_a(datos)
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         print("⚠ Falló el guion con Claude: se usa la versión corta de respaldo.")
         a = guion.respaldo_parte_a(datos)
+        avisos.append(f"guion de respaldo: {describir_error(e)}")
 
     cands = datos["candidatas_cancion"]
     elegida = next((c for c in cands if c["id"] == a["cancion_id"]), None) or cancion.respaldo(
@@ -68,8 +72,9 @@ def main() -> None:
         f"✔ Parte A del {hoy} publicada · {palabras} palabras · voz {manifiesto['voz']} · "
         f"canción: {elegida['titulo'] + ' — ' + elegida['artista'] if elegida else '—'}"
     )
-    if datos["errores"]:
-        print(f"⚠ Colectores con error: {datos['errores']}")
+    if elegida is None:
+        avisos.append("sin canción: la playlist no respondió")
+    programa.terminar(avisos + datos["errores"])
 
 
 if __name__ == "__main__":

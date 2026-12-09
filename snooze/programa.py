@@ -9,6 +9,7 @@ En el bucket privado: fichas/AAAA-MM-DD.json con datos, guion y lo usado (para l
 """
 
 import re
+import sys
 import tempfile
 from datetime import date, datetime
 from pathlib import Path
@@ -127,6 +128,14 @@ def publicar_parte_b(dia: date, guion_b: str, cancion_b: dict | None = None) -> 
     manifiesto["parte_b_fecha"] = dia.isoformat()
     almacen.subir_json_publico(MANIFIESTO, manifiesto)
     return manifiesto
+
+
+def terminar(avisos: list[str]) -> None:
+    """Al final de una parte ya publicada: si algo salió degradado, la Action termina en
+    rojo para que GitHub avise por correo (el programa igual salió al aire)."""
+    if avisos:
+        print("✘ Salió con avisos:\n  - " + "\n  - ".join(avisos))
+        sys.exit(1)
 
 
 def guardar_ficha(dia: date, seccion: str, contenido: dict) -> None:
