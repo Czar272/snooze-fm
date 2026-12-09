@@ -24,6 +24,11 @@
 * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--paper); }
+/* La página detrás de la app (zona de la hora y la batería, rebote al desplazar) toma el
+   color del tema: si no, en modo oscuro se veía una franja crema borrosa arriba. */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #0d1c2a; color-scheme: dark; }
+}
 button, input { font: inherit; }
 button { color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
@@ -496,4 +501,4 @@ a, button { -webkit-touch-callout: none; }
 
 /* Zona de la hora y la batería (app en la pantalla de inicio): color sólido, sin el
    contenido borroso pasando por debajo. Fuera de la app instalada mide 0. */
-.status-shield { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 30; background: var(--paper); pointer-events: none; }
+.status-shield { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); pointer-events: none; }
