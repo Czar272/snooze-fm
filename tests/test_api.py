@@ -329,6 +329,7 @@ def test_estudio(cliente, monkeypatch):
     monkeypatch.setattr(api.acciones, "corridas", sin_token)
     v = cliente.get("/api/estudio", headers=AUTH).json()
     assert v["fecha"] == "2026-12-09" and v["corridas"] is None
+    assert v["podcast"] == "https://x/feed.xml"
     assert v["avisos"][0]["nivel"] == "error"  # no hay ficha de hoy
     assert cliente.get("/api/estudio").status_code == 401
 
