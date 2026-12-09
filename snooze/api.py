@@ -213,6 +213,7 @@ class Preferencias(BaseModel):
 
     alcance: Literal["siempre", "manana"]
     voz: str | None = None
+    copiloto: str | None = None
     temas: Annotated[list[str], Field(max_length=preferencias.MAX_TEMAS)] = []
     cancion: str | None = None
 
@@ -224,10 +225,8 @@ def _proximo() -> date:
 
 def _con_muestras(vista: dict) -> dict:
     """Agrega la URL de la muestra de cada voz (scripts/muestras_app.py las genera)."""
-    return {
-        **vista,
-        "muestras": {v: almacen.url_publica(f"muestras/{v}.mp3") for v in vista["voces"]},
-    }
+    todas = [*vista["voces"], *vista.get("copilotos", [])]
+    return {**vista, "muestras": {v: almacen.url_publica(f"muestras/{v}.mp3") for v in todas}}
 
 
 @app.get("/api/preferencias", dependencies=[Depends(autorizado)])

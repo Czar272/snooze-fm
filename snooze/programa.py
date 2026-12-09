@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 
 from snooze import almacen, cancion
 from snooze.config import RAIZ, config
-from snooze.voz import copiloto_del_dia, sintetizar, voz_del_dia
+from snooze.voz import sintetizar, voz_del_dia
 
 MANIFIESTO = "hoy.json"
 
@@ -216,6 +216,7 @@ def publicar_parte_b(
     linea_antes: list[dict] | None = None,
     lineas: list[dict] | None = None,
     cierre_quien: str | None = None,
+    locutores: dict | None = None,
 ) -> dict:
     """Sube la B y su cierre y marca el manifiesto como listo para hoy.
 
@@ -227,12 +228,13 @@ def publicar_parte_b(
     principal, salida = separar_cierre(guion_b, cierre)
     manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
     voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
-    copiloto = manifiesto.get("copiloto") or copiloto_del_dia(dia)
+    locutores = locutores or {}
+    copiloto = locutores.get("cohost") if locutores else manifiesto.get("copiloto")
     with tempfile.TemporaryDirectory() as tmp:
         mp3_b, mp3_s = Path(tmp) / "parte_b.mp3", Path(tmp) / "salida.mp3"
         if lineas:
-            voz = voz or voz_del_dia(dia, config()["voz"]["opciones"])
-            voces = {"host": voz, "cohost": copiloto}
+            voz = locutores.get("host") or voz or voz_del_dia(dia, config()["voz"]["opciones"])
+            voces = {"host": voz, "cohost": copiloto or voz}  # a una voz, todo lo dice el host
             unir_mp3(*sintetizar_lineas(lineas, voces, dia, Path(tmp), "b"), destino=mp3_b)
             salida, voz_salida = cierre or "", voces.get(cierre_quien or "host", voz)
         else:
