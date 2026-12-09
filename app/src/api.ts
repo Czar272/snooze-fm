@@ -188,7 +188,30 @@ export interface Preferencias {
   voces: string[];
 }
 
+export interface ParteEstudio {
+  generada?: string | null;
+  origen?: string | null;
+  origen_texto?: string | null;
+  segundos?: number | null;
+  avisos: string[];
+  respaldo_guion: boolean;
+  sueno_disponible?: boolean | null;
+}
+
+export interface Estudio {
+  fecha: string;
+  noche: { parte_a: ParteEstudio | null; parte_b: ParteEstudio | null };
+  costos: {
+    hoy: { claude: number; voz: number; total: number; caracteres: number };
+    mes: { claude: number; voz: number; total: number; dias: number; caracteres: number; caracteres_gratis: number };
+  };
+  corridas: { nombre: string; evento: string; estado: string; resultado: string | null; creada: string; url: string }[] | null;
+  garmin_renovado: string | null;
+  avisos: { nivel: "error" | "aviso" | "info"; texto: string }[];
+}
+
 export const api = {
+  estudio: () => pedir<Estudio>("/api/estudio"),
   preferencias: () => pedir<Preferencias>("/api/preferencias"),
   guardarPreferencias: (alcance: "siempre" | "manana", p: Prefs) =>
     pedir<Preferencias>("/api/preferencias", { method: "PUT", body: JSON.stringify({ alcance, ...p }) }),

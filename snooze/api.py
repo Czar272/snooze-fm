@@ -17,7 +17,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from snooze import acciones, ajustes, almacen, flujos, preferencias, programa
+from snooze import acciones, ajustes, almacen, estudio, flujos, preferencias, programa
 from snooze.colector_garmin import lunes_de
 from snooze.config import RAIZ
 from snooze.memoria import Memoria
@@ -230,6 +230,27 @@ def cambiar_preferencias(p: Preferencias) -> dict:
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from None
     return preferencias.para_la_app(guardadas, proximo)
+
+
+@app.get("/api/estudio", dependencies=[Depends(autorizado)])
+def ver_estudio() -> dict:
+    """Studio: cómo salió el programa de hoy, corridas recientes, costos y avisos."""
+    from snooze.config import config
+
+    dia = programa.hoy_local()
+    ficha = almacen.leer_json_privado(f"fichas/{dia.isoformat()}.json")
+    mes = almacen.leer_jsons_privados("fichas", dia.replace(day=1).isoformat(), dia.isoformat())
+    try:
+        corridas = acciones.corridas()
+    except Exception:  # noqa: BLE001 — sin token o GitHub caído: Studio sale sin corridas
+        corridas = None
+    try:
+        garmin = almacen.actualizado_privado("garmin/garmin_tokens.json")
+    except Exception:  # noqa: BLE001
+        garmin = None
+    return estudio.vista_estudio(
+        dia, preferencias.ahora(), ficha, mes, corridas, garmin, config()["precios"]
+    )
 
 
 class Calificacion(BaseModel):
