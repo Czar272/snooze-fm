@@ -233,7 +233,7 @@ def cambiar_preferencias(p: Preferencias) -> dict:
 
 
 class Calificacion(BaseModel):
-    voto: Literal["down", "up", "favorita"]
+    voto: Literal["down", "up", "favorita", "ninguno"]  # ninguno = quitar el voto
     fecha: str
 
 

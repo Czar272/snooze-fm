@@ -1,10 +1,10 @@
 """Califica la canción de un programa (la lógica vive en snooze/flujos.py):
   down     👎 no me gusta: sale de la rotación para siempre
   up       👍 me gusta: sigue en la rotación normal
-  favorita ⭐ vuelve en la mitad del tiempo y la locutora lo sabe
+  favorita ❤️ vuelve en la mitad del tiempo y la locutora lo sabe · ninguno quita el voto
 Se puede cambiar de opinión: manda el último voto emitido (hora del voto).
 
-Uso:  python scripts/calificar.py down|up|favorita [--fecha AAAA-MM-DD]
+Uso:  python scripts/calificar.py down|up|favorita|ninguno [--fecha AAAA-MM-DD]
        --fecha: el programa cuya canción se califica (por defecto, el de hoy)
 """
 
