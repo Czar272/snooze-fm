@@ -122,6 +122,8 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Racha de pasos: días seguidos hasta ayer con ≥ 10,000 pasos, sobre 60 días de Garmin (una sola consulta); un día sin datos corta la racha. La locutora la celebra desde 2 días · Claude
 - 2026-12-08 · Sin música de fondo bajo la voz; la música solo entra al final con la canción del día · usuario
 - 2026-12-08 · Calificar canciones (👍/👎) se guarda en nuestra memoria (`calificaciones`, no se poda), no en YouTube Music: 👎 saca la canción de la rotación para siempre; 👍 la marca como favorita (vuelve en la mitad de la ventana y el guion lo sabe); el último voto manda · las cookies de YouTube Music caducan y romperían el atajo · Claude
+- 2026-12-08 · Nueva Fase 4: centro de control, una app llamada "Snooze FM" en el iPhone (hoy, calificar con 👍/👎/⭐ y notificación, historial de 90 días, metas y progreso con edición, preferencias "solo mañana"/"para siempre" de voz, idioma, temas y canción, y estado del sistema). Dos locutores pasa a Fase 5 y el tablero de proyectos a Fase 6. No habrá semana de prueba aparte: se sigue desarrollando · usuario
+- 2026-12-08 · Temas preferidos = tendencia, no restricción: se le pasan al guion como preferencia ("inclínate a estos cuando haya opciones parecidas"), sin sistema de pesos; se agrega uno solo si en la práctica no basta · usuario + Claude
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas

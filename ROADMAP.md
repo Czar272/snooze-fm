@@ -31,7 +31,7 @@
 - [x] Action de la mañana (workflow_dispatch): parte B → Cloud Storage (2026-12-08; `.github/workflows/parte_b.yml`; parte B lista ~32 s después del disparo)
 - [x] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción (2026-12-08; atajo "Snooze FM" probado en el iPhone de punta a punta)
 - [x] Mensaje de respaldo si el sueño aún no está sincronizado (2026-12-08; la locutora lo dice y sugiere abrir Garmin Connect; sin Claude, `respaldo_parte_b`)
-- [ ] Prueba de una semana completa
+- [x] ~~Prueba de una semana completa~~ no se hará como fase aparte (2026-12-08, decisión de Cesar): se sigue desarrollando y los errores se resuelven sobre la marcha
 
 ## Fase 2 — Motivación inteligente (hito: el programa te habla de tus metas y progreso)
 - [x] Definir metas y crear `metas.yaml` (leer de Garmin Connect las que existan) (2026-12-07)
@@ -48,12 +48,23 @@
 - [ ] (Mejora) Precarga nocturna: automatización al conectar el cargador abre la canción del día y la pausa, para que la mañana sea 100% sin desbloquear (requiere elegir la canción antes de dormir)
 - [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
 
-## Fase 4 — El show (hito: un programa con dos locutores)
+## Fase 4 — Centro de control: app "Snooze FM" en el iPhone (hito: ver, escuchar y ajustar el programa desde el teléfono)
+Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de control". Arquitectura por decidir (ver CONTEXT.md > Preguntas abiertas).
+- [ ] Decidir arquitectura (cómo habla la app con el sistema) y estilo visual (referencias)
+- [ ] Hoy: lo que dijo el programa y lo que no (por qué la canción, conclusión del sueño, consejo, dato curioso con fuente, palabra con enlace), dato curioso extra de la app si existe, y los audios para volver a escucharlos
+- [ ] Calificar la canción: 👍 me gusta, 👎 no me gusta, ⭐ favorita (adaptar `calificar.yml`/memoria a tres niveles)
+- [ ] Notificación al terminar la canción para calificarla
+- [ ] Historial de 90 días: fichas y audios de cada día; canciones sonadas con su calificación (y poder cambiarla)
+- [ ] Metas y progreso: semana actual con gráficas, rachas, resumen semanal; editar las metas desde la app
+- [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, idioma del programa (español o inglés), temas (como tendencia, no restricción), canción/artista/ánimo
+- [ ] Estado del sistema: corrida de anoche, fuentes que fallaron, hora de sincronización del sueño, costo del día/mes, avisos (token de Garmin, ID de la playlist, token del atajo), botones de regenerar/probar
+
+## Fase 5 — El show (hito: un programa con dos locutores)
 - [ ] Investigar voces multi-hablante (Google) y costo
 - [ ] Guion en formato diálogo
 - [ ] Mezcla de dos voces y prueba
 
-## Fase 5 — Integración con el tablero de proyectos (cuando ese proyecto esté listo)
+## Fase 6 — Integración con el tablero de proyectos (cuando ese proyecto esté listo)
 - [ ] Leer avances y deadlines del tablero de proyectos
 - [ ] Mencionar fechas límite y avances en el programa
 
