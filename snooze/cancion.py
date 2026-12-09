@@ -26,6 +26,13 @@ def url(video_id: str) -> str:
     return f"https://music.youtube.com/watch?v={video_id}"
 
 
+def portada(thumbnails: list[dict] | None) -> str | None:
+    """La portada cuadrada de YouTube Music, en tamaño grande (vienen de 60 y 120 px)."""
+    if not thumbnails:
+        return None
+    return re.sub(r"=w\d+-h\d+", "=w544-h544", thumbnails[-1].get("url") or "") or None
+
+
 def normalizar(tracks: list[dict]) -> list[dict]:
     """Pistas de ytmusicapi → canciones simples; descarta las no disponibles."""
     canciones = []
@@ -39,6 +46,7 @@ def normalizar(tracks: list[dict]) -> list[dict]:
                 "artista": ", ".join(a.get("name", "") for a in (t.get("artists") or [])) or None,
                 "album": (t.get("album") or {}).get("name"),
                 "duracion_s": t.get("duration_seconds"),
+                "portada": portada(t.get("thumbnails")),
             }
         )
     return canciones
