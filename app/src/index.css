@@ -504,3 +504,21 @@ a, button { -webkit-touch-callout: none; }
 .status-shield { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); pointer-events: none; }
 .prefs-chips button.off { border-style: dashed; }
 .prefs-chips button.on.off { background: var(--ink); color: var(--paper); border-style: solid; }
+
+/* Medidor de intensidad de los chistes */
+.intensity { display: flex; align-items: flex-end; gap: 16px; margin-top: 14px; }
+.intensity-bars { display: flex; align-items: flex-end; gap: 6px; }
+.intensity-bars button { width: 24px; border: 0; border-radius: 6px; background: var(--ring-track); padding: 0; transition: background .2s ease, transform .12s ease; }
+.intensity-bars button:active { transform: scaleY(.9); }
+.intensity-bars button.lit:nth-child(1) { background: #8fb39f; }
+.intensity-bars button.lit:nth-child(2) { background: #c7c06a; }
+.intensity-bars button.lit:nth-child(3) { background: var(--gold); }
+.intensity-bars button.lit:nth-child(4) { background: var(--coral); }
+.intensity-bars button.lit:nth-child(5) { background: #b8322a; }
+.intensity-bars button.lit.default { opacity: .55; }
+.intensity-label { display: grid; gap: 2px; flex: 1; }
+.intensity-label strong { font-family: "DM Serif Display"; font-weight: 400; font-size: 24px; line-height: 1; }
+.intensity-label span { font-size: 11px; color: var(--muted); }
+.intensity-play { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: var(--coral); color: white; display: grid; place-items: center; }
+.intensity-play.playing { animation: en-vivo 1s ease-in-out infinite; }
+.prefs-summary .prefs-note { display: inline-block; margin-top: 4px; }
