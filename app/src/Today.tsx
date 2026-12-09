@@ -149,7 +149,12 @@ function SleepCard({ dia }: { dia: Dia }) {
     <section className="sleep-card">
       <div className="sleep-top">
         <div>
-          <span className="card-kicker">LAST NIGHT</span>
+          <span className="card-kicker">
+            LAST NIGHT
+            {(dia.racha_sueno?.actual ?? 0) >= 2 && (
+              <span className="sleep-streak"> · {dia.racha_sueno!.actual}-NIGHT STREAK</span>
+            )}
+          </span>
           <h2>
             {h}
             <span>h</span> {m}

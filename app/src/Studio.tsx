@@ -179,6 +179,27 @@ export function Studio({ avisar }: { avisar: (t: string) => void }) {
         )}
       </section>
 
+      {e.podcast && (
+        <section className="preference-card studio-notify">
+          <span className="card-kicker">PRIVATE PODCAST</span>
+          <p>
+            Every show as a podcast episode. In Apple Podcasts: Library › ••• › Follow a Show by URL, and paste this
+            link. Keep it to yourself: anyone with it can listen.
+          </p>
+          <button
+            className="text-button rebuild-button"
+            onClick={() =>
+              navigator.clipboard.writeText(e.podcast!).then(
+                () => avisar("Feed link copied"),
+                () => avisar("Couldn't copy it"),
+              )
+            }
+          >
+            Copy feed link
+          </button>
+        </section>
+      )}
+
       <section className="preference-card studio-garmin">
         <span className="card-kicker">GARMIN SESSION</span>
         <p>{e.garmin_renovado ? `Renewed ${hace(e.garmin_renovado)}.` : "No session found."}</p>

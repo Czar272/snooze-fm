@@ -168,6 +168,44 @@ def racha_pasos(diarios: list[dict], meta: int, ayer: date) -> dict:
     return {"actual": actual, "mejor_ultimos_60_dias": mejor, "meta": meta}
 
 
+NOCHES_RACHA = 21  # hasta cuántas noches hacia atrás se cuenta la racha de sueño
+MARGEN_SUENO_MIN = 15  # dormir hasta 15 min menos de lo necesario cuenta como cumplido
+
+
+def noche_cumplida(sueno: dict) -> bool | None:
+    """¿Durmió lo que necesitaba? None si esa noche no hay datos."""
+    if not sueno.get("disponible") or sueno.get("diferencia_min") is None:
+        return None
+    return sueno["diferencia_min"] >= -MARGEN_SUENO_MIN
+
+
+def racha_sueno_previa(api, ultima_noche: date, metas: dict) -> int | None:
+    """Noches seguidas cumpliendo la meta de sueño, contando hacia atrás desde la que
+    terminó la mañana de `ultima_noche`. Se calcula de noche (parte A); la B le suma la
+    de anoche. Una noche sin datos corta la racha."""
+    noches = 0
+    for i in range(NOCHES_RACHA):
+        d = ultima_noche - timedelta(days=i)
+        try:
+            crudo = api.get_sleep_data(d.isoformat()) or {}
+        except Exception:  # noqa: BLE001 — sin la racha, el programa sale igual
+            return None if noches == 0 else noches
+        if not noche_cumplida(resumir_sueno(crudo, metas)):
+            break
+        noches += 1
+    return noches
+
+
+def racha_sueno(previa: int | None, anoche: dict) -> dict:
+    """La racha con la noche de hoy: si anoche cumplió, previa + 1; si no, se corta."""
+    cumplida = noche_cumplida(anoche)
+    return {
+        "actual": (previa or 0) + 1 if cumplida else 0,
+        "anoche_cumplida": cumplida,
+        "previa": previa,
+    }
+
+
 def resumir_sueno(crudo: dict, metas: dict) -> dict:
     """Sueño de anoche a partir de get_sleep_data(fecha en que despiertas)."""
     dto = crudo.get("dailySleepDTO") or {}
@@ -234,6 +272,7 @@ def recolectar_parte_a(api, hoy: date, metas: dict) -> dict:
         "estres_semana": estres_de_la_semana(dias),
         "semana": resumir_semana(dias, hoy, metas, meta_int_garmin),
         "racha_pasos": racha_pasos(diarios, metas["pasos"]["diaria"], ayer),
+        "racha_sueno_previa": racha_sueno_previa(api, ayer, metas),
     }
 
 
