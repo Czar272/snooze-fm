@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, type Dia, type Evento, type Voto } from "./api";
 import { Icon, Wave } from "./Icon";
+import { Rehacer } from "./Rehacer";
 
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`);
 const pct = (valor: number | null | undefined, meta: number) =>
@@ -315,12 +316,15 @@ export function Today({
   avisar,
   pasado = false,
   alVotar,
+  recargar,
 }: {
   dia: Dia;
   avisar: (t: string) => void;
   /** Un programa del historial: sin el encabezado de la marca y "AIRED" en lugar de "ON AIR". */
   pasado?: boolean;
   alVotar?: (v: Voto) => void;
+  /** Volver a pedir el programa (después de regenerarlo). */
+  recargar?: () => void;
 }) {
   const d = fecha(dia.fecha);
   const etiqueta = d
@@ -372,6 +376,7 @@ export function Today({
           <div className="spark">✦</div>
         </section>
       )}
+      {!pasado && recargar && <Rehacer avisar={avisar} listo={recargar} />}
     </div>
   );
 }
