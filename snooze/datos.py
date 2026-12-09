@@ -2,6 +2,7 @@
 ese dato queda en None y el error se anota en `errores` (la locutora lo omite)."""
 
 import random
+import re
 from datetime import date
 
 from snooze import cancion
@@ -18,11 +19,17 @@ DIAS_RECIENTES_CHISTES = 30
 DATOS_CURIOSOS_POR_SEMANA = 2
 
 
+def describir_error(e: Exception) -> str:
+    """Tipo y mensaje corto del error, sin URLs (las del calendario son secretas)."""
+    mensaje = re.sub(r"\S+://\S+", "<url>", str(e)).strip()
+    return f"{type(e).__name__}: {mensaje[:160]}" if mensaje else type(e).__name__
+
+
 def _intentar(nombre: str, errores: list, funcion, *args):
     try:
         return funcion(*args)
     except Exception as e:  # noqa: BLE001 — un colector caído no tumba el programa
-        errores.append(f"{nombre}: {type(e).__name__}")
+        errores.append(f"{nombre}: {describir_error(e)}")
         return None
 
 
@@ -65,14 +72,16 @@ def datos_parte_a(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:
         "calendario": _intentar(
             "calendario",
             errores,
-            recolectar_calendario,
-            urls_desde(requerida("ICAL_URLS")),
-            hoy,
-            cfg["zona_horaria"],
+            lambda: recolectar_calendario(
+                urls_desde(requerida("ICAL_URLS")), hoy, cfg["zona_horaria"]
+            ),
         ),
         "on_this_day": _intentar("efemerides", errores, recolectar_efemerides, hoy),
         "palabra_del_dia": _intentar("palabra", errores, recolectar_palabra, hoy),
-        "candidatas_cancion": cancion.candidatas(canciones, memoria, hoy),
+        "candidatas_cancion": _intentar(
+            "candidatas", errores, cancion.candidatas, canciones, memoria, hoy
+        )
+        or [],
         **recientes_para_guion(memoria, hoy),
         "errores": errores,
     }
