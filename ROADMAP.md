@@ -73,9 +73,10 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Estado del sistema (Studio): cómo salió el programa de hoy (hora, quién lo lanzó, cuánto tardó, sueño sincronizado), avisos (Garmin, playlist, guion de respaldo, fuentes caídas, corridas con avisos), costo estimado del día y del mes, corridas recientes, sesión de Garmin y botón Rebuild
 
 ## Fase 5 — El show (hito: un programa con dos locutores)
-- [ ] Investigar voces multi-hablante (Google) y costo
-- [ ] Guion en formato diálogo
-- [ ] Mezcla de dos voces y prueba
+- [x] Investigar voces multi-hablante (Google) y costo: Gemini TTS ~$3/mes vs. Chirp 3 HD línea por línea, gratis → Chirp 3 HD
+- [x] Guion en formato diálogo (se turnan los temas, pase por nombre, humor pesado)
+- [x] Mezcla de dos voces y prueba (ensayo en Actions: B en 14 s)
+- [ ] Elegir la voz del co-locutor (provisional: Charon)
 
 ## Fase 6 — Integración con el tablero de proyectos (cuando ese proyecto esté listo)
 - [ ] Leer avances y deadlines del tablero de proyectos
