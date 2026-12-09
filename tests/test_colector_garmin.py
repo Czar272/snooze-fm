@@ -1,6 +1,6 @@
 from datetime import date
 
-from snooze.colector_garmin import (lunes_de, recolectar_parte_a, resumir_dia,
+from snooze.colector_garmin import (lunes_de, racha_pasos, recolectar_parte_a, resumir_dia,
                                     resumir_semana, resumir_sueno)
 
 METAS = {
@@ -62,7 +62,8 @@ def test_semana_a_mitad_calcula_lo_que_falta():
                          "por_dia_restante": 3750}
     assert s["dias_ejercicio"]["total"] == 1 and s["dias_ejercicio"]["posible"] is True
     assert s["minutos_intensidad"]["total"] == 40 and s["minutos_intensidad"]["meta"] == 150
-    assert s["pasos"] == {"dias_meta_cumplida": 1, "promedio": 10000}
+    assert s["pasos"] == {"dias_meta_cumplida": 1, "promedio": 10000,
+                          "mejor_dia": {"fecha": "2026-12-08", "dia_semana": "Tuesday", "pasos": 12000}}
 
 
 def test_lunes_resume_la_semana_cerrada():
@@ -109,9 +110,23 @@ class ApiFalsa:
     def get_stats(self, fecha):
         return stats(fecha)
 
+    def get_daily_steps(self, desde, hasta):
+        return [{"calendarDate": "2026-12-07", "totalSteps": 11000},
+                {"calendarDate": "2026-12-08", "totalSteps": 10500}]
+
 
 def test_recolectar_parte_a_martes():
     r = recolectar_parte_a(ApiFalsa(), date(2026, 12, 9), METAS)
     assert r["ayer"]["fecha"] == "2026-12-08" and len(r["ayer"]["actividades"]) == 1
     assert (r["semana"]["desde"], r["semana"]["hasta"]) == ("2026-12-07", "2026-12-08")
     assert r["semana"]["dias_ejercicio"]["fechas"] == ["2026-12-08"]
+    assert r["racha_pasos"] == {"actual": 2, "mejor_ultimos_60_dias": 2, "meta": 10000}
+
+
+def test_racha_pasos_se_corta_con_dias_sin_datos():
+    def d(dia, pasos):
+        return {"calendarDate": f"2026-12-{dia:02d}", "totalSteps": pasos}
+    diarios = [d(1, 12000), d(2, 12000), d(3, 12000), d(4, 5000), d(5, 11000),
+               d(6, None), d(7, 10000), d(8, 10001)]  # el 6 sin datos
+    assert racha_pasos(diarios, 10000, date(2026, 12, 8)) == {"actual": 2, "mejor_ultimos_60_dias": 3, "meta": 10000}
+    assert racha_pasos(diarios[:-1], 10000, date(2026, 12, 8))["actual"] == 0  # el 8 falta en la lista

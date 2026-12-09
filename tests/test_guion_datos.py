@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from snooze.datos import dato_curioso_permitido, recientes_para_guion
+from snooze.datos import dato_curioso_permitido, edicion, recientes_para_guion
 from snooze.guion import ESQUEMA_PARTE_B, esquema_parte_a, instrucciones
 from snooze.memoria import Memoria
 
@@ -41,3 +41,9 @@ def test_instrucciones_tienen_las_reglas_clave():
     texto = instrucciones()
     for frase in ("Use only the data you are given", "Do not do your own math", "wordplay only"):
         assert frase in texto
+
+
+def test_edicion():
+    assert edicion(date(2026, 12, 14)) == "monday"
+    assert edicion(date(2026, 12, 13)) == "sunday"
+    assert edicion(date(2026, 12, 9)) == "regular"
