@@ -119,8 +119,36 @@ export interface Dia {
   errores?: string[];
 }
 
+export interface DiaSemana {
+  fecha: string;
+  dia: string;
+  estado: "pasado" | "hoy" | "futuro";
+  con_datos: boolean;
+  pasos: number | null;
+  kcal: number | null;
+  intensidad: number | null;
+  ejercicio: boolean;
+  sueno_horas: number | null;
+  sueno_puntaje: number | null;
+  meta_sueno: number | null;
+}
+
+export interface Semana {
+  desde: string;
+  hasta: string;
+  en_curso: boolean;
+  dias_restantes: number;
+  dias: DiaSemana[];
+  pasos: { meta_diaria: number; promedio: number | null; dias_meta: number };
+  kcal: Avance;
+  ejercicio: Avance;
+  intensidad: Avance;
+  sueno: { promedio_horas: number | null; promedio_puntaje: number | null; meta_horas: number | null; noches: number };
+}
+
 export const api = {
   hoy: () => pedir<Dia>("/api/hoy"),
+  semana: (fecha?: string) => pedir<Semana>(`/api/semana${fecha ? `?fecha=${fecha}` : ""}`),
   calificar: (voto: Voto, fecha: string) =>
     pedir<{ voto: Voto }>("/api/calificar", {
       method: "POST",
