@@ -47,6 +47,9 @@ def vista_dia(
                 "url": elegida.get("url")
                 or f"https://music.youtube.com/watch?v={elegida.get('id')}",
                 "duracion_s": elegida.get("duracion_s"),
+                # Las canciones de antes no guardaban la portada: la miniatura del video.
+                "portada": elegida.get("portada")
+                or f"https://i.ytimg.com/vi/{elegida.get('id')}/hqdefault.jpg",
                 "por_que": guion_a.get("por_que_cancion"),
                 "voto": votos.get(elegida.get("id")),
             }

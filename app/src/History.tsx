@@ -7,9 +7,9 @@ const fecha = (iso: string) => new Date(`${iso}T12:00:00`);
 const mes = (iso: string) => fecha(iso).toLocaleString("en-US", { month: "long", year: "numeric" });
 
 const VOTO_ICONO: Record<Voto, { icono: string; texto: string }> = {
-  down: { icono: "down", texto: "Not for me" },
-  up: { icono: "heart", texto: "Liked" },
-  favorita: { icono: "star", texto: "Favorite" },
+  down: { icono: "thumbDown", texto: "Disliked" },
+  up: { icono: "thumbUp", texto: "Liked" },
+  favorita: { icono: "heart", texto: "Favorite" },
 };
 
 function Fila({ d, abrir }: { d: ResumenDia; abrir: () => void }) {
