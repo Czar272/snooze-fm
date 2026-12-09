@@ -154,7 +154,20 @@ export interface Metas {
   sueno_horas: number | "garmin";
 }
 
+export interface ResumenDia {
+  fecha: string;
+  edicion?: string;
+  cancion?: { id?: string; titulo?: string; artista?: string; url?: string; voto?: Voto };
+  sueno_horas?: number;
+  palabra?: string;
+  efemeride?: { anio?: number; tema?: string };
+  con_audio?: boolean;
+}
+
 export const api = {
+  dia: (fecha: string) => pedir<Dia>(`/api/dia/${fecha}`),
+  historial: (hasta?: string) =>
+    pedir<{ dias: ResumenDia[]; antes: string | null }>(`/api/historial${hasta ? `?hasta=${hasta}` : ""}`),
   metas: () => pedir<{ metas: Metas; de_fabrica: Metas }>("/api/metas"),
   guardarMetas: (cambios: Partial<Metas>) =>
     pedir<{ metas: Metas }>("/api/metas", { method: "PUT", body: JSON.stringify(cambios) }),

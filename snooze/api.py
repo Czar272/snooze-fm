@@ -21,9 +21,10 @@ from snooze import ajustes, almacen, flujos, programa
 from snooze.colector_garmin import lunes_de
 from snooze.config import RAIZ
 from snooze.memoria import Memoria
-from snooze.vistas import vista_dia, vista_semana
+from snooze.vistas import resumen_dia, vista_dia, vista_semana
 
 MAX_DIAS = 120
+HISTORIAL_DIAS = 90  # lo que guarda el bucket de audio
 
 app = FastAPI(title="Snooze FM", docs_url=None, redoc_url=None, openapi_url=None)
 _bearer = HTTPBearer(auto_error=False)
@@ -44,13 +45,13 @@ def _fecha(texto: str) -> date:
         raise HTTPException(400, "Fecha inválida (AAAA-MM-DD)") from None
 
 
-def _vista(dia: date) -> dict | None:
+def _vista(dia: date, ficha=None, manifiesto=None, votos=None) -> dict | None:
     f = dia.isoformat()
     return vista_dia(
         f,
-        almacen.leer_json_privado(f"fichas/{f}.json"),
-        almacen.leer_json_publico(programa.MANIFIESTO),
-        Memoria.cargar().votos(),
+        ficha if ficha is not None else almacen.leer_json_privado(f"fichas/{f}.json"),
+        manifiesto if manifiesto is not None else almacen.leer_json_publico(programa.MANIFIESTO),
+        votos if votos is not None else Memoria.cargar().votos(),
         lambda nombre: almacen.url_publica(f"{f}/{nombre}"),
     )
 
@@ -76,6 +77,34 @@ def dia(fecha: str) -> dict:
     if vista is None:
         raise HTTPException(404, "Ese día no hubo programa")
     return vista
+
+
+@app.get("/api/historial", dependencies=[Depends(autorizado)])
+def historial(
+    hasta: Annotated[str | None, Query()] = None,
+    n: Annotated[int, Query(ge=1, le=HISTORIAL_DIAS)] = 20,
+) -> dict:
+    """Los `n` programas más recientes hasta `hasta` (por defecto, hoy), del más nuevo al más
+    viejo y sin pasar de los últimos 90 días (lo que guarda el bucket de audio). `antes` = la
+    fecha con la que se pide la página siguiente, o None si ya no hay más."""
+    hoy = programa.hoy_local()
+    limite = (hoy - timedelta(days=HISTORIAL_DIAS - 1)).isoformat()
+    tope = min(_fecha(hasta), hoy).isoformat() if hasta else hoy.isoformat()
+    fechas = [f for f in reversed(almacen.nombres_privados("fichas")) if limite <= f <= tope]
+    pagina, resto = fechas[:n], fechas[n:]
+    if not pagina:
+        return {"dias": [], "antes": None}
+    fichas = almacen.leer_jsons_privados("fichas", pagina[-1], pagina[0])
+    manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
+    votos = Memoria.cargar().votos()
+    vistas = [
+        _vista(date.fromisoformat(f["fecha"]), f, manifiesto, votos)
+        for f in fichas
+        if f.get("fecha")
+    ]
+    lista = [resumen_dia(v) for v in vistas if v]
+    lista.reverse()
+    return {"dias": lista, "antes": resto[0] if resto else None}
 
 
 @app.get("/api/dias", dependencies=[Depends(autorizado)])
