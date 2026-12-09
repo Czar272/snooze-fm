@@ -313,3 +313,18 @@ def test_preferencias(cliente, monkeypatch):
     assert cliente.put("/api/preferencias", json=malo, headers=AUTH).status_code == 400
     assert cliente.put("/api/preferencias", json={"alcance": "x"}, headers=AUTH).status_code == 422
     assert cliente.put("/api/preferencias", json={"alcance": "siempre"}).status_code == 401
+
+
+def test_estudio(cliente, monkeypatch):
+    monkeypatch.setattr(api.almacen, "leer_jsons_privados", lambda c, d, h: [])
+    monkeypatch.setattr(api.almacen, "actualizado_privado", lambda r: None)
+    monkeypatch.setattr(api.preferencias, "ahora", lambda: datetime(2026, 12, 9, 8, 0))
+
+    def sin_token(n=12):
+        raise api.acciones.SinToken("falta")
+
+    monkeypatch.setattr(api.acciones, "corridas", sin_token)
+    v = cliente.get("/api/estudio", headers=AUTH).json()
+    assert v["fecha"] == "2026-12-09" and v["corridas"] is None
+    assert v["avisos"][0]["nivel"] == "error"  # no hay ficha de hoy
+    assert cliente.get("/api/estudio").status_code == 401

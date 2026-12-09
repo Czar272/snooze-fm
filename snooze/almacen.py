@@ -76,6 +76,16 @@ def subir_privado(origen: Path, ruta: str, si_version: int | None = None) -> int
     return blob.generation
 
 
+def actualizado_privado(ruta: str) -> str | None:
+    """Cuándo se escribió por última vez un archivo del bucket privado (ISO, UTC)."""
+    blob = _privado(ruta)
+    try:
+        blob.reload()
+    except NotFound:
+        return None
+    return blob.updated.isoformat() if blob.updated else None
+
+
 def leer_json_privado(ruta: str):
     """JSON del bucket privado, o None si no existe."""
     blob = _privado(ruta)

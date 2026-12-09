@@ -35,3 +35,10 @@ musica:
 guion:
   modelo: claude-sonnet-5-5   # Sonnet actual (decisión: guion con Sonnet, < $10/mes)
   esfuerzo: medium            # low | medium | high: cuánto piensa antes de escribir
+
+# Precios para estimar el costo en Studio (USD). Revisarlos si cambian.
+precios:
+  claude:                     # por millón de tokens: [entrada, salida]
+    claude-sonnet-5-5: [2.00, 10.00]
+  tts_por_millon_caracteres: 30.00   # Google Cloud TTS, voces Chirp 3 HD
+  tts_caracteres_gratis_mes: 1000000 # el primer millón de cada mes no se cobra

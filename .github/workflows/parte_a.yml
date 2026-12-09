@@ -19,6 +19,10 @@ on:
         description: "Publicar en la carpeta ensayo/ (no toca el programa real)"
         type: boolean
         default: false
+      origen:
+        description: "Quién la lanzó (scheduler = Cloud Scheduler); se muestra en Studio"
+        type: string
+        default: manual
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ICAL_URLS: ${{ secrets.ICAL_URLS }}
+          SNOOZE_ORIGEN: ${{ github.event_name == 'schedule' && 'github-cron' || inputs.origen || 'manual' }}
         run: |
           args=""
           if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
