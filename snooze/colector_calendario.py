@@ -54,14 +54,19 @@ def _evento(componente, calendario: str, zona: ZoneInfo) -> dict:
     }
 
 
-def eventos_entre(ics: bytes, desde: date, hasta: date, zona: ZoneInfo, nombre_respaldo: str) -> list[dict]:
+def eventos_entre(
+    ics: bytes, desde: date, hasta: date, zona: ZoneInfo, nombre_respaldo: str
+) -> list[dict]:
     """Eventos (con repeticiones expandidas) que ocurren de `desde` a `hasta`, ambos incluidos."""
     cal = icalendar.Calendar.from_ical(ics)
     nombre = str(cal.get("X-WR-CALNAME", "")).strip() or nombre_respaldo
     inicio = datetime.combine(desde, time.min, zona)
     fin = datetime.combine(hasta + timedelta(days=1), time.min, zona)
-    eventos = [_evento(c, nombre, zona) for c in recurring_ical_events.of(cal).between(inicio, fin)
-               if str(c.get("STATUS", "")).upper() != "CANCELLED"]
+    eventos = [
+        _evento(c, nombre, zona)
+        for c in recurring_ical_events.of(cal).between(inicio, fin)
+        if str(c.get("STATUS", "")).upper() != "CANCELLED"
+    ]
     # un evento de varios días que empezó antes cuenta desde `desde`
     for e in eventos:
         if e["dia"] < desde.isoformat():

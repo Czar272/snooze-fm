@@ -64,12 +64,16 @@ def test_eventos_de_hoy_y_proximos():
     eventos = eventos_entre(ICS, HOY, date(2026, 12, 13), ZONA, "respaldo")
     g = agrupar(eventos, HOY)
     assert [(e["titulo"], e["inicio"]) for e in g["hoy"]] == [
-        ("Trip", None),          # todo el día primero; empezó el lunes
+        ("Trip", None),  # todo el día primero; empezó el lunes
         ("Gym class", "06:30"),  # repetición del miércoles
-        ("Dentist", "09:00"),    # 15:00 UTC → 09:00 Guatemala
+        ("Dentist", "09:00"),  # 15:00 UTC → 09:00 Guatemala
     ]
     dentista = g["hoy"][2]
-    assert dentista["fin"] == "10:00" and dentista["lugar"] == "Zona 10" and dentista["calendario"] == "Home"
+    assert (
+        dentista["fin"] == "10:00"
+        and dentista["lugar"] == "Zona 10"
+        and dentista["calendario"] == "Home"
+    )
     assert g["hoy"][0]["empezo_antes"] is True
     assert [(e["titulo"], e["dia_semana"]) for e in g["proximos"]] == [("Mom's birthday", "Friday")]
 

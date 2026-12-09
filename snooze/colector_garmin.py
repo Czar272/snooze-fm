@@ -9,12 +9,13 @@ para que el guion lo diga en vez de reportar "0 pasos". Las cuentas (cuánto fal
 cuánto toca por día) se hacen aquí, no en el modelo.
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 SUENO_HORAS_RESPALDO = 8  # si Garmin no da "sleep need"
 
 
 # ---------- utilidades ----------
+
 
 def lunes_de(dia: date) -> date:
     return dia - timedelta(days=dia.weekday())
@@ -24,7 +25,7 @@ def _hora(ms_local: int | None) -> str | None:
     """Garmin manda las marcas *Local en ms como si fueran UTC: leerlas así da la hora local."""
     if not ms_local:
         return None
-    return datetime.fromtimestamp(ms_local / 1000, tz=timezone.utc).strftime("%H:%M")
+    return datetime.fromtimestamp(ms_local / 1000, tz=UTC).strftime("%H:%M")
 
 
 def _min(segundos) -> int | None:
@@ -37,6 +38,7 @@ def _meta(valor, de_garmin):
 
 
 # ---------- transformaciones puras (probadas en tests/test_colector_garmin.py) ----------
+
 
 def resumir_actividad(a: dict) -> dict:
     distancia = a.get("distance")
@@ -59,7 +61,9 @@ def resumir_dia(stats: dict, actividades: list[dict], metas: dict) -> dict:
     pasos = stats.get("totalSteps")
     moderados = stats.get("moderateIntensityMinutes")
     vigorosos = stats.get("vigorousIntensityMinutes")
-    intensidad = None if moderados is None and vigorosos is None else (moderados or 0) + 2 * (vigorosos or 0)
+    intensidad = (
+        None if moderados is None and vigorosos is None else (moderados or 0) + 2 * (vigorosos or 0)
+    )
     meta_pasos = metas["pasos"]["diaria"]
     return {
         "fecha": stats.get("calendarDate"),
@@ -67,7 +71,9 @@ def resumir_dia(stats: dict, actividades: list[dict], metas: dict) -> dict:
         "pasos": pasos,
         "meta_pasos": meta_pasos,
         "meta_pasos_cumplida": None if pasos is None else pasos >= meta_pasos,
-        "km": round(stats["totalDistanceMeters"] / 1000, 2) if stats.get("totalDistanceMeters") else None,
+        "km": round(stats["totalDistanceMeters"] / 1000, 2)
+        if stats.get("totalDistanceMeters")
+        else None,
         "kcal_totales": stats.get("totalKilocalories"),
         "kcal_activas": stats.get("activeKilocalories"),
         "minutos_intensidad": intensidad,  # los vigorosos cuentan doble (regla de Garmin)
@@ -92,7 +98,9 @@ def resumir_semana(dias: list[dict], hoy: date, metas: dict, meta_intensidad_gar
         faltan = max(meta - total, 0)
         r = {"total": total, "meta": meta, "faltan": faltan, "cumplida": total >= meta}
         if por_dia:
-            r["por_dia_restante"] = round(faltan / dias_restantes) if dias_restantes and faltan else 0
+            r["por_dia_restante"] = (
+                round(faltan / dias_restantes) if dias_restantes and faltan else 0
+            )
         return r
 
     kcal = round(sum(d["kcal_totales"] or 0 for d in dias))
@@ -108,13 +116,18 @@ def resumir_semana(dias: list[dict], hoy: date, metas: dict, meta_intensidad_gar
         "dias_con_datos": len(con_datos),
         "dias_sin_datos": [d["fecha"] for d in dias if d["sin_datos"]],
         "kcal": avance(kcal, metas["calorias"]["semanal"]),
-        "dias_ejercicio": {**avance(len(dias_ejercicio), metas["ejercicio"]["dias_por_semana"], por_dia=False),
-                           "fechas": dias_ejercicio,
-                           "posible": len(dias_ejercicio) + dias_restantes >= metas["ejercicio"]["dias_por_semana"]},
+        "dias_ejercicio": {
+            **avance(len(dias_ejercicio), metas["ejercicio"]["dias_por_semana"], por_dia=False),
+            "fechas": dias_ejercicio,
+            "posible": len(dias_ejercicio) + dias_restantes
+            >= metas["ejercicio"]["dias_por_semana"],
+        },
         "minutos_intensidad": avance(intensidad, meta_int) if meta_int else None,
         "pasos": {
             "dias_meta_cumplida": sum(1 for d in con_datos if d["meta_pasos_cumplida"]),
-            "promedio": round(sum(d["pasos"] for d in con_datos) / len(con_datos)) if con_datos else None,
+            "promedio": round(sum(d["pasos"] for d in con_datos) / len(con_datos))
+            if con_datos
+            else None,
             "mejor_dia": _mejor_dia(con_datos),
         },
     }
@@ -124,7 +137,11 @@ def _mejor_dia(dias: list[dict]) -> dict | None:
     if not dias:
         return None
     d = max(dias, key=lambda d: d["pasos"])
-    return {"fecha": d["fecha"], "dia_semana": date.fromisoformat(d["fecha"]).strftime("%A"), "pasos": d["pasos"]}
+    return {
+        "fecha": d["fecha"],
+        "dia_semana": date.fromisoformat(d["fecha"]).strftime("%A"),
+        "pasos": d["pasos"],
+    }
 
 
 DIAS_RACHA = 60
@@ -146,10 +163,12 @@ def racha_pasos(diarios: list[dict], meta: int, ayer: date) -> dict:
 def resumir_sueno(crudo: dict, metas: dict) -> dict:
     """Sueño de anoche a partir de get_sleep_data(fecha en que despiertas)."""
     dto = crudo.get("dailySleepDTO") or {}
-    necesidad = (dto.get("sleepNeed") or {})
+    necesidad = dto.get("sleepNeed") or {}
     necesidad_min = necesidad.get("actual") or necesidad.get("baseline")
-    meta_horas = _meta(metas["sueno"]["horas"],
-                       round(necesidad_min / 60, 2) if necesidad_min else SUENO_HORAS_RESPALDO)
+    meta_horas = _meta(
+        metas["sueno"]["horas"],
+        round(necesidad_min / 60, 2) if necesidad_min else SUENO_HORAS_RESPALDO,
+    )
     dormido = dto.get("sleepTimeSeconds")
     if not dormido:
         return {"disponible": False, "meta_horas": meta_horas}
@@ -180,6 +199,7 @@ def resumir_sueno(crudo: dict, metas: dict) -> dict:
 
 # ---------- consultas a Garmin (api = garminconnect.Garmin con sesión) ----------
 
+
 def recolectar_parte_a(api, hoy: date, metas: dict) -> dict:
     """Ayer y la semana (lunes→ayer). Pensado para el cron nocturno de la parte A."""
     ayer = hoy - timedelta(days=1)
@@ -196,7 +216,10 @@ def recolectar_parte_a(api, hoy: date, metas: dict) -> dict:
         dias.append(resumir_dia(stats, del_dia, metas))
         d += timedelta(days=1)
 
-    diarios = api.get_daily_steps((ayer - timedelta(days=DIAS_RACHA - 1)).isoformat(), ayer.isoformat()) or []
+    diarios = (
+        api.get_daily_steps((ayer - timedelta(days=DIAS_RACHA - 1)).isoformat(), ayer.isoformat())
+        or []
+    )
     return {
         "fecha": hoy.isoformat(),
         "ayer": dias[-1],

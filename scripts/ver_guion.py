@@ -10,17 +10,14 @@ Uso:
 
 import argparse
 import json
-import sys
 from datetime import date
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from snooze import guion  # noqa: E402
-from snooze.config import RAIZ, config  # noqa: E402
-from snooze.datos import datos_parte_a, datos_parte_b  # noqa: E402
-from snooze.garmin import SesionGarmin  # noqa: E402
-from snooze.memoria import Memoria  # noqa: E402
-from snooze.voz import sintetizar, voz_del_dia  # noqa: E402
+from snooze import guion
+from snooze.config import RAIZ, config
+from snooze.datos import datos_parte_a, datos_parte_b
+from snooze.garmin import SesionGarmin
+from snooze.memoria import Memoria
+from snooze.voz import sintetizar, voz_del_dia
 
 OUT = RAIZ / "out" / "guion"
 
@@ -45,17 +42,26 @@ def main() -> None:
     b = guion.generar_parte_b(datos_b, a["guion"], elegida)
 
     (OUT / f"datos_{hoy}.json").write_text(
-        json.dumps({"a": datos_a, "b": datos_b}, ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps({"a": datos_a, "b": datos_b}, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     (OUT / f"guion_{hoy}.json").write_text(
-        json.dumps({"a": a, "b": b, "cancion": elegida}, ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps({"a": a, "b": b, "cancion": elegida}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
 
     for nombre, parte in (("PARTE A", a), ("PARTE B", b)):
         palabras = len(parte["guion"].split())
-        print(f"\n===== {nombre} · {palabras} palabras (~{palabras / 150:.1f} min) · {parte['_uso']} =====\n")
+        print(
+            f"\n===== {nombre} · {palabras} palabras (~{palabras / 150:.1f} min) · {parte['_uso']} =====\n"
+        )
         print(parte["guion"])
     if elegida:
-        print(f"\nCanción: {elegida['titulo']} — {elegida['artista']}  https://music.youtube.com/watch?v={elegida['id']}")
-    print(f"Chistes: {a['chistes'] + b['chistes']}  ·  dato curioso: {a['dato_curioso'] or b['dato_curioso'] or '—'}")
+        print(
+            f"\nCanción: {elegida['titulo']} — {elegida['artista']}  https://music.youtube.com/watch?v={elegida['id']}"
+        )
+    print(
+        f"Chistes: {a['chistes'] + b['chistes']}  ·  dato curioso: {a['dato_curioso'] or b['dato_curioso'] or '—'}"
+    )
     if datos_a["errores"] or datos_b["errores"]:
         print(f"Errores de colectores: {datos_a['errores'] + datos_b['errores']}")
 

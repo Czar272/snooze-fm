@@ -31,16 +31,15 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-          cache: pip
+          enable-cache: true
 
-      - run: pip install -q -r requirements.txt
+      - run: uv sync --frozen --no-dev
 
       - name: Registrar el voto
         env:
           AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}
           AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
-        run: python scripts/calificar.py "${{ inputs.voto }}"
+        run: uv run --no-sync python scripts/calificar.py "${{ inputs.voto }}"

@@ -40,7 +40,9 @@ def edicion(hoy: date) -> str:
 
 def recientes_para_guion(memoria: Memoria, hoy: date) -> dict:
     return {
-        "recent_jokes": [e["texto"] for e in memoria.recientes("chistes", DIAS_RECIENTES_CHISTES, hoy)],
+        "recent_jokes": [
+            e["texto"] for e in memoria.recientes("chistes", DIAS_RECIENTES_CHISTES, hoy)
+        ],
         "recent_facts": [e["texto"] for e in memoria.recientes("datos_curiosos", 365, hoy)],
         "dato_curioso_permitido": dato_curioso_permitido(memoria, hoy),
     }
@@ -51,15 +53,23 @@ def datos_parte_a(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:
     garmin = None
     if sesion_garmin is not None:
         garmin = _intentar("garmin", errores, garmin_parte_a, sesion_garmin.api, hoy, metas())
-    canciones = _intentar("playlist", errores, cancion.cargar_playlist, cfg["musica"]["playlist_id"]) or []
+    canciones = (
+        _intentar("playlist", errores, cancion.cargar_playlist, cfg["musica"]["playlist_id"]) or []
+    )
     return {
         "fecha": hoy.isoformat(),
         "dia_semana": hoy.strftime("%A"),
         "edicion": edicion(hoy),
         "garmin": garmin,
         "clima": _intentar("clima", errores, recolectar_clima, cfg),
-        "calendario": _intentar("calendario", errores, recolectar_calendario,
-                                urls_desde(requerida("ICAL_URLS")), hoy, cfg["zona_horaria"]),
+        "calendario": _intentar(
+            "calendario",
+            errores,
+            recolectar_calendario,
+            urls_desde(requerida("ICAL_URLS")),
+            hoy,
+            cfg["zona_horaria"],
+        ),
         "on_this_day": _intentar("efemerides", errores, recolectar_efemerides, hoy),
         "palabra_del_dia": _intentar("palabra", errores, recolectar_palabra, hoy),
         "candidatas_cancion": cancion.candidatas(canciones, memoria, hoy),
@@ -72,5 +82,9 @@ def datos_parte_b(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:
     errores, sueno = [], None
     if sesion_garmin is not None:
         sueno = _intentar("sueno", errores, recolectar_sueno, sesion_garmin.api, hoy, metas())
-    return {"fecha": hoy.isoformat(), "sueno": sueno or {"disponible": False},
-            **recientes_para_guion(memoria, hoy), "errores": errores}
+    return {
+        "fecha": hoy.isoformat(),
+        "sueno": sueno or {"disponible": False},
+        **recientes_para_guion(memoria, hoy),
+        "errores": errores,
+    }
