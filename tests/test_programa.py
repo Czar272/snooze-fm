@@ -53,6 +53,7 @@ def test_respaldo_parte_b():
     c = {"titulo": "Binikini", "artista": "Rawayana"}
     sin = respaldo_parte_b({"sueno": {"disponible": False}}, c)["guion"]
     assert "hasn't synced" in sin and sin.endswith("Here's Binikini, by Rawayana.")
+    assert respaldo_parte_b({"sueno": {}}, c)["cierre"] == "Here's Binikini, by Rawayana."
     con = respaldo_parte_b(
         {"sueno": {"disponible": True, "horas": 7.25, "meta_horas": 8, "puntaje": 80}}, None
     )["guion"]
@@ -88,3 +89,19 @@ def test_manifiesto_b_sin_a_de_hoy_no_repite_la_cancion_de_ayer():
 def test_manifiesto_b_sin_manifiesto():
     m = programa.manifiesto_para_b(None, date(2026, 12, 8), CANCION_B)
     assert m["fecha"] is None and m["cancion"]["titulo"] == "Lovely Day"
+
+
+def test_separar_cierre_usa_el_de_claude():
+    guion = "You slept well. Go for it today. Here is Mr. Blue Sky, by ELO. Enjoy."
+    principal, cierre = programa.separar_cierre(guion, "Here is Mr. Blue Sky, by ELO. Enjoy.")
+    assert principal == "You slept well. Go for it today."
+    assert cierre == "Here is Mr. Blue Sky, by ELO. Enjoy."
+
+
+def test_separar_cierre_sin_coincidencia_usa_la_regla():
+    guion = "You slept well. Today is great. Here is Mr. Blue Sky, by ELO."
+    assert programa.separar_cierre(guion, "otra cosa") == programa.dividir_salida(guion)
+    assert programa.separar_cierre(guion, None) == programa.dividir_salida(guion)
+    assert programa.separar_cierre("Solo esto.", "Solo esto.") == programa.dividir_salida(
+        "Solo esto."
+    )

@@ -79,7 +79,7 @@ def main() -> None:
         avisos.append(f"guion de respaldo: {describir_error(e)}")
     print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
 
-    programa.publicar_parte_b(hoy, b["guion"], elegida)
+    programa.publicar_parte_b(hoy, b["guion"], elegida, b.get("cierre"))
     programa.guardar_ficha(hoy, "parte_b", {"datos": datos, "guion": b})
     if not args.prueba:
         programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
