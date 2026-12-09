@@ -81,6 +81,7 @@ def cliente(monkeypatch):
     monkeypatch.setattr(api.almacen, "url_publica", lambda n: f"https://x/{n}")
     monkeypatch.setattr(api.Memoria, "cargar", classmethod(lambda cls: cls()))
     monkeypatch.setattr(api.programa, "hoy_local", lambda: date(2026, 12, 9))
+    monkeypatch.setattr(api.ajustes, "metas", lambda: api.ajustes.config.metas())
     monkeypatch.setattr(
         api.almacen, "leer_jsons_privados", lambda c, d, h: [{"fecha": d}, {"fecha": h}]
     )
@@ -180,3 +181,28 @@ def test_index_sin_cache(tmp_path, monkeypatch):
     web = TestClient(api.AppWeb(directory=tmp_path, html=True))
     assert web.get("/").headers["cache-control"] == "no-cache"
     assert "immutable" in web.get("/assets/app-123.js").headers["cache-control"]
+
+
+def test_metas(cliente, monkeypatch):
+    guardadas = {}
+
+    def guardar(cambios):
+        guardadas.update(cambios)
+        return api.ajustes.aplicar(api.ajustes.config.metas(), {"metas": guardadas})
+
+    monkeypatch.setattr(api.ajustes, "guardar_metas", guardar)
+    v = cliente.get("/api/metas", headers=AUTH).json()
+    assert v["metas"]["pasos_diaria"] == 10000 and v["de_fabrica"]["sueno_horas"] == "garmin"
+    r = cliente.put("/api/metas", json={"pasos_diaria": 12000, "sueno_horas": 7.5}, headers=AUTH)
+    assert r.status_code == 200 and r.json()["metas"]["pasos_diaria"] == 12000
+    assert guardadas == {"pasos_diaria": 12000, "sueno_horas": 7.5}
+    assert (
+        cliente.put("/api/metas", json={"intensidad_semanal": "garmin"}, headers=AUTH).status_code
+        == 200
+    )
+    assert cliente.put("/api/metas", json={"ejercicio_dias": 9}, headers=AUTH).status_code == 422
+    assert (
+        cliente.put("/api/metas", json={"pasos_diaria": "mucho"}, headers=AUTH).status_code == 422
+    )
+    assert cliente.put("/api/metas", json={}, headers=AUTH).status_code == 400
+    assert cliente.put("/api/metas", json={"pasos_diaria": 12000}).status_code == 401
