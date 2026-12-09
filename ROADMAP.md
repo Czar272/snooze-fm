@@ -55,7 +55,7 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Endurecer el backend: orden de escritura de la parte A, B sin A de hoy, memoria con bloqueo y versiones, fallos que avisan, modo ensayo, votos con marca de tiempo, voz de B = voz de A, cierre como campo, errores bien atribuidos, tokens de Garmin con precondición
 - [x] Ampliar la ficha del día (por qué de la canción, conclusión del sueño, consejo, fuentes, versión, duración de la canción) y recalcular los días anteriores con datos definitivos
 - [x] Lógica de los scripts movida a `snooze/flujos.py` para que la API la reutilice
-- [ ] API en Cloud Run (solo lectura primero) + despliegue automático
+- [x] API en Cloud Run (solo lectura primero) + despliegue automático
 - [ ] Hoy (con la agenda): lo que dijo el programa y lo que no (por qué la canción, conclusión del sueño, consejo, dato curioso con fuente, palabra con enlace), dato curioso extra de la app si existe, y los audios para volver a escucharlos
 - [ ] Calificar la canción desde la app: 👍 me gusta, 👎 no me gusta, ⭐ favorita (backend con tres niveles listo: `calificar.py`/memoria)
 - [ ] Notificación al terminar la canción para calificarla
