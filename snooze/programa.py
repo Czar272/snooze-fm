@@ -80,16 +80,16 @@ def datos_cancion(elegida: dict | None) -> dict | None:
     }
 
 
-def preparar_parte_a(dia: date, guion_a: str, elegida: dict | None) -> dict:
+def preparar_parte_a(dia: date, guion_a: str, elegida: dict | None, voz: str | None = None) -> dict:
     """Sintetiza y sube el audio de la A; devuelve el manifiesto SIN publicarlo.
 
     El manifiesto se publica al final (publicar_manifiesto), después de la ficha y la
     memoria: si algo falla antes, hoy.json sigue con la fecha vieja y el reintento de
-    las 3:47 vuelve a generar todo.
+    las 3:47 vuelve a generar todo. `voz`: la de las preferencias; None = la del día.
     """
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = Path(tmp) / "parte_a.mp3"
-        voz = sintetizar_con_respaldo(guion_a, dia, mp3)
+        voz = sintetizar_con_respaldo(guion_a, dia, mp3, voz)
         url_a = _subir(mp3, "parte_a.mp3", dia)
     manifiesto = {
         "fecha": dia.isoformat(),

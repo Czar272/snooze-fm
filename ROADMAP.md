@@ -65,6 +65,8 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Progreso: semana con gráficas (pasos, calorías, ejercicio, intensidad, sueño), racha y semanas pasadas
 - [x] Editar las metas desde la app (`ajustes.json` en el bucket)
 - [ ] Preferencias con alcance "solo mañana" / "para siempre": voz, temas (como tendencia, no restricción) y pedido de canción (artista, canción o mood)
+  - [x] Backend: `preferencias.py`, `GET/PUT /api/preferencias`, voz en el audio, temas y pedido en el guion, búsqueda en YouTube Music si la playlist no tiene lo pedido
+  - [ ] Pantalla en la app (después de las notas de diseño)
 - [ ] Estado del sistema: corrida de anoche, fuentes que fallaron, hora de sincronización del sueño, costo del día/mes, avisos (sesión de Garmin, ID de la playlist, token del atajo), botón de regenerar la parte A
 
 ## Fase 5 — El show (hito: un programa con dos locutores)

@@ -56,8 +56,18 @@ def recientes_para_guion(memoria: Memoria, hoy: date) -> dict:
     }
 
 
-def datos_parte_a(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:
+def para_guion(preferencias: dict | None) -> dict:
+    """Lo de las preferencias que le sirve al guion (la voz no: esa la pone el audio)."""
+    p = preferencias or {}
+    salida = {"temas": p.get("temas") or [], "pedido_cancion": p.get("cancion")}
+    return {k: v for k, v in salida.items() if v}
+
+
+def datos_parte_a(
+    hoy: date, memoria: Memoria, sesion_garmin=None, preferencias: dict | None = None
+) -> dict:
     cfg, errores = config(), []
+    pedido = (preferencias or {}).get("cancion")
     garmin = None
     if sesion_garmin is not None:
         garmin = _intentar("garmin", errores, garmin_parte_a, sesion_garmin.api, hoy, metas())
@@ -80,9 +90,23 @@ def datos_parte_a(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:
         "on_this_day": _intentar("efemerides", errores, recolectar_efemerides, hoy),
         "palabra_del_dia": _intentar("palabra", errores, recolectar_palabra, hoy),
         "candidatas_cancion": _intentar(
-            "candidatas", errores, cancion.candidatas, canciones, memoria, hoy
+            "candidatas",
+            errores,
+            lambda: cancion.con_pedido(
+                cancion.candidatas(
+                    canciones,
+                    memoria,
+                    hoy,
+                    cancion.CANDIDATAS_CON_PEDIDO if pedido else cancion.CANDIDATAS,
+                ),
+                canciones,
+                pedido,
+                memoria,
+                cancion.buscar,
+            ),
         )
         or [],
+        "preferencias": para_guion(preferencias),
         **recientes_para_guion(memoria, hoy),
         "errores": errores,
     }
