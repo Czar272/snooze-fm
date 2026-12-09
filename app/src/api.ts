@@ -146,7 +146,18 @@ export interface Semana {
   sueno: { promedio_horas: number | null; promedio_puntaje: number | null; meta_horas: number | null; noches: number };
 }
 
+export interface Metas {
+  pasos_diaria: number;
+  calorias_semanal: number;
+  ejercicio_dias: number;
+  intensidad_semanal: number | "garmin";
+  sueno_horas: number | "garmin";
+}
+
 export const api = {
+  metas: () => pedir<{ metas: Metas; de_fabrica: Metas }>("/api/metas"),
+  guardarMetas: (cambios: Partial<Metas>) =>
+    pedir<{ metas: Metas }>("/api/metas", { method: "PUT", body: JSON.stringify(cambios) }),
   hoy: () => pedir<Dia>("/api/hoy"),
   semana: (fecha?: string) => pedir<Semana>(`/api/semana${fecha ? `?fecha=${fecha}` : ""}`),
   calificar: (voto: Voto, fecha: string) =>

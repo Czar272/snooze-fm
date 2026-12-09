@@ -6,13 +6,14 @@ import re
 from datetime import date
 
 from snooze import cancion
+from snooze.ajustes import metas
 from snooze.colector_calendario import recolectar_calendario, urls_desde
 from snooze.colector_clima import recolectar_clima
 from snooze.colector_efemerides import recolectar_efemerides
 from snooze.colector_garmin import recolectar_parte_a as garmin_parte_a
 from snooze.colector_garmin import recolectar_sueno
 from snooze.colector_palabra import recolectar_palabra
-from snooze.config import config, metas, requerida
+from snooze.config import config, requerida
 from snooze.memoria import Memoria
 
 DIAS_RECIENTES_CHISTES = 30

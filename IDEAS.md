@@ -18,6 +18,8 @@
 
 - **Abrirlo a otras personas** (Cesar, 2026-12-08): cuando toda la funcionalidad personal esté lista. Requiere una forma fácil de conectar cada servicio (correo, streaming de música, metas de ejercicio y de dónde salen, calendario, etc.) y poder alternar el idioma del programa y de la app (español/inglés; hoy todo es inglés por costo: las fuentes y la palabra del día son en inglés).
 
+- **App nativa para el iPhone** (Cesar, 2026-12-08): si al terminar la web app no convence, empaquetarla con Capacitor (misma app React, sin reescribir) y firmarla con la cuenta de desarrollador de Apple (US$99/año; builds en Mac en la nube, sin Mac propia). Abre AlarmKit, notificaciones nativas y widgets.
+
 ## Ideas parecidas / variantes
 - Jingle propio de la estación ("You're listening to Snooze FM!").
 - Voz distinta por día de la semana → adoptada como voz al azar diaria (config.yaml, 2026-12-07).

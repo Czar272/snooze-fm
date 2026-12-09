@@ -15,11 +15,11 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from snooze import almacen, flujos, programa
+from snooze import ajustes, almacen, flujos, programa
 from snooze.colector_garmin import lunes_de
-from snooze.config import RAIZ, metas
+from snooze.config import RAIZ
 from snooze.memoria import Memoria
 from snooze.vistas import vista_dia, vista_semana
 
@@ -95,7 +95,40 @@ def semana(fecha: Annotated[str | None, Query()] = None) -> dict:
     lunes = lunes_de(_fecha(fecha) if fecha else hoy)
     domingo = lunes + timedelta(days=6)
     docs = almacen.leer_jsons_privados("dias", lunes.isoformat(), domingo.isoformat())
-    return vista_semana(lunes, hoy, docs, metas())
+    return vista_semana(lunes, hoy, docs, ajustes.metas())
+
+
+Garmin = Literal["garmin"]
+
+
+class Metas(BaseModel):
+    """Lo que la app puede cambiar; lo que no se manda queda igual."""
+
+    pasos_diaria: Annotated[int, Field(ge=1000, le=50000)] | None = None
+    calorias_semanal: Annotated[int, Field(ge=5000, le=60000)] | None = None
+    ejercicio_dias: Annotated[int, Field(ge=1, le=7)] | None = None
+    intensidad_semanal: Annotated[int, Field(ge=10, le=1500)] | Garmin | None = None
+    sueno_horas: Annotated[float, Field(ge=4, le=12)] | Garmin | None = None
+
+
+@app.get("/api/metas", dependencies=[Depends(autorizado)])
+def ver_metas() -> dict:
+    """Las metas vigentes ("garmin" = la que da Garmin cada día) y las del repo."""
+    from snooze.config import metas as de_fabrica
+
+    return {"metas": ajustes.planas(ajustes.metas()), "de_fabrica": ajustes.planas(de_fabrica())}
+
+
+@app.put("/api/metas", dependencies=[Depends(autorizado)])
+def cambiar_metas(m: Metas) -> dict:
+    cambios = m.model_dump(exclude_none=True)
+    if not cambios:
+        raise HTTPException(400, "No hay cambios")
+    try:
+        vigentes = ajustes.guardar_metas(cambios)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from None
+    return {"metas": ajustes.planas(vigentes)}
 
 
 class Calificacion(BaseModel):

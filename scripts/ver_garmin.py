@@ -7,8 +7,8 @@ import json
 import sys
 from datetime import date
 
+from snooze.ajustes import metas
 from snooze.colector_garmin import recolectar_parte_a, recolectar_sueno
-from snooze.config import metas
 from snooze.garmin import SesionGarmin
 
 hoy = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else date.today()
