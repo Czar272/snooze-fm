@@ -76,7 +76,8 @@ Nombre de la app en el teléfono: "Snooze FM"; entre nosotros, "el centro de con
 - [x] Investigar voces multi-hablante (Google) y costo: Gemini TTS ~$3/mes vs. Chirp 3 HD línea por línea, gratis → Chirp 3 HD
 - [x] Guion en formato diálogo (se turnan los temas, pase por nombre, humor pesado)
 - [x] Mezcla de dos voces y prueba (ensayo en Actions: B en 14 s)
-- [ ] Elegir la voz del co-locutor (provisional: Charon)
+- [x] Voz del co-locutor en Preferences (8 voces con muestra; Off = programa a una voz)
+- [ ] Elegir la voz del co-locutor por defecto (provisional: Charon)
 
 ## Fase 6 — Integración con el tablero de proyectos (cuando ese proyecto esté listo)
 - [ ] Leer avances y deadlines del tablero de proyectos

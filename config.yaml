@@ -17,6 +17,8 @@ voz:
   # locutora. Elegido el 2026-12-09 (provisional, Cesar elige entre las muestras).
   copilotos:
     - Charon
+  # Las que se pueden elegir en Preferences (con su muestra ▶).
+  copilotos_disponibles: [Charon, Puck, Fenrir, Orus, Iapetus, Algieba, Enceladus, Umbriel]
 
 zona_horaria: America/Guatemala   # UTC-6 todo el año (sin horario de verano)
 
