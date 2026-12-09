@@ -38,4 +38,4 @@
 - Parte B en función serverless (Vercel/Cloud Run): descartada el 2026-12-08, Actions arranca en ~10–15 s.
 
 ## Mejoras pendientes de evaluar
-- Analizar estrés/Body Battery (motivo original de la conversación) y mencionarlo cuando sea útil.
+- ~~Analizar estrés/Body Battery~~ → hecho en la Fase 2 (2026-12-09).
