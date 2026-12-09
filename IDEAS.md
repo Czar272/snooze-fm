@@ -27,8 +27,8 @@
 - Conexión de Claude con Apple Salud: solo disponible en EE. UU. y no trae estrés/Body Battery.
 - Descargar audio de YouTube para mezclarlo: viola condiciones de YouTube.
 - Cloudflare R2 para los audios: cambiado a Google Cloud Storage (2026-12-08) para no abrir otra cuenta; R2 solo convendría si el volumen de descargas creciera mucho.
+- Música de fondo bajo la voz: descartada el 2026-12-08, el usuario prefiere solo voz y la canción al final.
 - Parte B en función serverless (Vercel/Cloud Run): descartada el 2026-12-08, Actions arranca en ~10–15 s.
 
 ## Mejoras pendientes de evaluar
-- Quitar la música de fondo libre de derechos si no gusta.
 - Analizar estrés/Body Battery (motivo original de la conversación) y mencionarlo cuando sea útil.
