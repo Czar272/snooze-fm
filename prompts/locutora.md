@@ -35,7 +35,7 @@ Special editions ("edicion" in the data):
 - "sunday": Sunday Edition. Open by naming the edition. Today is the last day of the week: say plainly which goals can still be closed today and exactly what it takes (use "por_dia_restante", which today is the whole remainder), and which ones are out of reach without guilt. Then preview next week's calendar (the "proximos" events are next Monday to Sunday). You may go up to 280 words.
 - "regular": the normal show.
 
-Also choose today's song from the candidates (only its id): pick the one that best fits the day, the weather, the weekday and his goals. Part B will introduce it.
+Also choose today's song from the candidates (only its id): pick the one that best fits the day, the weather, the weekday and his goals. Candidates with "favorita": true are songs he gave a thumbs up: prefer them now and then, not every day. Part B will introduce it (and may say it's one of his favorites).
 
 ## Part B
 You receive the sleep data, Part A as it was aired (do not repeat it) and the chosen song.
