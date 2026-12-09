@@ -24,7 +24,7 @@
 - [x] Elección de canción de la playlist "Wake Up" según datos (2026-12-08; `snooze/cancion.py`: el código filtra y pasa 8 candidatas, el guion elige)
 - [x] Memoria anti-repetición (canciones, chistes, datos, palabras) en JSON (2026-12-08; `snooze/memoria.py`, en el bucket privado)
 - [x] Prompt de locutora: tono radio matutina, humor, cuentas útiles, entrada a la canción (2026-12-08; `prompts/locutora.md` + `snooze/guion.py`, vista previa con `scripts/ver_guion.py --audio`; falta ajustar con la opinión de Cesar)
-- [ ] Ediciones especiales de lunes y domingo
+- [x] Ediciones especiales de lunes y domingo (2026-12-08; Monday Recap con marcador por meta y mejor día; Sunday Edition con lo que aún se puede cerrar y la agenda de la semana siguiente)
 - [x] Generación de voz con Google TTS y respaldo si falla (2026-12-08; `snooze/programa.py`: voz del día → Zephyr; si falla Claude, parte A corta de respaldo)
 - [ ] Música de fondo libre de derechos bajo la voz (a prueba)
 - [x] Action nocturna: parte A → Cloud Storage (2026-12-08; `.github/workflows/parte_a.yml`, 2:17 y 3:47 Guatemala; probada en Actions: 34 s)
@@ -35,9 +35,9 @@
 
 ## Fase 2 — Motivación inteligente (hito: el programa te habla de tus metas y progreso)
 - [x] Definir metas y crear `metas.yaml` (leer de Garmin Connect las que existan) (2026-12-07)
-- [ ] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta"
+- [x] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta" (2026-12-08; `resumir_semana`: total, faltan y por día restante)
 - [ ] Ejercicio según el clima
-- [ ] Rachas (días seguidos cumpliendo metas)
+- [ ] Rachas (días seguidos cumpliendo metas) — pasos listo (2026-12-08, ventana de 60 días); faltan otras metas si se quieren
 - [ ] Atajo 👍/👎 para calificar la canción y usarlo en la elección
 - [ ] Feed de podcast privado con los programas en Cloud Storage
 

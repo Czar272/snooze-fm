@@ -115,8 +115,32 @@ def resumir_semana(dias: list[dict], hoy: date, metas: dict, meta_intensidad_gar
         "pasos": {
             "dias_meta_cumplida": sum(1 for d in con_datos if d["meta_pasos_cumplida"]),
             "promedio": round(sum(d["pasos"] for d in con_datos) / len(con_datos)) if con_datos else None,
+            "mejor_dia": _mejor_dia(con_datos),
         },
     }
+
+
+def _mejor_dia(dias: list[dict]) -> dict | None:
+    if not dias:
+        return None
+    d = max(dias, key=lambda d: d["pasos"])
+    return {"fecha": d["fecha"], "dia_semana": date.fromisoformat(d["fecha"]).strftime("%A"), "pasos": d["pasos"]}
+
+
+DIAS_RACHA = 60
+
+
+def racha_pasos(diarios: list[dict], meta: int, ayer: date) -> dict:
+    """Días seguidos (hasta ayer) cumpliendo la meta de pasos, y la mejor racha de la ventana.
+    Un día sin datos o que falta en la lista corta la racha."""
+    pasos = {d["calendarDate"]: d.get("totalSteps") for d in diarios}
+    dias = [ayer - timedelta(days=i) for i in range(DIAS_RACHA - 1, -1, -1)]  # del más viejo a ayer
+    cumple = [(pasos.get(d.isoformat()) or 0) >= meta for d in dias]
+    mejor = actual = 0
+    for c in cumple:
+        actual = actual + 1 if c else 0
+        mejor = max(mejor, actual)
+    return {"actual": actual, "mejor_ultimos_60_dias": mejor, "meta": meta}
 
 
 def resumir_sueno(crudo: dict, metas: dict) -> dict:
@@ -172,10 +196,12 @@ def recolectar_parte_a(api, hoy: date, metas: dict) -> dict:
         dias.append(resumir_dia(stats, del_dia, metas))
         d += timedelta(days=1)
 
+    diarios = api.get_daily_steps((ayer - timedelta(days=DIAS_RACHA - 1)).isoformat(), ayer.isoformat()) or []
     return {
         "fecha": hoy.isoformat(),
         "ayer": dias[-1],
         "semana": resumir_semana(dias, hoy, metas, meta_int_garmin),
+        "racha_pasos": racha_pasos(diarios, metas["pasos"]["diaria"], ayer),
     }
 
 

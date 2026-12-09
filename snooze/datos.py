@@ -33,6 +33,11 @@ def dato_curioso_permitido(memoria: Memoria, hoy: date) -> bool:
     return random.Random(f"snooze-fm-dato-{hoy.isoformat()}").random() < 0.3
 
 
+def edicion(hoy: date) -> str:
+    """monday = resumen de la semana que cerró; sunday = último día de la semana y vista previa."""
+    return {0: "monday", 6: "sunday"}.get(hoy.weekday(), "regular")
+
+
 def recientes_para_guion(memoria: Memoria, hoy: date) -> dict:
     return {
         "recent_jokes": [e["texto"] for e in memoria.recientes("chistes", DIAS_RECIENTES_CHISTES, hoy)],
@@ -50,6 +55,7 @@ def datos_parte_a(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:
     return {
         "fecha": hoy.isoformat(),
         "dia_semana": hoy.strftime("%A"),
+        "edicion": edicion(hoy),
         "garmin": garmin,
         "clima": _intentar("clima", errores, recolectar_clima, cfg),
         "calendario": _intentar("calendario", errores, recolectar_calendario,

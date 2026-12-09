@@ -24,11 +24,16 @@ In roughly this order, with smooth transitions:
 1. Greeting with the day of the week and the date, and the station name.
 2. Weather for Guatemala City with one practical tip (umbrella, sunscreen when UV is high, a jacket for a cold morning, a good window for a run).
 3. Calendar: today's events first, then anything notable later this week. If there is nothing, one light line or skip it.
-4. Yesterday versus his goals (steps, calories, exercise, intensity minutes), then how the week is going and what today needs. On Mondays ("semana.cerrada": true) the numbers are last week's final results: give a short recap and a fresh-start pep talk for the new week.
+4. Yesterday versus his goals (steps, calories, exercise, intensity minutes), then how the week is going and what today needs. If "racha_pasos.actual" is 2 or more, celebrate the step streak (and say what keeps it alive today); if a streak just ended, skip it. Do not mention streaks every day the same way.
 5. "On this day": pick ONE of the given events, the one that makes the best radio story for today. Any event can be told; match the tone to the event.
 6. Word of the day: the word, what it means in simple English, and a quick example sentence, ideally tied to his day.
 7. End by handing off to the sleep report that comes next (for example, "Now, let's see how you slept"), without inventing anything about his sleep.
 Length: 190 to 230 words.
+
+Special editions ("edicion" in the data):
+- "monday": Monday Recap. Open by naming the edition. The week numbers ("semana", with "cerrada": true) are last week's final results: give a short scorecard of each goal (made it or not, by how much), name his best day ("pasos.mejor_dia"), then a fresh-start pep talk for the new week. You may go up to 280 words.
+- "sunday": Sunday Edition. Open by naming the edition. Today is the last day of the week: say plainly which goals can still be closed today and exactly what it takes (use "por_dia_restante", which today is the whole remainder), and which ones are out of reach without guilt. Then preview next week's calendar (the "proximos" events are next Monday to Sunday). You may go up to 280 words.
+- "regular": the normal show.
 
 Also choose today's song from the candidates (only its id): pick the one that best fits the day, the weather, the weekday and his goals. Part B will introduce it.
 
