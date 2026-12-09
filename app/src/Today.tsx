@@ -299,6 +299,19 @@ function WeatherCard({ dia }: { dia: Dia }) {
           </div>
         ))}
       </div>
+      {dia.ejercicio && (
+        <p className="weather-move">
+          {dia.ejercicio.interior ? (
+            <>Rain all day: move indoors today.</>
+          ) : (
+            <>
+              Best time to move: <strong>{dia.ejercicio.hora}</strong>
+              {dia.ejercicio.alternativa ? ` or ${dia.ejercicio.alternativa}` : ""}
+              {dia.ejercicio.motivos?.length ? ` · ${dia.ejercicio.motivos.slice(0, 3).join(", ")}` : ""}
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 }

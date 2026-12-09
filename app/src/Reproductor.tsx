@@ -208,6 +208,7 @@ function TarjetaDeTema({ dia, tema }: { dia: Dia; tema: Tema | null }) {
       ] as const;
       return (
         <Tarjeta tema="clima" kicker="WEATHER · GUATEMALA CITY">
+          {dia.ejercicio?.hora && <p className="np-soft np-move">Best time to move: {dia.ejercicio.hora}</p>}
           <strong className="np-big">
             {Math.round(c.temp_min)}° – {Math.round(c.temp_max)}°
           </strong>
