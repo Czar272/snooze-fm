@@ -10,13 +10,14 @@ import hmac
 import os
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
-from snooze import almacen, programa
+from snooze import almacen, flujos, programa
 from snooze.config import RAIZ
 from snooze.memoria import Memoria
 from snooze.vistas import vista_dia
@@ -83,6 +84,23 @@ def dias(desde: Annotated[str, Query()], hasta: Annotated[str, Query()]) -> list
     if h < d or (h - d).days >= MAX_DIAS:
         raise HTTPException(400, f"Rango inválido (máximo {MAX_DIAS} días)")
     return almacen.leer_jsons_privados("dias", d.isoformat(), h.isoformat())
+
+
+class Calificacion(BaseModel):
+    voto: Literal["down", "up", "favorita"]
+    fecha: str
+
+
+@app.post("/api/calificar", dependencies=[Depends(autorizado)])
+def calificar(c: Calificacion) -> dict:
+    """👎 / 👍 / ⭐ a la canción del programa de esa fecha (manda el último voto)."""
+    try:
+        cancion = flujos.calificar(c.voto, _fecha(c.fecha))
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from None
+    except RuntimeError as e:
+        raise HTTPException(503, str(e)) from None
+    return {"voto": c.voto, "id": cancion["id"], "titulo": cancion["titulo"]}
 
 
 _APP_WEB = Path(os.getenv("SNOOZE_APP_WEB", RAIZ / "app" / "dist"))
