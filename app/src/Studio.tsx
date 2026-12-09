@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Estudio, type ParteEstudio } from "./api";
 import { Icon } from "./Icon";
+import { Notificaciones } from "./Notificaciones";
 import { Rehacer } from "./Rehacer";
 
 const NOMBRES: Record<string, string> = {
@@ -113,6 +114,8 @@ export function Studio({ avisar }: { avisar: (t: string) => void }) {
           ))}
         </ul>
       )}
+
+      <Notificaciones avisar={avisar} />
 
       <section className="preference-card">
         <span className="card-kicker">TODAY'S SHOW</span>

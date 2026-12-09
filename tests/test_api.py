@@ -329,3 +329,21 @@ def test_estudio(cliente, monkeypatch):
     assert v["fecha"] == "2026-12-09" and v["corridas"] is None
     assert v["avisos"][0]["nivel"] == "error"  # no hay ficha de hoy
     assert cliente.get("/api/estudio").status_code == 401
+
+
+def test_notificaciones(cliente, monkeypatch):
+    from tests.test_ajustes import AlmacenFalso
+
+    alm = AlmacenFalso()
+    monkeypatch.setattr(api.notificaciones, "_almacen", lambda: alm)
+    v = cliente.get("/api/notificaciones", headers=AUTH).json()
+    assert v["suscripciones"] == 0 and len(v["publica"]) > 80
+    sub = {"endpoint": "https://web.push.apple.com/x", "keys": {"p256dh": "k", "auth": "a"}}
+    r = cliente.post("/api/notificaciones/suscripcion", json=sub, headers=AUTH)
+    assert r.json() == {"suscripciones": 1}
+    malo = {"endpoint": "http://inseguro", "keys": {}}
+    assert (
+        cliente.post("/api/notificaciones/suscripcion", json=malo, headers=AUTH).status_code == 422
+    )
+    monkeypatch.delenv("VAPID_PRIVATE_KEY", raising=False)
+    assert cliente.post("/api/notificaciones/prueba", headers=AUTH).status_code == 503
