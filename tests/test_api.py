@@ -206,3 +206,42 @@ def test_metas(cliente, monkeypatch):
     )
     assert cliente.put("/api/metas", json={}, headers=AUTH).status_code == 400
     assert cliente.put("/api/metas", json={"pasos_diaria": 12000}).status_code == 401
+
+
+def test_historial(cliente, monkeypatch):
+    pedidos = []
+    fechas = ["2026-09-01", "2026-09-20", "2026-12-07", "2026-12-08", "2026-12-10"]
+    fichas = {"2026-12-07": {"fecha": "2026-12-07"}, "2026-12-08": {**FICHA, "fecha": "2026-12-08"}}
+
+    def leer(c, d, h):
+        pedidos.append((c, d, h))
+        return [fichas.get(f, {"fecha": f}) for f in fechas if d <= f <= h]
+
+    monkeypatch.setattr(api.almacen, "nombres_privados", lambda c: fechas)
+    monkeypatch.setattr(api.almacen, "leer_jsons_privados", leer)
+    v = cliente.get("/api/historial", headers=AUTH).json()  # hoy = 9: el 10 no, el 1/9 tampoco
+    assert pedidos[-1] == ("fichas", "2026-09-20", "2026-12-08") and v["antes"] is None
+    assert v["dias"][0] == {
+        "fecha": "2026-12-08",
+        "edicion": "regular",
+        "cancion": {
+            "id": "v1",
+            "titulo": "Superstition",
+            "artista": "Stevie Wonder",
+            "url": "https://music.youtube.com/watch?v=v1",
+        },
+        "sueno_horas": 7.1,
+        "palabra": "debonair",
+        "efemeride": {"anio": 1968},
+        "con_audio": True,
+    }
+    assert len(v["dias"]) == 1  # el 7 y el 20/9 no tienen programa
+    # Por páginas: de a uno.
+    v = cliente.get("/api/historial?n=1", headers=AUTH).json()
+    assert pedidos[-1] == ("fichas", "2026-12-08", "2026-12-08") and v["antes"] == "2026-12-07"
+    v = cliente.get("/api/historial?n=1&hasta=2026-12-07", headers=AUTH).json()
+    assert v == {"dias": [], "antes": "2026-09-20"}
+    n = len(pedidos)
+    v = cliente.get("/api/historial?hasta=2026-09-10", headers=AUTH).json()
+    assert v == {"dias": [], "antes": None} and len(pedidos) == n
+    assert cliente.get("/api/historial?n=91", headers=AUTH).status_code == 422
