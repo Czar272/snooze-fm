@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from snooze import almacen, cancion, guion, preferencias, programa
+from snooze import almacen, cancion, estilo, guion, preferencias, programa
 from snooze.ajustes import metas
 from snooze.colector_garmin import recolectar_dias
 from snooze.config import config
@@ -83,6 +83,7 @@ def parte_a(
     # Los locutores del día (uno o dos, según Preferences): el guion los nombra y cada
     # línea se graba con la voz de quien la dice.
     datos["locutores"] = preferencias.locutores(prefs, hoy)
+    datos["estilo"] = estilo.del_dia(prefs)
     voz, copiloto = datos["locutores"]["host"], datos["locutores"].get("cohost")
 
     try:
@@ -188,10 +189,13 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     if not a:
         a, audio_a = _parte_a_de_respaldo(hoy, avisos)
     elegida = a.get("cancion")
+    prefs = preferencias.leer_del_dia(hoy)
     if a.get("voz"):  # los de la A de hoy (la ficha dice si fue a una o dos voces)
         locutores = {"host": a["voz"]} | ({"cohost": a["copiloto"]} if a.get("copiloto") else {})
     else:
-        locutores = preferencias.locutores(preferencias.leer_del_dia(hoy), hoy)
+        locutores = preferencias.locutores(prefs, hoy)
+    # El estilo de la A de hoy, para que las dos partes suenen igual.
+    estilo_b = ((a.get("datos") or {}).get("estilo")) or estilo.del_dia(prefs)
     secciones_a = (a.get("guion") or {}).get("secciones") or []
     texto_a = (
         guion.transcripcion([ln for s in secciones_a for ln in guion.lineas_de(s)], locutores)
@@ -207,6 +211,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
 
     datos = _con_garmin(datos_parte_b, hoy, memoria)
     datos["locutores"] = locutores
+    datos["estilo"] = estilo_b
     print(
         f"Datos listos en {time.monotonic() - inicio:.0f} s · "
         f"sueño disponible: {datos['sueno'].get('disponible')}"

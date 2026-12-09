@@ -21,6 +21,7 @@ from snooze import (
     acciones,
     ajustes,
     almacen,
+    estilo,
     estudio,
     flujos,
     notificaciones,
@@ -214,6 +215,8 @@ class Preferencias(BaseModel):
     alcance: Literal["siempre", "manana"]
     voz: str | None = None
     copiloto: str | None = None
+    actitud: str | None = None
+    intensidad: Annotated[int, Field(ge=1, le=5)] | None = None
     temas: Annotated[list[str], Field(max_length=preferencias.MAX_TEMAS)] = []
     cancion: str | None = None
 
@@ -226,7 +229,15 @@ def _proximo() -> date:
 def _con_muestras(vista: dict) -> dict:
     """Agrega la URL de la muestra de cada voz (scripts/muestras_app.py las genera)."""
     todas = [*vista["voces"], *vista.get("copilotos", [])]
-    return {**vista, "muestras": {v: almacen.url_publica(f"muestras/{v}.mp3") for v in todas}}
+    chistes = {
+        str(n): [almacen.url_publica(f"muestras/chistes/{n}-{i}.mp3") for i in range(len(lista))]
+        for n, lista in estilo.CHISTES.items()
+    }
+    return {
+        **vista,
+        "muestras": {v: almacen.url_publica(f"muestras/{v}.mp3") for v in todas},
+        "chistes": chistes,
+    }
 
 
 @app.get("/api/preferencias", dependencies=[Depends(autorizado)])

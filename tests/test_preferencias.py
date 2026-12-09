@@ -15,7 +15,14 @@ def test_limpiar():
     p = preferencias.limpiar(
         {"voz": "", "temas": [" Marvel ", "marvel", "", "tech  stuff"], "cancion": "  "}
     )
-    assert p == {"voz": None, "copiloto": None, "temas": ["Marvel", "tech stuff"], "cancion": None}
+    assert p == {
+        "voz": None,
+        "copiloto": None,
+        "actitud": None,
+        "intensidad": None,
+        "temas": ["Marvel", "tech stuff"],
+        "cancion": None,
+    }
     assert len(preferencias.limpiar({"temas": [f"t{i}" for i in range(20)]})["temas"]) == 8
     with pytest.raises(ValueError):
         preferencias.limpiar({"voz": "Nadie"})
@@ -41,11 +48,20 @@ def test_manana_reemplaza_a_siempre_solo_ese_dia():
     assert preferencias.del_dia(guardadas, DIA) == {
         "voz": "Aoede",  # mañana no eligió voz: vale la de siempre
         "copiloto": None,
+        "actitud": None,
+        "intensidad": None,
         "temas": ["Marvel"],
         "cancion": "Tame Impala",
     }
     otro = preferencias.del_dia(guardadas, date(2026, 12, 11))
-    assert otro == {"voz": "Aoede", "copiloto": None, "temas": ["tech"], "cancion": None}
+    assert otro == {
+        "voz": "Aoede",
+        "copiloto": None,
+        "actitud": None,
+        "intensidad": None,
+        "temas": ["tech"],
+        "cancion": None,
+    }
     assert preferencias.del_dia(None, DIA) == preferencias.VACIAS
 
 
@@ -128,3 +144,25 @@ def test_locutores_del_dia():
     assert set(rotacion) == {"host", "cohost"}  # por defecto, a dos voces
     # "manana" apaga una y "siempre" la otra: gana mañana, la otra se enciende
     assert set(preferencias.locutores({"voz": "off", "copiloto": "off"}, DIA)) == {"host"}
+
+
+def test_actitud_e_intensidad():
+    from snooze import estilo
+
+    p = preferencias.limpiar({"actitud": "motivate", "intensidad": 5})
+    assert (p["actitud"], p["intensidad"]) == ("motivate", 5)
+    with pytest.raises(ValueError):
+        preferencias.limpiar({"actitud": "angry"})
+    with pytest.raises(ValueError):
+        preferencias.limpiar({"intensidad": 9})
+    assert estilo.del_dia(p) == {
+        "actitud": "motivate",
+        "actitud_nombre": "Motivate me",
+        "intensidad": 5,
+        "intensidad_nombre": "No filter",
+    }
+    por_defecto = estilo.del_dia({})
+    assert (por_defecto["actitud"], por_defecto["intensidad"]) == ("roast", 3)
+    assert all(len(v) == 3 for v in estilo.CHISTES.values()) and set(estilo.CHISTES) == set(
+        estilo.NIVELES
+    )
