@@ -302,6 +302,7 @@ def test_preferencias(cliente, monkeypatch):
     monkeypatch.setattr(api.almacen, "leer_json_publico", lambda n: {"fecha": "2026-12-09"})
     v = cliente.get("/api/preferencias", headers=AUTH).json()
     assert v["proximo"] == "2026-12-10" and v["siempre"]["temas"] == []
+    assert v["muestras"]["Aoede"] == "https://x/muestras/Aoede.mp3"
     r = cliente.put(
         "/api/preferencias",
         json={"alcance": "manana", "voz": "Aoede", "cancion": "Tame Impala"},
