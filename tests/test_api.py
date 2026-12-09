@@ -122,3 +122,36 @@ def test_rango_de_dias(cliente):
     assert (
         cliente.get("/api/dias?desde=2026-01-01&hasta=2026-12-08", headers=AUTH).status_code == 400
     )
+
+
+def test_calificar(cliente, monkeypatch):
+    llamadas = []
+
+    def falso(voto, dia):
+        llamadas.append((voto, dia))
+        if dia == date(2026, 12, 1):
+            raise LookupError("No hay canción registrada para el 2026-12-01.")
+        return {"id": "v1", "titulo": "Superstition", "artista": "Stevie Wonder"}
+
+    monkeypatch.setattr(api.flujos, "calificar", falso)
+    r = cliente.post(
+        "/api/calificar", json={"voto": "favorita", "fecha": "2026-12-08"}, headers=AUTH
+    )
+    assert r.json() == {"voto": "favorita", "id": "v1", "titulo": "Superstition"}
+    assert llamadas == [("favorita", date(2026, 12, 8))]
+    assert (
+        cliente.post(
+            "/api/calificar", json={"voto": "meh", "fecha": "2026-12-08"}, headers=AUTH
+        ).status_code
+        == 422
+    )
+    assert (
+        cliente.post(
+            "/api/calificar", json={"voto": "up", "fecha": "2026-12-01"}, headers=AUTH
+        ).status_code
+        == 404
+    )
+    assert (
+        cliente.post("/api/calificar", json={"voto": "up", "fecha": "2026-12-08"}).status_code
+        == 401
+    )

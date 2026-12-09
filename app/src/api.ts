@@ -1,0 +1,129 @@
+// Cliente de la API del centro de control (mismo origen: /api). El token personal se
+// pega una vez y queda en este dispositivo.
+
+const CLAVE_TOKEN = "snooze-fm-token";
+
+export const token = {
+  leer: () => localStorage.getItem(CLAVE_TOKEN),
+  guardar: (t: string) => localStorage.setItem(CLAVE_TOKEN, t.trim()),
+  borrar: () => localStorage.removeItem(CLAVE_TOKEN),
+};
+
+export class SinAutorizacion extends Error {}
+
+async function pedir<T>(ruta: string, init: RequestInit = {}): Promise<T> {
+  const r = await fetch(ruta, {
+    ...init,
+    headers: {
+      ...(init.headers || {}),
+      Authorization: `Bearer ${token.leer() ?? ""}`,
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+    },
+  });
+  if (r.status === 401) throw new SinAutorizacion();
+  if (!r.ok) {
+    const detalle = await r.json().catch(() => ({}));
+    throw new Error(detalle.detail || `Error ${r.status}`);
+  }
+  return r.json();
+}
+
+export type Voto = "down" | "up" | "favorita";
+
+export interface Cancion {
+  id: string;
+  titulo: string;
+  artista: string;
+  url: string;
+  duracion_s?: number;
+  por_que?: string;
+  voto?: Voto;
+}
+
+export interface Sueno {
+  disponible: boolean;
+  meta_horas: number;
+  horas?: number;
+  minutos?: number;
+  puntaje?: number | null;
+  se_durmio?: string | null;
+  desperto?: string | null;
+}
+
+export interface Avance {
+  total: number;
+  meta: number;
+  faltan: number;
+  cumplida: boolean;
+  por_dia_restante?: number;
+}
+
+export interface Garmin {
+  ayer: { fecha: string; sin_datos: boolean; pasos: number | null; meta_pasos: number };
+  semana: {
+    kcal: Avance;
+    dias_ejercicio: Avance;
+    minutos_intensidad: Avance;
+    dias_restantes: number;
+  };
+  racha_pasos?: { actual: number; mejor_ultimos_60_dias: number; meta: number };
+}
+
+export interface Bloque {
+  cielo: string;
+  temp_min: number;
+  temp_max: number;
+  prob_lluvia: number;
+  lluvia_probable: boolean;
+}
+
+export interface Clima {
+  temp_min: number;
+  temp_max: number;
+  bloques: { manana?: Bloque; tarde?: Bloque; noche?: Bloque };
+}
+
+export interface Evento {
+  dia: string;
+  dia_semana: string;
+  inicio: string | null;
+  fin: string | null;
+  todo_el_dia: boolean;
+  titulo: string;
+  lugar: string | null;
+  calendario: string;
+}
+
+export interface Dia {
+  fecha: string;
+  edicion?: string;
+  voz?: string;
+  audios: { parte_a?: string; parte_b?: string; salida?: string };
+  cancion?: Cancion;
+  guion?: { parte_a?: string; parte_b?: string };
+  sueno?: Sueno;
+  conclusion_sueno?: string;
+  consejo?: string;
+  garmin?: Garmin;
+  clima?: Clima;
+  calendario?: { hoy: Evento[]; proximos: Evento[] };
+  palabra?: {
+    palabra: string;
+    pronunciacion?: string;
+    categoria?: string;
+    definicion?: string;
+    enlace?: string;
+  };
+  efemeride?: { anio: number; texto: string; tema?: string; enlace?: string };
+  dato_curioso?: string;
+  errores?: string[];
+}
+
+export const api = {
+  hoy: () => pedir<Dia>("/api/hoy"),
+  calificar: (voto: Voto, fecha: string) =>
+    pedir<{ voto: Voto }>("/api/calificar", {
+      method: "POST",
+      body: JSON.stringify({ voto, fecha }),
+    }),
+};
