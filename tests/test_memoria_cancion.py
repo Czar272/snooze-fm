@@ -60,13 +60,25 @@ def test_normalizar_descarta_no_disponibles():
             "album": {"name": "Al"},
             "duration_seconds": 180,
             "isAvailable": True,
+            "thumbnails": [
+                {"url": "https://img/x=w60-h60-l90"},
+                {"url": "https://img/x=w120-h120-l90"},
+            ],
         },
         {"videoId": "b", "title": "B", "isAvailable": False},
         {"videoId": None, "title": "C"},
     ]
     assert cancion.normalizar(tracks) == [
-        {"id": "a", "titulo": "A", "artista": "X, Y", "album": "Al", "duracion_s": 180}
+        {
+            "id": "a",
+            "titulo": "A",
+            "artista": "X, Y",
+            "album": "Al",
+            "duracion_s": 180,
+            "portada": "https://img/x=w544-h544-l90",
+        }
     ]
+    assert cancion.normalizar([{"videoId": "z", "title": "Z"}])[0]["portada"] is None
 
 
 def test_candidatas_deterministas_y_sin_recientes():
