@@ -155,6 +155,7 @@ def test_actitud_e_intensidad():
         preferencias.limpiar({"actitud": "angry"})
     with pytest.raises(ValueError):
         preferencias.limpiar({"intensidad": 9})
+    assert preferencias.limpiar({"intensidad": 6})["intensidad"] == 6  # After Dark
     assert estilo.del_dia(p) == {
         "actitud": "motivate",
         "actitud_nombre": "Motivate me",

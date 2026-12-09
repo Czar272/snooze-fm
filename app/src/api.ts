@@ -181,7 +181,7 @@ export interface Prefs {
   voz: string | null;
   copiloto: string | null;
   actitud: string | null;
-  /** 1 Clean … 5 No filter; null = la de siempre. */
+  /** 1 Clean … 6 After Dark; null = la de siempre. */
   intensidad: number | null;
   temas: string[];
   cancion: string | null;

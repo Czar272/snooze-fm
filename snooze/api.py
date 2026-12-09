@@ -216,7 +216,7 @@ class Preferencias(BaseModel):
     voz: str | None = None
     copiloto: str | None = None
     actitud: str | None = None
-    intensidad: Annotated[int, Field(ge=1, le=5)] | None = None
+    intensidad: Annotated[int, Field(ge=1, le=6)] | None = None
     temas: Annotated[list[str], Field(max_length=preferencias.MAX_TEMAS)] = []
     cancion: str | None = None
 
