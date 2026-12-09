@@ -224,3 +224,50 @@ main { padding-bottom: 158px; position: relative; z-index: 1; }
 .loading-dot { animation: pulse-opacity 1.2s infinite; }
 @keyframes pulse-opacity { 50% { opacity: .35; } }
 .toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--paper); padding: 9px 15px; border-radius: 20px; font-size: 11px; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+
+/* Progress: navegación de semanas, días en curso/futuros y gráfica de sueño */
+.week-nav { display: flex; align-items: flex-end; justify-content: space-between; }
+.week-nav div { display: flex; gap: 6px; padding-bottom: 6px; }
+.week-nav button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; color: var(--ink); }
+.week-nav button:disabled { opacity: .35; }
+.bar-column.pending .bar-wrap i { opacity: .35; }
+.bar-column.today > span { color: var(--coral-deep); font-weight: 700; }
+.bars.sleep .bar-wrap i { background: linear-gradient(#6f93b5, #3e6796); }
+.bar-value { font-size: 8px; color: var(--muted); height: 10px; }
+.empty-note { color: var(--muted); font-size: 11px; margin: 14px 0 0; }
+
+/* Progress (del prototipo de Figma) */
+.streak-card { display: flex; align-items: center; gap: 14px; border-radius: 23px; padding: 17px; background: linear-gradient(135deg, #e85f42, #f09c48); color: white; box-shadow: 0 14px 30px rgba(205,81,48,.2); }
+.streak-number { width: 57px; height: 57px; border-radius: 50%; background: rgba(255,255,255,.16); display: grid; place-items: center; font-family: "DM Serif Display"; font-size: 30px; flex-shrink: 0; }
+.streak-card span { font-size: 8px; letter-spacing: .16em; opacity: .8; }
+.streak-card strong { display: block; font-family: "DM Serif Display"; font-size: 19px; font-weight: 400; }
+.streak-card p { font-size: 9px; margin: 2px 0; opacity: .8; }
+.flame { margin-left: auto; font-size: 27px; }
+.metric-card { margin-top: 15px; padding: 21px; }
+.metric-head h2 { font-family: "DM Serif Display"; font-size: 31px; font-weight: 400; margin: 3px 0; }
+.metric-head h2 small { font-family: "DM Sans"; font-size: 10px; color: var(--muted); }
+.goal-key { font-size: 9px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.goal-key i { width: 10px; border-top: 1px dashed var(--muted); }
+.bars { height: 165px; display: grid; grid-template-columns: repeat(7,1fr); align-items: end; gap: 9px; margin-top: 16px; }
+.bar-column { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+.bar-wrap { height: 125px; width: 100%; max-width: 26px; position: relative; display: flex; align-items: flex-end; background: color-mix(in srgb, var(--paper-deep) 48%, transparent); border-radius: 7px 7px 3px 3px; overflow: hidden; }
+.bar-wrap i { width: 100%; display: block; background: linear-gradient(#f29141, #ed684a); border-radius: 6px 6px 2px 2px; }
+.bar-goal { position: absolute; left: 0; right: 0; bottom: 83%; border-top: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent); z-index: 2; }
+.bar-column > span { font-size: 9px; color: var(--muted); }
+.chart-note { border-top: 1px solid var(--line); margin: 14px 0 0; padding-top: 14px; font-size: 10px; color: var(--muted); }
+.chart-note strong { color: var(--ink); }
+.percent-pill, .ok-pill { border-radius: 99px; padding: 5px 9px; font-size: 9px; font-weight: 700; background: rgba(78,130,99,.12); color: #4d8060; }
+.long-progress { height: 8px; background: var(--ring-track); border-radius: 8px; overflow: hidden; margin: 12px 0; }
+.long-progress i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #e86947, #f1ad47); }
+.metric-foot { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); }
+.metric-foot strong { color: var(--ink); }
+.split-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+.mini-metric { text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 17px 10px; }
+.mini-ring { width: 65px; height: 65px; border-radius: 50%; margin: auto auto 10px; display: grid; place-items: center; }
+.mini-ring span { width: 51px; height: 51px; background: var(--card-solid); border-radius: 50%; display: grid; place-items: center; font-family: "DM Serif Display"; font-size: 19px; }
+.mini-metric > span { font-size: 8px; letter-spacing: .1em; font-weight: 700; }
+.mini-metric p { margin: 3px 0 0; font-size: 9px; color: var(--muted); }
+.goals-card { margin: 15px 0; padding: 21px; }
+.goal-row { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--line); font-size: 11px; }
+.goal-row:first-of-type { margin-top: 13px; }
+.goal-row strong { font-weight: 600; }

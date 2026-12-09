@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, SinAutorizacion, token, type Dia } from "./api";
 import { Icon, Wave } from "./Icon";
+import { Progress } from "./Progress";
 import { mmss, Today } from "./Today";
 
 type Tab = "today" | "progress" | "history" | "preferences" | "studio";
@@ -184,6 +185,7 @@ export default function App() {
       </div>
     );
   else if (tab === "today" && dia) contenido = <Today dia={dia} avisar={avisar} />;
+  else if (tab === "progress") contenido = <Progress hoy={dia} />;
   else
     contenido = (
       <div className="screen soon">

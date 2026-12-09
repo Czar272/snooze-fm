@@ -251,6 +251,7 @@ def recolectar_dias(api, hoy: date, metas: dict, n: int = DIAS_A_RECALCULAR) -> 
                     stats, [a for a in actividades if fecha_actividad(a) == d], metas
                 ),
                 "sueno": resumir_sueno(api.get_sleep_data(d) or {}, metas),
+                "meta_intensidad_garmin": stats.get("intensityMinutesGoal"),
             }
         )
     return dias
