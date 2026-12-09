@@ -17,7 +17,16 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from snooze import acciones, ajustes, almacen, estudio, flujos, preferencias, programa
+from snooze import (
+    acciones,
+    ajustes,
+    almacen,
+    estudio,
+    flujos,
+    notificaciones,
+    preferencias,
+    programa,
+)
 from snooze.colector_garmin import lunes_de
 from snooze.config import RAIZ
 from snooze.memoria import Memoria
@@ -259,6 +268,42 @@ def ver_estudio() -> dict:
     return estudio.vista_estudio(
         dia, preferencias.ahora(), ficha, mes, corridas, garmin, config()["precios"]
     )
+
+
+class Suscripcion(BaseModel):
+    """La suscripción push que da el navegador (PushSubscription.toJSON())."""
+
+    endpoint: Annotated[str, Field(pattern=r"^https://", max_length=1000)]
+    keys: dict[str, Annotated[str, Field(max_length=200)]]
+
+
+@app.get("/api/notificaciones", dependencies=[Depends(autorizado)])
+def ver_notificaciones() -> dict:
+    """La llave pública para suscribirse y cuántos dispositivos están suscritos."""
+    subs, _ = notificaciones.leer()
+    return {"publica": notificaciones.publica(), "suscripciones": len(subs)}
+
+
+@app.post("/api/notificaciones/suscripcion", dependencies=[Depends(autorizado)])
+def suscribir(s: Suscripcion) -> dict:
+    if not {"p256dh", "auth"} <= set(s.keys):
+        raise HTTPException(400, "Suscripción incompleta")
+    try:
+        n = notificaciones.suscribir(s.model_dump())
+    except RuntimeError as e:
+        raise HTTPException(409, str(e)) from None
+    return {"suscripciones": n}
+
+
+@app.post("/api/notificaciones/prueba", dependencies=[Depends(autorizado)])
+def probar_notificacion() -> dict:
+    """Manda una notificación de prueba a todos los dispositivos suscritos."""
+    try:
+        return notificaciones.enviar(
+            "Snooze FM", "Notifications are on. See you tomorrow morning!", "/?tab=studio"
+        )
+    except RuntimeError:  # sin VAPID_PRIVATE_KEY
+        raise HTTPException(503, "Falta configurar la llave de notificaciones") from None
 
 
 class Calificacion(BaseModel):

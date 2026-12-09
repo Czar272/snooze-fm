@@ -64,7 +64,15 @@ function PantallaToken({ error, listo }: { error?: string; listo: () => void }) 
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("today");
+  // Enlaces de las notificaciones: ?calificar=AAAA-MM-DD abre los votos de la canción de
+  // hoy; ?tab=studio abre esa pestaña. Se leen una vez y se limpian de la dirección.
+  const [enlace] = useState(() => {
+    const p = new URLSearchParams(location.search);
+    if (p.size) history.replaceState(null, "", location.pathname);
+    const t = p.get("tab");
+    return { calificar: p.has("calificar"), tab: tabs.some((x) => x.id === t) ? (t as Tab) : null };
+  });
+  const [tab, setTab] = useState<Tab>(enlace.tab ?? "today");
   const oscuro = useOscuro();
   const [dia, setDia] = useState<Dia | null>(null);
   const [estado, setEstado] = useState<"cargando" | "token" | "error" | "listo">(
@@ -107,6 +115,17 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", visible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!enlace.calificar || !dia) return;
+    const t = setTimeout(() => {
+      const votos = document.querySelector(".song-card .ratings");
+      votos?.scrollIntoView({ behavior: "smooth", block: "center" });
+      votos?.classList.add("nudge");
+      setTimeout(() => votos?.classList.remove("nudge"), 2600);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [enlace.calificar, dia]);
 
   const avisar = (t: string) => {
     setAviso(t);
@@ -156,6 +175,9 @@ export default function App() {
 
   return (
     <div className={`app ${oscuro ? "dark" : ""}`}>
+      {/* Franja sólida bajo la hora y la batería: sin ella, en la app de la pantalla de
+          inicio el contenido pasa por debajo y el iPhone lo muestra borroso. */}
+      <div className="status-shield" aria-hidden />
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <main>{contenido}</main>

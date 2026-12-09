@@ -15,6 +15,7 @@ dependencies = [
     "tzdata>=2024.1",            # zonas horarias en Windows (zoneinfo)
     "anthropic>=2.18,<3",
     "mutagen>=1.47",
+    "pywebpush>=2",
 ]
 
 [project.optional-dependencies]
