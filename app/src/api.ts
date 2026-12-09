@@ -213,6 +213,11 @@ export interface Estudio {
 }
 
 export const api = {
+  notificaciones: () => pedir<{ publica: string; suscripciones: number }>("/api/notificaciones"),
+  suscribir: (s: PushSubscriptionJSON) =>
+    pedir<{ suscripciones: number }>("/api/notificaciones/suscripcion", { method: "POST", body: JSON.stringify(s) }),
+  probarNotificacion: () =>
+    pedir<{ enviadas: number; fallidas: number }>("/api/notificaciones/prueba", { method: "POST" }),
   estudio: () => pedir<Estudio>("/api/estudio"),
   preferencias: () => pedir<Preferencias>("/api/preferencias"),
   guardarPreferencias: (alcance: "siempre" | "manana", p: Prefs) =>

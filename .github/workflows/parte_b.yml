@@ -27,8 +27,12 @@ concurrency:
 jobs:
   parte-b:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 25   # la B tarda ~1 min; el resto es esperar a que acabe la canción
     steps:
+      # Cuándo empezó (≈ cuándo el atajo empezó a reproducir la A): para saber cuándo
+      # termina la canción y mandar la notificación de calificarla.
+      - run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
 
       - uses: google-github-actions/auth@v3
@@ -55,3 +59,16 @@ jobs:
           if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
           if [ "${{ inputs.ensayo }}" = "true" ]; then args="$args --ensayo"; fi
           uv run --no-sync python scripts/parte_b.py $args
+
+      # La B ya está publicada (el atajo no espera esto): al terminar la canción, la
+      # notificación "Did you like it?". Solo si la disparó la alarma.
+      - name: Avisar al terminar la canción
+        if: ${{ !cancelled() && !inputs.ensayo && !inputs.forzar }}
+        timeout-minutes: 18
+        env:
+          AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}
+          AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
+          PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SNOOZE_ORIGEN: alarma
+        run: uv run --no-sync python scripts/avisar_cancion.py

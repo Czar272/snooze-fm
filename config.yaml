@@ -42,3 +42,9 @@ precios:
     claude-sonnet-5-5: [2.00, 10.00]
   tts_por_millon_caracteres: 30.00   # Google Cloud TTS, voces Chirp 3 HD
   tts_caracteres_gratis_mes: 1000000 # el primer millón de cada mes no se cobra
+
+# Notificaciones push a la app (Web Push). La llave pública no es secreta; la privada
+# está en Secret Manager (snooze-vapid-privada) y en el secreto VAPID_PRIVATE_KEY.
+notificaciones:
+  vapid_publica: BEoy1Da6IRiZ92Ly_Mx6mWaqRWlk7H9zHKRd0afhSovMUZps6FBNfIe635m8GMpGp9EcABu3lVMJx0DieVDvZY8
+  contacto: https://snooze-fm-644762394163.us-central1.run.app
