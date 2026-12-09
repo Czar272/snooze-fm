@@ -164,7 +164,16 @@ export interface ResumenDia {
   con_audio?: boolean;
 }
 
+export interface Corrida {
+  estado: "queued" | "in_progress" | "completed" | string;
+  resultado: "success" | "failure" | "cancelled" | string | null;
+  creada: string;
+  actualizada: string;
+}
+
 export const api = {
+  rehacer: () => pedir<{ lanzada: string }>("/api/rehacer", { method: "POST" }),
+  estadoRehacer: () => pedir<{ corrida: Corrida | null }>("/api/rehacer"),
   dia: (fecha: string) => pedir<Dia>(`/api/dia/${fecha}`),
   historial: (hasta?: string) =>
     pedir<{ dias: ResumenDia[]; antes: string | null }>(`/api/historial${hasta ? `?hasta=${hasta}` : ""}`),
