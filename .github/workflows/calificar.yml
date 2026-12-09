@@ -16,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: memoria   # no escribir la memoria a la vez que otra corrida
+  group: calificar   # dos votos seguidos van en orden; contra la A/B protege la memoria (versión)
   cancel-in-progress: false
 
 jobs:
