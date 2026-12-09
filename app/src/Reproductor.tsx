@@ -329,30 +329,50 @@ export function Expandido({ dia, p, titulo, cerrar }: { dia: Dia; p: Programa; t
   const tema = temaEn(dia, p.pista, p.enPista);
   const caps = capitulos(dia, p);
   const [arrastre, setArrastre] = useState<number | null>(null);
+  // Cerrar: deslizar hacia abajo (la hoja sigue al dedo) o el botón; primero la animación.
+  const [bajada, setBajada] = useState(0);
+  const [saliendo, setSaliendo] = useState(false);
   const inicioToque = useRef<number | null>(null);
+  const hoja = useRef<HTMLDivElement>(null);
+  const salir = () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    setTimeout(cerrar, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
+  };
   const t = arrastre ?? p.transcurrido;
   const cancion = tema === "cancion" ? dia.cancion : undefined;
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && salir();
     addEventListener("keydown", esc);
     return () => removeEventListener("keydown", esc);
-  }, [cerrar]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saliendo]);
 
   return (
     <div
-      className="now-playing"
+      ref={hoja}
+      className={`now-playing${saliendo ? " saliendo" : ""}${bajada ? " arrastrando" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label="Now playing"
-      onTouchStart={(e) => (inicioToque.current = e.touches[0].clientY)}
-      onTouchEnd={(e) => {
-        // Deslizar hacia abajo cierra, como en Apple Music.
-        if (inicioToque.current != null && e.changedTouches[0].clientY - inicioToque.current > 90) cerrar();
+      style={{ ["--bajada" as string]: `${bajada}px` }}
+      onTouchStart={(e) => {
+        // Solo desde arriba del todo: si no, el gesto es para desplazar el contenido.
+        inicioToque.current = (hoja.current?.scrollTop ?? 0) <= 0 ? e.touches[0].clientY : null;
+      }}
+      onTouchMove={(e) => {
+        if (inicioToque.current == null || e.target instanceof HTMLInputElement) return;
+        setBajada(Math.max(0, e.touches[0].clientY - inicioToque.current));
+      }}
+      onTouchEnd={() => {
+        // Como en Apple Music: si se bajó lo suficiente, se cierra; si no, vuelve a su lugar.
+        if (bajada > 120) salir();
+        else setBajada(0);
         inicioToque.current = null;
       }}
     >
-      <button className="np-grabber" onClick={cerrar} aria-label="Close player">
+      <button className="np-grabber" onClick={salir} aria-label="Close player">
         <span />
       </button>
 
