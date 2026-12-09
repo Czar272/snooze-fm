@@ -26,7 +26,7 @@
 - [x] Prompt de locutora: tono radio matutina, humor, cuentas útiles, entrada a la canción (2026-12-08; `prompts/locutora.md` + `snooze/guion.py`, vista previa con `scripts/ver_guion.py --audio`; falta ajustar con la opinión de Cesar)
 - [x] Ediciones especiales de lunes y domingo (2026-12-08; Monday Recap con marcador por meta y mejor día; Sunday Edition con lo que aún se puede cerrar y la agenda de la semana siguiente)
 - [x] Generación de voz con Google TTS y respaldo si falla (2026-12-08; `snooze/programa.py`: voz del día → Zephyr; si falla Claude, parte A corta de respaldo)
-- [ ] Música de fondo libre de derechos bajo la voz (a prueba)
+- [x] ~~Música de fondo libre de derechos bajo la voz (a prueba)~~ descartada (2026-12-08): solo voz; la música entra al final con la canción
 - [x] Action nocturna: parte A → Cloud Storage (2026-12-08; `.github/workflows/parte_a.yml`, 2:17 y 3:47 Guatemala; probada en Actions: 34 s)
 - [x] Action de la mañana (workflow_dispatch): parte B → Cloud Storage (2026-12-08; `.github/workflows/parte_b.yml`; parte B lista ~32 s después del disparo)
 - [x] Atajo: disparar parte B, reproducir A, esperar/reproducir B, luego la canción (2026-12-08; atajo "Snooze FM" probado en el iPhone de punta a punta)
@@ -44,7 +44,7 @@
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
 - [x] Dividir el audio en "programa" y "salida" (~10 s) (2026-12-08; probado en el iPhone: la salida = las 2 últimas frases de la parte B, ~8 s, suena encima de la canción con ducking)
 - [ ] Atajo: abrir URL → pausar → programa → reanudar canción → salida con ducking
-- [ ] Ajustar duraciones y transición hasta que se sienta natural
+- [ ] Ajustar duraciones y transición hasta que se sienta natural (idea de Cesar: que la canción entre antes, a mitad del reporte de sueño o al empezarlo; por ahora se queda como está)
 - [ ] (Mejora) Precarga nocturna: automatización al conectar el cargador abre la canción del día y la pausa, para que la mañana sea 100% sin desbloquear (requiere elegir la canción antes de dormir)
 - [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
 

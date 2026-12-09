@@ -120,6 +120,7 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 - 2026-12-08 · Atajo "Snooze FM" armado y probado en el iPhone: dispara la B, suena la A, espera la B (bandera `Lista` = "Si"), suena la B, abre la canción y el cierre suena encima. Funcionó completo; el sueño salió "no sincronizado" porque esa noche el reloj no registró sueño · usuario
 - 2026-12-08 · Ediciones especiales: lunes = Monday Recap (la semana que cerró, meta por meta, mejor día y arranque de la nueva); domingo = Sunday Edition (lo que aún se puede cerrar hoy, lo que ya no sin culpa, y agenda de la semana siguiente); ambas pueden llegar a 280 palabras · usuario (idea original)
 - 2026-12-08 · Racha de pasos: días seguidos hasta ayer con ≥ 10,000 pasos, sobre 60 días de Garmin (una sola consulta); un día sin datos corta la racha. La locutora la celebra desde 2 días · técnico
+- 2026-12-08 · Sin música de fondo bajo la voz; la música solo entra al final con la canción del día · usuario
 - 2026-12-08 · Token del atajo regenerado tras exponerse en la conversación; probado desde el iPhone (Action disparada y completada) · usuario
 
 ## Preguntas abiertas
