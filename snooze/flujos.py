@@ -1,0 +1,215 @@
+"""Los flujos completos del programa, reutilizables desde los scripts (Actions) y la API.
+
+  parte_a(hoy)   cron nocturno: datos → guion → canción → audio → ficha → memoria → manifiesto
+  parte_b(hoy)   al apagar la alarma: sueño → guion → audio de la B y su cierre
+  calificar()    voto 👎/👍/⭐ de la canción de un programa
+
+Cada flujo devuelve un Resultado; quien lo llama decide qué hacer con los avisos (los
+scripts terminan en rojo para que GitHub avise por correo).
+"""
+
+import time
+import traceback
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+from snooze import almacen, cancion, guion, programa
+from snooze.colector_garmin import recolectar_dias
+from snooze.config import config, metas
+from snooze.datos import datos_parte_a, datos_parte_b, describir_error
+from snooze.garmin import SesionGarmin
+from snooze.memoria import Memoria
+
+VOTOS = {"down": "👎", "up": "👍", "favorita": "⭐"}
+
+
+@dataclass
+class Resultado:
+    hecho: bool  # False = ya estaba publicada, no se hizo nada
+    resumen: str
+    avisos: list[str] = field(default_factory=list)
+
+
+def _cargar_memoria(avisos: list[str]) -> Memoria:
+    memoria = Memoria.cargar()
+    if memoria.version is None:
+        avisos.append("memoria ilegible: no se guardó nada en ella")
+    return memoria
+
+
+def _con_garmin(recolectar, hoy: date, memoria: Memoria) -> dict:
+    """Los datos con la sesión de Garmin; si la sesión no abre, sin ella."""
+    try:
+        with SesionGarmin() as g:
+            return recolectar(hoy, memoria, g)
+    except Exception as e:  # noqa: BLE001 — sin la sesión de Garmin el programa sale igual
+        print(f"⚠ Sesión de Garmin no disponible: {describir_error(e)}")
+        datos = recolectar(hoy, memoria, None)
+        datos["errores"].append(f"sesion_garmin: {describir_error(e)}")
+        return datos
+
+
+def parte_a(hoy: date, forzar: bool = False) -> Resultado:
+    """Si la A de hoy ya está publicada, no hace nada (el cron corre dos veces)."""
+    actual = almacen.leer_json_publico(programa.MANIFIESTO)
+    if actual and actual.get("fecha") == hoy.isoformat() and not forzar:
+        return Resultado(False, f"La parte A del {hoy} ya está publicada; nada que hacer.")
+
+    avisos: list[str] = []
+    memoria = _cargar_memoria(avisos)
+    datos = _con_garmin(datos_parte_a, hoy, memoria)
+
+    try:
+        a = guion.generar_parte_a(datos)
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        print("⚠ Falló el guion con Claude: se usa la versión corta de respaldo.")
+        a = guion.respaldo_parte_a(datos)
+        avisos.append(f"guion de respaldo: {describir_error(e)}")
+
+    cands = datos["candidatas_cancion"]
+    elegida = next((c for c in cands if c["id"] == a["cancion_id"]), None) or cancion.respaldo(
+        cands
+    )
+
+    # Orden: audio → ficha → memoria → manifiesto. El manifiesto va al final porque es lo
+    # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
+    manifiesto = programa.preparar_parte_a(hoy, a["guion"], elegida)
+    programa.guardar_ficha(
+        hoy,
+        "parte_a",
+        {
+            "datos": datos,
+            "guion": a,
+            "cancion": elegida,
+            "voz": manifiesto["voz"],
+            "efemeride": programa.efemeride_elegida(datos, a),
+        },
+    )
+    programa.registrar_en_memoria(memoria, hoy, a, elegida, datos.get("palabra_del_dia"))
+    memoria.guardar(hoy)
+    programa.publicar_manifiesto(manifiesto)
+
+    # Ya con el programa publicado (si esto falla, la mañana no se entera): los días
+    # anteriores con datos definitivos de Garmin, para el historial de la app.
+    try:
+        with SesionGarmin() as g:
+            for dia in recolectar_dias(g.api, hoy, metas()):
+                almacen.escribir_json_privado(f"dias/{dia['fecha']}.json", dia)
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"dias anteriores: {describir_error(e)}")
+
+    if elegida is None:
+        avisos.append("sin canción: la playlist no respondió")
+    titulo = f"{elegida['titulo']} — {elegida['artista']}" if elegida else "—"
+    return Resultado(
+        True,
+        f"✔ Parte A del {hoy} publicada · {len(a['guion'].split())} palabras · "
+        f"voz {manifiesto['voz']} · canción: {titulo}",
+        avisos + datos["errores"],
+    )
+
+
+def elegir_cancion_sin_a(hoy: date, memoria: Memoria) -> dict | None:
+    """La primera candidata del día (sin Claude, para no gastar tiempo); None si falla."""
+    try:
+        canciones = cancion.cargar_playlist(config()["musica"]["playlist_id"])
+        return cancion.respaldo(cancion.candidatas(canciones, memoria, hoy))
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠ No se pudo elegir canción: {type(e).__name__}")
+        return None
+
+
+def parte_b(hoy: date, forzar: bool = False) -> Resultado:
+    """Tiene que terminar mientras suena la A (~1.5 min). Si la B de hoy ya existe (el
+    atajo se disparó dos veces), no hace nada salvo con `forzar`."""
+    inicio = time.monotonic()
+    manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
+    if manifiesto.get("parte_b_fecha") == hoy.isoformat() and not forzar:
+        return Resultado(False, f"La parte B del {hoy} ya está publicada; nada que hacer.")
+
+    ficha = almacen.leer_json_privado(f"fichas/{hoy.isoformat()}.json") or {}
+    a = ficha.get("parte_a") or {}
+    texto_a = (a.get("guion") or {}).get("guion", "")
+    elegida = a.get("cancion")
+
+    avisos: list[str] = []
+    memoria = _cargar_memoria(avisos)
+    if not a:
+        avisos.append("no había parte A de hoy")
+    elegida_por_b = None
+    if elegida is None:  # no hay A de hoy: la B elige la canción para no repetir la de ayer
+        elegida_por_b = elegida = elegir_cancion_sin_a(hoy, memoria)
+        print(f"⚠ Sin parte A de hoy; canción elegida por la B: {elegida and elegida['titulo']}")
+
+    datos = _con_garmin(datos_parte_b, hoy, memoria)
+    print(
+        f"Datos listos en {time.monotonic() - inicio:.0f} s · "
+        f"sueño disponible: {datos['sueno'].get('disponible')}"
+    )
+
+    try:
+        b = guion.generar_parte_b(datos, texto_a, elegida)
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        print("⚠ Falló el guion con Claude: se usa la versión corta de respaldo.")
+        b = guion.respaldo_parte_b(datos, elegida)
+        avisos.append(f"guion de respaldo: {describir_error(e)}")
+    print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
+
+    programa.publicar_parte_b(hoy, b["guion"], elegida, b.get("cierre"))
+    programa.guardar_ficha(hoy, "parte_b", {"datos": datos, "guion": b})
+    programa.registrar_en_memoria(memoria, hoy, b, elegida_por_b)
+    memoria.guardar(hoy)
+
+    return Resultado(
+        True,
+        f"✔ Parte B del {hoy} publicada en {time.monotonic() - inicio:.0f} s · "
+        f"{len(b['guion'].split())} palabras",
+        avisos + datos["errores"],
+    )
+
+
+def cancion_del_dia(dia: date) -> dict | None:
+    """La canción del programa de ese día: la de la ficha, o la del manifiesto si la
+    eligió la B (no hubo A)."""
+    ficha = almacen.leer_json_privado(f"fichas/{dia.isoformat()}.json") or {}
+    elegida = (ficha.get("parte_a") or {}).get("cancion")
+    if elegida:
+        return elegida
+    manifiesto = almacen.leer_json_publico(programa.MANIFIESTO) or {}
+    c = manifiesto.get("cancion")
+    if manifiesto.get("parte_b_fecha") == dia.isoformat() and c:
+        return {"id": c["url"].split("v=")[-1], "titulo": c["titulo"], "artista": c["artista"]}
+    return None
+
+
+def calificar(voto: str, dia: date) -> dict:
+    """Registra el voto de la canción del programa de `dia`. Devuelve la canción.
+
+    down 👎 sale de la rotación · up 👍 rotación normal · favorita ⭐ vuelve antes.
+    Manda el último voto emitido (`votado`), así se puede cambiar de opinión.
+    """
+    if voto not in VOTOS:
+        raise ValueError(f"Voto inválido: {voto}")
+    c = cancion_del_dia(dia)
+    if c is None:
+        raise LookupError(f"No hay canción registrada para el {dia}.")
+    memoria = Memoria.cargar()
+    if memoria.version is None:
+        raise RuntimeError("La memoria no se pudo leer; el voto no se guardó")
+    votado = datetime.now(ZoneInfo(config()["zona_horaria"])).isoformat(timespec="seconds")
+    memoria.registrar(
+        "calificaciones",
+        dia,
+        {
+            "id": c["id"],
+            "titulo": c["titulo"],
+            "artista": c["artista"],
+            "voto": voto,
+            "votado": votado,
+        },
+    )
+    memoria.guardar(dia)
+    return c
