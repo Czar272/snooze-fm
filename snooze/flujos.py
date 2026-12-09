@@ -15,8 +15,9 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from snooze import almacen, cancion, guion, programa
+from snooze.ajustes import metas
 from snooze.colector_garmin import recolectar_dias
-from snooze.config import config, metas
+from snooze.config import config
 from snooze.datos import datos_parte_a, datos_parte_b, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
