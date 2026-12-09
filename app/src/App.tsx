@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, SinAutorizacion, token, type Dia } from "./api";
 import { Icon, Wave } from "./Icon";
+import { History } from "./History";
 import { Progress } from "./Progress";
 import { mmss, Today } from "./Today";
 
@@ -26,8 +27,9 @@ function useOscuro() {
   return oscuro;
 }
 
-/** El programa como en la mañana: parte A → parte B → cierre (sin la canción). */
-function usePrograma(dia: Dia | null) {
+/** El programa como en la mañana: parte A → parte B → cierre (sin la canción).
+ *  `alCargar` = empezar a sonar en cuanto cambia el día (al elegir uno del historial). */
+function usePrograma(dia: Dia | null, alCargar = false, alTerminar?: () => void) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [pista, setPista] = useState(0);
   const [sonando, setSonando] = useState(false);
@@ -38,7 +40,7 @@ function usePrograma(dia: Dia | null) {
 
   useEffect(() => {
     setPista(0);
-    setSonando(false);
+    setSonando(alCargar);
     setActual(0);
     setDuraciones([]);
     // Duración total: se leen los metadatos de cada audio.
@@ -66,6 +68,7 @@ function usePrograma(dia: Dia | null) {
         setSonando(false);
         setPista(0);
         setActual(0);
+        alTerminar?.();
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,6 +89,13 @@ function usePrograma(dia: Dia | null) {
     hay: pistas.length > 0,
     sonando,
     alternar: () => setSonando((s) => !s),
+    desdeElInicio: () => {
+      if (audio.current) audio.current.currentTime = 0;
+      setActual(0);
+      if (pista === 0 && audio.current) audio.current.play().catch(() => setSonando(false));
+      setPista(0);
+      setSonando(true);
+    },
     restante: total ? Math.max(0, total - transcurrido) : null,
     total: total || null,
   };
@@ -133,7 +143,14 @@ export default function App() {
   );
   const [error, setError] = useState<string>();
   const [aviso, setAviso] = useState<string>();
-  const programa = usePrograma(dia);
+  // Lo que suena en el reproductor: el programa de hoy, o uno del historial.
+  const [escucha, setEscucha] = useState<Dia | null>(null);
+  const enReproductor = escucha ?? dia;
+  const programa = usePrograma(enReproductor, escucha !== null, () => setEscucha(null));
+  const escuchar = (d: Dia) => {
+    if (enReproductor && d.fecha === enReproductor.fecha) programa.desdeElInicio();
+    else setEscucha(d);
+  };
 
   const cargar = useCallback(async () => {
     setEstado("cargando");
@@ -186,6 +203,7 @@ export default function App() {
     );
   else if (tab === "today" && dia) contenido = <Today dia={dia} avisar={avisar} />;
   else if (tab === "progress") contenido = <Progress hoy={dia} />;
+  else if (tab === "history") contenido = <History avisar={avisar} escuchar={escuchar} />;
   else
     contenido = (
       <div className="screen soon">
@@ -196,7 +214,13 @@ export default function App() {
     );
 
   const dentro = estado !== "token";
-  const nombreDia = dia ? new Date(`${dia.fecha}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" }) : "";
+  const delPasado = escucha !== null && escucha.fecha !== dia?.fecha;
+  const fechaReproductor = enReproductor ? new Date(`${enReproductor.fecha}T12:00:00`) : null;
+  const nombreDia = fechaReproductor
+    ? delPasado
+      ? fechaReproductor.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      : fechaReproductor.toLocaleDateString("en-US", { weekday: "long" })
+    : "";
 
   return (
     <div className={`app ${oscuro ? "dark" : ""}`}>
@@ -204,14 +228,14 @@ export default function App() {
       <div className="ambient ambient-two" />
       <main>{contenido}</main>
 
-      {dentro && dia && programa.hay && (
+      {dentro && enReproductor && programa.hay && (
         <div className="mini-player">
           <div className="mini-cover">
             <Wave dark />
           </div>
           <button className="mini-meta" onClick={programa.alternar}>
             <span>
-              {programa.sonando ? "NOW PLAYING" : "TODAY'S SHOW"}
+              {programa.sonando ? "NOW PLAYING" : delPasado ? "FROM THE ARCHIVE" : "TODAY'S SHOW"}
               {programa.restante != null ? ` · ${mmss(programa.restante)} ${programa.sonando ? "LEFT" : ""}` : ""}
             </span>
             <strong>{nombreDia}&apos;s show</strong>

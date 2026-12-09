@@ -29,7 +29,7 @@ const VOTOS: { voto: Voto; icono: string; texto: string }[] = [
   { voto: "favorita", icono: "star", texto: "Favorite" },
 ];
 
-function SongCard({ dia, avisar }: { dia: Dia; avisar: (t: string) => void }) {
+function SongCard({ dia, avisar, alVotar }: { dia: Dia; avisar: (t: string) => void; alVotar?: (v: Voto) => void }) {
   const c = dia.cancion!;
   const [voto, setVoto] = useState<Voto | undefined>(c.voto);
   const [enviando, setEnviando] = useState(false);
@@ -40,6 +40,7 @@ function SongCard({ dia, avisar }: { dia: Dia; avisar: (t: string) => void }) {
     setEnviando(true);
     try {
       await api.calificar(v, dia.fecha);
+      alVotar?.(v);
       avisar(v === "down" ? "Got it — it won't play again" : v === "favorita" ? "Saved as a favorite" : "Saved");
     } catch {
       setVoto(antes);
@@ -59,10 +60,7 @@ function SongCard({ dia, avisar }: { dia: Dia; avisar: (t: string) => void }) {
       <div className="song-copy">
         <span className="card-kicker">SONG OF THE DAY</span>
         <h2>{c.titulo}</h2>
-        <p className="artist">
-          {c.artista}
-          {c.duracion_s ? ` · ${mmss(c.duracion_s)}` : ""}
-        </p>
+        <p className="artist">{c.artista}</p>
         {c.por_que && (
           <p className="why">
             <span>Why this one?</span> {c.por_que}
@@ -312,7 +310,18 @@ function StoryCard({ dia }: { dia: Dia }) {
   );
 }
 
-export function Today({ dia, avisar }: { dia: Dia; avisar: (t: string) => void }) {
+export function Today({
+  dia,
+  avisar,
+  pasado = false,
+  alVotar,
+}: {
+  dia: Dia;
+  avisar: (t: string) => void;
+  /** Un programa del historial: sin el encabezado de la marca y "AIRED" en lugar de "ON AIR". */
+  pasado?: boolean;
+  alVotar?: (v: Voto) => void;
+}) {
   const d = fecha(dia.fecha);
   const etiqueta = d
     .toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })
@@ -320,19 +329,22 @@ export function Today({ dia, avisar }: { dia: Dia; avisar: (t: string) => void }
   const edicion = dia.edicion === "monday" ? "MONDAY RECAP · " : dia.edicion === "sunday" ? "SUNDAY EDITION · " : "";
   return (
     <div className="screen today-screen">
-      <header className="on-air-header">
-        <div className="brand-mark" aria-label="Snooze FM">
-          <span>S</span>
-          <Wave />
-        </div>
-        <div className="avatar" style={{ display: "grid", placeItems: "center" }} aria-hidden="true">
-          C
-        </div>
-      </header>
+      {!pasado && (
+        <header className="on-air-header">
+          <div className="brand-mark" aria-label="Snooze FM">
+            <span>S</span>
+            <Wave />
+          </div>
+          <div className="avatar" style={{ display: "grid", placeItems: "center" }} aria-hidden="true">
+            C
+          </div>
+        </header>
+      )}
 
-      <div className="broadcast-title">
+      <div className={`broadcast-title ${pasado ? "aired" : ""}`}>
         <div className="live-line">
-          <i /> {edicion}ON AIR · {etiqueta}
+          <i /> {edicion}
+          {pasado ? "AIRED" : "ON AIR"} · {etiqueta}
         </div>
         <h1>
           Good morning,
@@ -346,7 +358,7 @@ export function Today({ dia, avisar }: { dia: Dia; avisar: (t: string) => void }
         )}
       </div>
 
-      {dia.cancion && <SongCard key={dia.fecha} dia={dia} avisar={avisar} />}
+      {dia.cancion && <SongCard key={dia.fecha} dia={dia} avisar={avisar} alVotar={alVotar} />}
       <SleepCard dia={dia} />
       <AgendaCard dia={dia} />
       <Goals dia={dia} />
