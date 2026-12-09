@@ -8,6 +8,7 @@ import json
 from functools import cache
 from pathlib import Path
 
+from google.api_core.exceptions import NotFound, PreconditionFailed
 from google.cloud import storage
 
 from snooze.config import requerida
@@ -42,9 +43,31 @@ def leer_json_privado(ruta: str):
     return json.loads(blob.download_as_text(encoding="utf-8")) if blob.exists() else None
 
 
-def escribir_json_privado(ruta: str, datos) -> None:
+# Otro proceso escribió el archivo entre nuestra lectura y nuestra escritura.
+ConflictoDeVersion = PreconditionFailed
+
+
+def leer_json_privado_con_version(ruta: str):
+    """(datos, versión) del bucket privado; (None, 0) si no existe.
+
+    La versión es la "generation" de Cloud Storage: escribir con ella falla si alguien
+    más escribió en medio (ver escribir_json_privado).
+    """
+    blob = _blob(requerida("PRIVATE_BUCKET"), ruta)
+    try:
+        texto = blob.download_as_text(encoding="utf-8")
+    except NotFound:
+        return None, 0
+    return json.loads(texto), blob.generation
+
+
+def escribir_json_privado(ruta: str, datos, si_version: int | None = None) -> None:
+    """Escribe el JSON. Con `si_version`, solo si el archivo sigue en esa versión
+    (0 = solo si no existe); si no, lanza ConflictoDeVersion."""
     _blob(requerida("PRIVATE_BUCKET"), ruta).upload_from_string(
-        json.dumps(datos, ensure_ascii=False, indent=1), content_type="application/json"
+        json.dumps(datos, ensure_ascii=False, indent=1),
+        content_type="application/json",
+        if_generation_match=si_version,
     )
 
 
