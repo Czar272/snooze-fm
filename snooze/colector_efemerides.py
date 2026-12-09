@@ -35,6 +35,7 @@ def elegir_efemerides(datos: dict, hoy: date) -> list[dict]:
                 "texto": texto,
                 "tema": principal.get("normalizedtitle") or principal.get("title"),
                 "contexto": _limpiar(principal.get("extract", ""))[:400] or None,
+                "enlace": ((principal.get("content_urls") or {}).get("desktop") or {}).get("page"),
             }
         )
     return candidatas
