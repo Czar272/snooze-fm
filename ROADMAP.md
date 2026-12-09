@@ -38,9 +38,9 @@
 - [x] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta" (2026-12-08; `resumir_semana`: total, faltan y por día restante)
 - [x] Ejercicio según el clima: mejor hora para moverse afuera (temperatura, lluvia, UV, luz) que no choca con el calendario, más una alternativa; bajo techo si llueve todo el día
 - [x] Estrés y Body Battery: estrés de ayer contra la semana, minutos de estrés alto, Body Battery mínima y el veredicto de Garmin; Body Battery al despertar en la parte B
-- [ ] Rachas (días seguidos cumpliendo metas) — pasos listo (2026-12-08, ventana de 60 días); faltan otras metas si se quieren
+- [x] Rachas: pasos (2026-12-08, ventana de 60 días) y sueño (2026-12-09, noches seguidas durmiendo lo necesario, hasta 21 hacia atrás)
 - [x] Calificar la canción y usarlo en la elección (desde la app, con 4 niveles de peso)
-- [ ] Feed de podcast privado con los programas en Cloud Storage
+- [x] Feed de podcast privado: episodio por día (A + B + cierre) y feed RSS en la carpeta secreta; enlace en Studio
 
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
 - [x] Dividir el audio en "programa" y "salida" (~10 s) (2026-12-08; probado en el iPhone: la salida = las 2 últimas frases de la parte B, ~8 s, suena encima de la canción con ducking)
