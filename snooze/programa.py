@@ -11,6 +11,7 @@ En el bucket privado: fichas/AAAA-MM-DD.json con datos, guion y lo usado (para l
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -124,16 +125,43 @@ def manifiesto_para_b(actual: dict | None, dia: date, cancion_b: dict | None) ->
     return m
 
 
+def unir_mp3(primero: Path, segundo: Path, destino: Path) -> None:
+    """Un audio detrás del otro (mismo formato de TTS): ffmpeg sin recodificar si está;
+    si no, los cuadros MP3 seguidos, que los reproductores leen igual."""
+    if shutil.which("ffmpeg"):
+        lista = destino.with_suffix(".txt")
+        lista.write_text(f"file '{primero.as_posix()}'\nfile '{segundo.as_posix()}'\n")
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lista)]
+            + ["-c", "copy", str(destino)],
+            check=True,
+        )
+    else:
+        destino.write_bytes(primero.read_bytes() + segundo.read_bytes())
+
+
 def publicar_parte_b(
-    dia: date, guion_b: str, cancion_b: dict | None = None, cierre: str | None = None
+    dia: date,
+    guion_b: str,
+    cancion_b: dict | None = None,
+    cierre: str | None = None,
+    antes: bytes | None = None,
 ) -> dict:
-    """Sube la B y su cierre y marca el manifiesto como listo para hoy."""
+    """Sube la B y su cierre y marca el manifiesto como listo para hoy.
+
+    `antes` = el audio de una A generada en la mañana (respaldo): va dentro de la B,
+    porque el atajo ya pasó el momento de reproducir la A."""
     principal, salida = separar_cierre(guion_b, cierre)
     manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
     voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
     with tempfile.TemporaryDirectory() as tmp:
         mp3_b, mp3_s = Path(tmp) / "parte_b.mp3", Path(tmp) / "salida.mp3"
         voz = sintetizar_con_respaldo(principal, dia, mp3_b, voz)
+        if antes:
+            mp3_a, mp3_ab = Path(tmp) / "a.mp3", Path(tmp) / "ab.mp3"
+            mp3_a.write_bytes(antes)
+            unir_mp3(mp3_a, mp3_b, mp3_ab)
+            mp3_b = mp3_ab
         manifiesto["parte_b"] = _subir(mp3_b, "parte_b.mp3", dia)
         manifiesto["salida"] = None  # nunca dejar el cierre de otro día
         if salida:
