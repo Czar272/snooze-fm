@@ -38,7 +38,7 @@
 - [x] Meta semanal de calorías con cuentas de "cómo vas" y "cómo repartir lo que falta" (2026-12-08; `resumir_semana`: total, faltan y por día restante)
 - [ ] Ejercicio según el clima
 - [ ] Rachas (días seguidos cumpliendo metas) — pasos listo (2026-12-08, ventana de 60 días); faltan otras metas si se quieren
-- [ ] Atajo 👍/👎 para calificar la canción y usarlo en la elección
+- [ ] Atajo 👍/👎 para calificar la canción y usarlo en la elección — Action `calificar.yml` y elección listas (2026-12-08); falta que Cesar arme el atajo
 - [ ] Feed de podcast privado con los programas en Cloud Storage
 
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
