@@ -147,31 +147,40 @@ def test_unir_mp3_sin_ffmpeg(tmp_path, monkeypatch):
 
 
 def test_sintetizar_por_secciones_marca_donde_empieza_cada_tema(tmp_path, monkeypatch):
-    duraciones = iter([4.5, 10.25, 3.0])
-    voces = []
+    voces = {}
 
     def sintetizar(texto, dia, destino, voz=None):
         destino.write_bytes(texto.encode())
-        voces.append(voz)
-        return voz or "Aoede"
+        voces[texto] = voz
+        return voz
 
+    # Cada línea dura lo que mide su texto (determinista aunque se graben en paralelo).
     monkeypatch.setattr(programa, "sintetizar_con_respaldo", sintetizar)
-    monkeypatch.setattr(programa, "duracion_mp3", lambda ruta: next(duraciones))
+    monkeypatch.setattr(programa, "duracion_mp3", lambda ruta: len(ruta.read_bytes()) / 2)
     monkeypatch.setattr(programa.shutil, "which", lambda nombre: None)
     secciones = [
-        {"tema": "saludo", "texto": "Hi. "},
-        {"tema": "clima", "texto": "Sunny. "},
-        {"tema": "cierre", "texto": "Bye."},
+        {"tema": "saludo", "lineas": [{"quien": "host", "texto": "Hi. "}]},
+        {
+            "tema": "clima",
+            "lineas": [
+                {"quien": "cohost", "texto": "Sunny. "},
+                {"quien": "host", "texto": "Hot! "},
+            ],
+        },
+        {"tema": "cierre", "texto": "Bye."},  # sección vieja: un solo texto del host
     ]
     destino = tmp_path / "a.mp3"
-    voz, linea = programa.sintetizar_por_secciones(secciones, date(2026, 12, 10), tmp_path, destino)
-    assert voz == "Aoede" and voces == [None, "Aoede", "Aoede"]  # todas con la misma voz
+    voz, linea = programa.sintetizar_por_secciones(
+        secciones, date(2026, 12, 10), tmp_path, destino, "Aoede", "Charon"
+    )
+    assert voz == "Aoede"
+    assert voces == {"Hi. ": "Aoede", "Sunny. ": "Charon", "Hot! ": "Aoede", "Bye.": "Aoede"}
     assert linea == [
         {"tema": "saludo", "inicio": 0.0},
-        {"tema": "clima", "inicio": 4.5},
-        {"tema": "cierre", "inicio": 14.75},
+        {"tema": "clima", "inicio": 2.0},
+        {"tema": "cierre", "inicio": 8.0},
     ]
-    assert destino.read_bytes() == b"Hi. Sunny. Bye."
+    assert destino.read_bytes() == b"Hi. Sunny. Hot! Bye."
 
 
 def test_respaldo_parte_a_tambien_va_por_secciones():
