@@ -1,14 +1,14 @@
-# Califica la canción del día (👍/👎). La dispara el atajo "Snooze FM 👍👎" con
-# {"ref": "main", "inputs": {"voto": "up"}}  (o "down").
+# Califica la canción del día: down = 👎, up = 👍, favorita = ⭐. La disparará la app
+# (o un atajo) con {"ref": "main", "inputs": {"voto": "up"}}.
 name: calificar
 
 on:
   workflow_dispatch:
     inputs:
       voto:
-        description: "up = 👍, down = 👎"
+        description: "down = 👎 no me gusta, up = 👍 me gusta, favorita = ⭐"
         type: choice
-        options: [up, down]
+        options: [down, up, favorita]
         required: true
 
 permissions:
