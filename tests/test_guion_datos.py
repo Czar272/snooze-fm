@@ -47,3 +47,26 @@ def test_edicion():
     assert edicion(date(2026, 12, 14)) == "monday"
     assert edicion(date(2026, 12, 13)) == "sunday"
     assert edicion(date(2026, 12, 9)) == "regular"
+
+
+def test_describir_error_sin_urls_secretas():
+    from snooze.datos import describir_error
+
+    e = ConnectionError(
+        "400 Client Error for url: https://p123-caldav.icloud.com/published/2/SECRETO"
+    )
+    texto = describir_error(e)
+    assert texto.startswith("ConnectionError: 400 Client Error")
+    assert "SECRETO" not in texto and "icloud" not in texto
+    assert describir_error(KeyError()) == "KeyError"
+
+
+def test_terminar_en_rojo_solo_con_avisos():
+    import pytest
+
+    from snooze.programa import terminar
+
+    terminar([])  # sin avisos: no sale
+    with pytest.raises(SystemExit) as salida:
+        terminar(["clima: Timeout"])
+    assert salida.value.code == 1

@@ -14,7 +14,7 @@ from datetime import date
 
 from snooze import almacen, cancion, guion, programa
 from snooze.config import config
-from snooze.datos import datos_parte_b
+from snooze.datos import datos_parte_b, describir_error
 from snooze.garmin import SesionGarmin
 from snooze.memoria import Memoria
 
@@ -48,7 +48,12 @@ def main() -> None:
     texto_a = (parte_a.get("guion") or {}).get("guion", "")
     elegida = parte_a.get("cancion")
 
+    avisos = []
     memoria = Memoria.cargar()
+    if memoria.version is None:
+        avisos.append("memoria ilegible: no se guardó nada en ella")
+    if not parte_a:
+        avisos.append("no había parte A de hoy")
     elegida_por_b = None
     if elegida is None:  # no hay A de hoy: la B elige la canción para no repetir la de ayer
         elegida_por_b = elegir_cancion_sin_a(hoy, memoria)
@@ -58,19 +63,20 @@ def main() -> None:
         with SesionGarmin() as g:
             datos = datos_parte_b(hoy, memoria, g)
     except Exception as e:  # noqa: BLE001
-        print(f"⚠ Garmin no disponible: {type(e).__name__}")
+        print(f"⚠ Sesión de Garmin no disponible: {describir_error(e)}")
         datos = datos_parte_b(hoy, memoria, None)
-        datos["errores"].append(f"garmin: {type(e).__name__}")
+        datos["errores"].append(f"sesion_garmin: {describir_error(e)}")
     print(
         f"Datos listos en {time.monotonic() - inicio:.0f} s · sueño disponible: {datos['sueno'].get('disponible')}"
     )
 
     try:
         b = guion.generar_parte_b(datos, texto_a, elegida)
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         print("⚠ Falló el guion con Claude: se usa la versión corta de respaldo.")
         b = guion.respaldo_parte_b(datos, elegida)
+        avisos.append(f"guion de respaldo: {describir_error(e)}")
     print(f"Guion listo en {time.monotonic() - inicio:.0f} s")
 
     programa.publicar_parte_b(hoy, b["guion"], elegida)
@@ -83,8 +89,7 @@ def main() -> None:
         f"✔ Parte B del {hoy} publicada en {time.monotonic() - inicio:.0f} s · "
         f"{len(b['guion'].split())} palabras"
     )
-    if datos["errores"]:
-        print(f"⚠ Colectores con error: {datos['errores']}")
+    programa.terminar(avisos + datos["errores"])
 
 
 if __name__ == "__main__":
