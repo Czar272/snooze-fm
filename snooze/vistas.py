@@ -168,3 +168,23 @@ def vista_semana(lunes: date, hoy: date, docs: list[dict], metas: dict) -> dict:
             "noches": len(noches),
         },
     }
+
+
+def resumen_dia(vista: dict) -> dict:
+    """Lo que la lista del historial muestra de un día (el detalle sale de /api/dia)."""
+    c = vista.get("cancion") or {}
+    s = vista.get("sueno") or {}
+    e = vista.get("efemeride") or {}
+    return _sin_vacios(
+        {
+            "fecha": vista["fecha"],
+            "edicion": vista.get("edicion"),
+            "cancion": _sin_vacios(
+                {k: c.get(k) for k in ("id", "titulo", "artista", "url", "voto")}
+            ),
+            "sueno_horas": s.get("horas") if s.get("disponible") else None,
+            "palabra": (vista.get("palabra") or {}).get("palabra"),
+            "efemeride": _sin_vacios({"anio": e.get("anio"), "tema": e.get("tema")}),
+            "con_audio": bool(vista.get("audios")),
+        }
+    )

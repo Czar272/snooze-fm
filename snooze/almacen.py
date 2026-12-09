@@ -124,6 +124,16 @@ def leer_jsons_privados(carpeta: str, desde: str, hasta: str) -> list:
         return list(hilos.map(lambda b: json.loads(b.download_as_text(encoding="utf-8")), blobs))
 
 
+def nombres_privados(carpeta: str) -> list[str]:
+    """Los nombres (sin .json) de los JSON de `carpeta/`, ordenados; p. ej. las fechas de fichas/."""
+    prefijo = ruta_privada(f"{carpeta}/")
+    return sorted(
+        b.name[len(prefijo) : -5]
+        for b in _cliente().list_blobs(requerida("PRIVATE_BUCKET"), prefix=prefijo)
+        if b.name.endswith(".json") and "/" not in b.name[len(prefijo) :]
+    )
+
+
 def url_publica(nombre: str) -> str:
     """URL de un archivo bajo la carpeta secreta del bucket público."""
     return (
