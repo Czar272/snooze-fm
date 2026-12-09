@@ -17,7 +17,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from snooze import ajustes, almacen, flujos, programa
+from snooze import acciones, ajustes, almacen, flujos, programa
 from snooze.colector_garmin import lunes_de
 from snooze.config import RAIZ
 from snooze.memoria import Memoria
@@ -36,6 +36,45 @@ def autorizado(
     esperado = os.getenv("API_TOKEN", "")
     if not esperado or cred is None or not hmac.compare_digest(cred.credentials, esperado):
         raise HTTPException(401, "Token inválido", headers={"WWW-Authenticate": "Bearer"})
+
+
+def _token_de_google(token: str) -> str | None:
+    """El correo de la cuenta de servicio si `token` es un ID token de Google válido para
+    este servicio (lo manda Cloud Scheduler); None si no."""
+    audiencia = os.getenv("SERVICIO_URL", "")
+    if not audiencia or token.count(".") != 2:
+        return None
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2 import id_token
+
+        datos = id_token.verify_oauth2_token(token, Request(), audience=audiencia)
+    except Exception:  # noqa: BLE001
+        return None
+    return datos.get("email") if datos.get("email_verified") else None
+
+
+def autorizado_o_scheduler(
+    cred: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> None:
+    """El token personal, o un ID token de Google de la cuenta de Cloud Scheduler."""
+    esperado = os.getenv("API_TOKEN", "")
+    if cred and esperado and hmac.compare_digest(cred.credentials, esperado):
+        return
+    cuenta = os.getenv("SCHEDULER_SA", "")
+    if cred and cuenta and _token_de_google(cred.credentials) == cuenta:
+        return
+    raise HTTPException(401, "Token inválido", headers={"WWW-Authenticate": "Bearer"})
+
+
+def _lanzar(accion: str) -> dict:
+    try:
+        acciones.lanzar(accion)
+    except acciones.SinToken:
+        raise HTTPException(503, "Falta configurar el token de GitHub") from None
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"No se pudo lanzar: {type(e).__name__}") from None
+    return {"lanzada": accion}
 
 
 def _fecha(texto: str) -> date:
@@ -175,6 +214,28 @@ def calificar(c: Calificacion) -> dict:
     except RuntimeError as e:
         raise HTTPException(503, str(e)) from None
     return {"voto": c.voto, "id": cancion["id"], "titulo": cancion["titulo"]}
+
+
+@app.post("/api/rehacer", dependencies=[Depends(autorizado)])
+def rehacer() -> dict:
+    """Regenerar el programa de hoy (parte A + B forzadas) con los datos de este momento."""
+    return _lanzar("rehacer")
+
+
+@app.get("/api/rehacer", dependencies=[Depends(autorizado)])
+def estado_rehacer() -> dict:
+    try:
+        return {"corrida": acciones.ultima_corrida("rehacer")}
+    except acciones.SinToken:
+        raise HTTPException(503, "Falta configurar el token de GitHub") from None
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"GitHub no respondió: {type(e).__name__}") from None
+
+
+@app.post("/api/programar/parte-a", dependencies=[Depends(autorizado_o_scheduler)])
+def programar_parte_a() -> dict:
+    """La llama Cloud Scheduler de madrugada: lanza la parte A (si ya está, no hace nada)."""
+    return _lanzar("parte-a")
 
 
 class AppWeb(StaticFiles):

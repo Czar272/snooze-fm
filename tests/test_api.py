@@ -245,3 +245,49 @@ def test_historial(cliente, monkeypatch):
     v = cliente.get("/api/historial?hasta=2026-09-10", headers=AUTH).json()
     assert v == {"dias": [], "antes": None} and len(pedidos) == n
     assert cliente.get("/api/historial?n=91", headers=AUTH).status_code == 422
+
+
+def test_rehacer_y_programar(cliente, monkeypatch):
+    lanzadas = []
+    monkeypatch.setattr(api.acciones, "lanzar", lambda a: lanzadas.append(a))
+    monkeypatch.setattr(api.acciones, "ultima_corrida", lambda a: {"estado": "queued"})
+    assert cliente.post("/api/rehacer").status_code == 401
+    assert cliente.post("/api/rehacer", headers=AUTH).json() == {"lanzada": "rehacer"}
+    assert cliente.get("/api/rehacer", headers=AUTH).json() == {"corrida": {"estado": "queued"}}
+
+    # Cloud Scheduler: el token personal sirve, y también un ID token de su cuenta.
+    monkeypatch.setenv("SCHEDULER_SA", "cron@p.iam.gserviceaccount.com")
+    monkeypatch.setattr(
+        api,
+        "_token_de_google",
+        lambda t: "cron@p.iam.gserviceaccount.com" if t == "g.o.k" else "x@y",
+    )
+    assert cliente.post("/api/programar/parte-a", headers=AUTH).status_code == 200
+    assert (
+        cliente.post(
+            "/api/programar/parte-a", headers={"Authorization": "Bearer g.o.k"}
+        ).status_code
+        == 200
+    )
+    assert (
+        cliente.post(
+            "/api/programar/parte-a", headers={"Authorization": "Bearer o.t.ro"}
+        ).status_code
+        == 401
+    )
+    # El ID token de Google no abre el resto de la API.
+    assert (
+        cliente.post("/api/rehacer", headers={"Authorization": "Bearer g.o.k"}).status_code == 401
+    )
+    assert lanzadas == ["rehacer", "parte-a", "parte-a"]
+
+
+def test_rehacer_sin_token_de_github(cliente, monkeypatch):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    r = cliente.post("/api/rehacer", headers=AUTH)
+    assert r.status_code == 503
+
+
+def test_token_de_google_sin_configurar(monkeypatch):
+    monkeypatch.delenv("SERVICIO_URL", raising=False)
+    assert api._token_de_google("a.b.c") is None

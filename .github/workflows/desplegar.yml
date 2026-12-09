@@ -60,8 +60,8 @@ jobs:
             --image "$IMAGEN:${GITHUB_SHA::7}" \
             --region "$REGION" \
             --service-account snooze-fm-api@snooze-fm.iam.gserviceaccount.com \
-            --set-secrets API_TOKEN=snooze-api-token:latest \
-            --set-env-vars "AUDIO_BUCKET=$AUDIO_BUCKET,AUDIO_PREFIX=$AUDIO_PREFIX,PRIVATE_BUCKET=$PRIVATE_BUCKET" \
+            --set-secrets API_TOKEN=snooze-api-token:latest,GITHUB_TOKEN=snooze-github-token:latest \
+            --set-env-vars "AUDIO_BUCKET=$AUDIO_BUCKET,AUDIO_PREFIX=$AUDIO_PREFIX,PRIVATE_BUCKET=$PRIVATE_BUCKET,SCHEDULER_SA=snooze-fm-scheduler@snooze-fm.iam.gserviceaccount.com,SERVICIO_URL=https://snooze-fm-644762394163.us-central1.run.app" \
             --min-instances 0 --max-instances 1 --memory 512Mi --cpu 1 \
             --quiet
 
