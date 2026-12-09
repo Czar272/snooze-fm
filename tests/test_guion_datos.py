@@ -35,7 +35,7 @@ def test_esquemas():
     assert set(a["required"]) == set(a["properties"]) and a["additionalProperties"] is False
     assert "enum" not in esquema_parte_a([])["schema"]["properties"]["cancion_id"]
     assert ESQUEMA_PARTE_B["schema"]["required"] == [
-        "cuerpo",
+        "lineas",
         "cierre",
         "conclusion_sueno",
         "consejo",
@@ -77,3 +77,18 @@ def test_terminar_en_rojo_solo_con_avisos():
     with pytest.raises(SystemExit) as salida:
         terminar(["clima: Timeout"])
     assert salida.value.code == 1
+
+
+def test_lineas_y_transcripcion():
+    from snooze.guion import lineas_de, transcripcion, unir_secciones
+
+    duo = {
+        "tema": "clima",
+        "lineas": [{"quien": "host", "texto": "Sunny."}, {"quien": "cohost", "texto": " "}],
+    }
+    viejo = {"tema": "saludo", "texto": "Hi."}
+    assert lineas_de(duo) == [{"quien": "host", "texto": "Sunny."}]  # sin líneas vacías
+    assert lineas_de(viejo) == [{"quien": "host", "texto": "Hi."}]
+    assert unir_secciones([viejo, duo]) == "Hi. Sunny."
+    lineas = [{"quien": "host", "texto": "Hi."}, {"quien": "cohost", "texto": "Yo."}]
+    assert transcripcion(lineas, {"host": "Aoede", "cohost": "Charon"}) == "Aoede: Hi.\nCharon: Yo."
