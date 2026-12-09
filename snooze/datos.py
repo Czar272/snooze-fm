@@ -56,6 +56,44 @@ def recientes_para_guion(memoria: Memoria, hoy: date) -> dict:
     }
 
 
+def _hora_texto(h: int) -> str:
+    return f"{h % 12 or 12} {'a.m.' if h < 12 else 'p.m.'}"
+
+
+def sugerencia_ejercicio(clima: dict | None, calendario: dict | None) -> dict | None:
+    """El mejor momento de hoy para moverse afuera: la hora mejor puntuada por el clima
+    que no choca con un evento del calendario, y una alternativa. Si llueve todo el día,
+    sugiere hacerlo bajo techo."""
+    ej = (clima or {}).get("ejercicio")
+    if not ej:
+        return None
+    if ej.get("interior"):
+        return {"interior": True}
+    ocupadas = set()
+    for e in (calendario or {}).get("hoy") or []:
+        if e.get("todo_el_dia") or not e.get("inicio"):
+            continue
+        ini = int(e["inicio"][:2])
+        fin = int(e["fin"][:2]) + (1 if e["fin"][3:] != "00" else 0) if e.get("fin") else ini + 1
+        ocupadas.update(range(ini, max(fin, ini + 1)))
+    libres = [h for h in ej["mejores"] if h["hora"] not in ocupadas]
+    if not libres:
+        return None
+    mejor = libres[0]
+    salida = {
+        "interior": False,
+        "hora": _hora_texto(mejor["hora"]),
+        "temp": mejor["temp"],
+        "prob_lluvia": mejor["prob_lluvia"],
+        "uv": mejor["uv"],
+        "motivos": mejor["motivos"],
+    }
+    otra = next((h for h in libres[1:] if abs(h["hora"] - mejor["hora"]) >= 3), None)
+    if otra:
+        salida["alternativa"] = _hora_texto(otra["hora"])
+    return salida
+
+
 def para_guion(preferencias: dict | None) -> dict:
     """Lo de las preferencias que le sirve al guion (la voz no: esa la pone el audio)."""
     p = preferencias or {}
@@ -74,7 +112,7 @@ def datos_parte_a(
     canciones = (
         _intentar("playlist", errores, cancion.cargar_playlist, cfg["musica"]["playlist_id"]) or []
     )
-    return {
+    datos = {
         "fecha": hoy.isoformat(),
         "dia_semana": hoy.strftime("%A"),
         "edicion": edicion(hoy),
@@ -110,6 +148,8 @@ def datos_parte_a(
         **recientes_para_guion(memoria, hoy),
         "errores": errores,
     }
+    datos["sugerencia_ejercicio"] = sugerencia_ejercicio(datos["clima"], datos["calendario"])
+    return datos
 
 
 def datos_parte_b(hoy: date, memoria: Memoria, sesion_garmin=None) -> dict:

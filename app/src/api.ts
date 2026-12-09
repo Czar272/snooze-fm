@@ -111,6 +111,8 @@ export interface Dia {
   consejo?: string;
   garmin?: Garmin;
   clima?: Clima;
+  /** El mejor momento de hoy para moverse afuera (clima + calendario). */
+  ejercicio?: { interior: boolean; hora?: string; alternativa?: string; temp?: number; motivos?: string[] };
   calendario?: { hoy: Evento[]; proximos: Evento[] };
   palabra?: {
     palabra: string;
