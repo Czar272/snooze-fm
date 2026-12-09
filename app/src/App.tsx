@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, SinAutorizacion, token, type Dia } from "./api";
 import { Icon, Wave } from "./Icon";
 import { History } from "./History";
+import { Preferences } from "./Preferences";
 import { Progress } from "./Progress";
 import { Expandido, usePrograma } from "./Reproductor";
 import { mmss, Today } from "./Today";
@@ -132,6 +133,7 @@ export default function App() {
   else if (tab === "today" && dia) contenido = <Today dia={dia} avisar={avisar} />;
   else if (tab === "progress") contenido = <Progress hoy={dia} />;
   else if (tab === "history") contenido = <History avisar={avisar} escuchar={escuchar} />;
+  else if (tab === "preferences") contenido = <Preferences avisar={avisar} />;
   else
     contenido = (
       <div className="screen soon">
