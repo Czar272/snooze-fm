@@ -155,9 +155,11 @@ def resumir_clima(datos: dict, ciudad: str) -> dict:
     }
 
 
-def recolectar_clima(cfg: dict) -> dict:
-    """cfg = config()  (usa cfg["clima"] y cfg["zona_horaria"]). Pronóstico de hoy."""
+def recolectar_clima(cfg: dict, dia=None) -> dict:
+    """cfg = config()  (usa cfg["clima"] y cfg["zona_horaria"]). Pronóstico de hoy, o de
+    `dia` (p. ej. mañana, para elegir la canción la noche anterior)."""
     clima = cfg["clima"]
+    fechas = {"start_date": dia.isoformat(), "end_date": dia.isoformat()} if dia else {}
     r = requests.get(
         URL,
         timeout=20,
@@ -165,7 +167,8 @@ def recolectar_clima(cfg: dict) -> dict:
             "latitude": clima["latitud"],
             "longitude": clima["longitud"],
             "timezone": cfg["zona_horaria"],
-            "forecast_days": 1,
+            **({} if dia else {"forecast_days": 1}),
+            **fechas,
             "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,"
             "precipitation_sum,weather_code,uv_index_max,sunrise,sunset",
             "hourly": "temperature_2m,precipitation_probability,weather_code,uv_index",
