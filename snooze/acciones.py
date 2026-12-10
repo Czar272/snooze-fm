@@ -16,6 +16,8 @@ ACCIONES = {
     "rehacer": ("rehacer.yml", {}),  # regenerar el programa de hoy (A + B)
     # la A de la noche, sin forzar (no hace nada si ya está); la lanza Cloud Scheduler
     "parte-a": ("parte_a.yml", {"origen": "scheduler"}),
+    # la canción de mañana (10 p.m.), para la precarga al conectar el cargador
+    "cancion": ("cancion.yml", {}),
 }
 
 
