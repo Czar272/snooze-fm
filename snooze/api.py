@@ -351,6 +351,34 @@ def estado_rehacer() -> dict:
         raise HTTPException(502, f"GitHub no respondió: {type(e).__name__}") from None
 
 
+@app.post("/api/programar/cancion", dependencies=[Depends(autorizado_o_scheduler)])
+def programar_cancion() -> dict:
+    """La llama Cloud Scheduler a las 10 p.m.: elige la canción de mañana."""
+    return _lanzar("cancion")
+
+
+@app.post("/api/precarga", dependencies=[Depends(autorizado)])
+def precarga() -> dict:
+    """La llama la automatización del cargador después de abrir y pausar la canción de
+    mañana: así el atajo de la alarma solo le da Play (sin desbloquear)."""
+    from datetime import datetime
+
+    m = almacen.leer_json_publico(flujos.MANANA) or {}
+    if not m.get("cancion"):
+        raise HTTPException(404, "Todavía no hay canción para mañana")
+    m["precargada"] = datetime.now(preferencias.ahora().tzinfo).isoformat(timespec="seconds")
+    almacen.subir_json_publico(flujos.MANANA, m)
+    # Si la parte A de ese día ya salió (te dormiste tarde), se marca también en hoy.json.
+    hoy = almacen.leer_json_publico(programa.MANIFIESTO) or {}
+    if (
+        hoy.get("fecha") == m["fecha"]
+        and (hoy.get("cancion") or {}).get("url") == m["cancion"]["url"]
+    ):
+        hoy["precargada"] = "si"
+        almacen.subir_json_publico(programa.MANIFIESTO, hoy)
+    return {"fecha": m["fecha"], "cancion": m["cancion"]}
+
+
 @app.post("/api/programar/parte-a", dependencies=[Depends(autorizado_o_scheduler)])
 def programar_parte_a() -> dict:
     """La llama Cloud Scheduler de madrugada: lanza la parte A (si ya está, no hace nada)."""

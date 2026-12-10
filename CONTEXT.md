@@ -176,3 +176,4 @@ Programas matutinos de radio (tono y entradas a canciones). Resúmenes de Garmin
 
 ## Preguntas abiertas
 - ¿Cuánto tarda el sueño en aparecer en Garmin tras despertar? Estimación indirecta del export (2026-12-08; hora de cálculo del Health Status vs. hora de despertar): 13 de 22 noches sincronizaron el mismo día (mediana ~50 min, rango 0–3.3 h); las otras 9 (41 %), días después. Conclusión: la sincronización en segundo plano no es fiable; falta medir en vivo con `garminconnect` abriendo Garmin Connect al despertar.
+- 2026-12-10 · Precarga nocturna: la canción de mañana se elige a las 10 p.m. (Cloud Scheduler snooze-cancion + cron de respaldo 10:23 p.m.) con el clima de mañana, el día y las preferencias, en manana.json; la parte A usa esa canción. La automatización del cargador la abre, la pausa y llama POST /api/precarga; hoy.json lleva "precargada" y el atajo de la alarma le da Play en vez de abrirla · usuario

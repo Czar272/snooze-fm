@@ -84,6 +84,10 @@ def parte_a(
     # línea se graba con la voz de quien la dice.
     datos["locutores"] = preferencias.locutores(prefs, hoy)
     datos["estilo"] = estilo.del_dia(prefs)
+    # Si la canción se eligió anoche (y quizá ya está precargada en el teléfono), es esa.
+    pre = almacen.leer_json_publico(MANANA) or {}
+    if pre.get("fecha") == hoy.isoformat() and pre.get("elegida"):
+        datos["candidatas_cancion"] = [pre["elegida"]]
     voz, copiloto = datos["locutores"]["host"], datos["locutores"].get("cohost")
 
     try:
@@ -103,6 +107,16 @@ def parte_a(
     # que el reintento de las 3:47 revisa para saber si la A de hoy quedó completa.
     manifiesto = programa.preparar_parte_a(
         hoy, a["guion"], elegida, voz, a.get("secciones"), copiloto
+    )
+    # La canción ya quedó abierta y pausada en el teléfono anoche: el atajo solo le da Play.
+    # "si"/"no" (texto, como la bandera Lista del atajo): así el If del atajo lo compara fácil.
+    manifiesto["precargada"] = (
+        "si"
+        if pre.get("fecha") == hoy.isoformat()
+        and pre.get("precargada")
+        and elegida
+        and elegida["id"] == (pre.get("elegida") or {}).get("id")
+        else "no"
     )
     programa.guardar_ficha(
         hoy,
@@ -143,6 +157,70 @@ def parte_a(
         f"✔ Parte A del {hoy} publicada · {len(a['guion'].split())} palabras · "
         f"voz {manifiesto['voz']} · canción: {titulo}",
         avisos + datos["errores"],
+    )
+
+
+MANANA = "manana.json"  # la canción de mañana, elegida la noche anterior (carpeta secreta)
+
+
+def cancion_de_manana(manana: date, forzar: bool = False) -> Resultado:
+    """A las 10 p.m.: elige la canción del programa de `manana` y la publica en
+    manana.json, para que la automatización del cargador la abra y la pause (precarga).
+    La parte A de la madrugada usa esta misma canción."""
+    from snooze.colector_clima import recolectar_clima
+    from snooze.datos import para_guion
+
+    actual = almacen.leer_json_publico(MANANA) or {}
+    if actual.get("fecha") == manana.isoformat() and not forzar:
+        return Resultado(False, f"La canción del {manana} ya está elegida; nada que hacer.")
+    avisos: list[str] = []
+    memoria = Memoria.cargar()  # solo se lee: la canción se registra con la parte A
+    prefs = preferencias.leer_del_dia(manana)
+    pedido = prefs.get("cancion")
+    canciones = cancion.cargar_playlist(config()["musica"]["playlist_id"])
+    n = cancion.CANDIDATAS_CON_PEDIDO if pedido else cancion.CANDIDATAS
+    cands = cancion.con_pedido(
+        cancion.candidatas(canciones, memoria, manana, n),
+        canciones,
+        pedido,
+        memoria,
+        cancion.buscar,
+    )
+    try:
+        clima = recolectar_clima(config(), manana)
+    except Exception as e:  # noqa: BLE001
+        clima = None
+        avisos.append(f"clima: {describir_error(e)}")
+    datos = {
+        "fecha": manana.isoformat(),
+        "dia_semana": manana.strftime("%A"),
+        "clima": clima,
+        "candidatas_cancion": cands,
+        **para_guion(prefs),
+    }
+    por_que = ""
+    try:
+        r = guion.elegir_cancion(datos)
+        elegida = next((c for c in cands if c["id"] == r["cancion_id"]), None)
+        por_que = r.get("por_que_cancion") or ""
+    except Exception as e:  # noqa: BLE001
+        elegida = None
+        avisos.append(f"elegir canción: {describir_error(e)}")
+    elegida = elegida or cancion.respaldo(cands)
+    if elegida is None:
+        return Resultado(False, "La playlist no respondió: sin canción para mañana.", avisos)
+    almacen.subir_json_publico(
+        MANANA,
+        {
+            "fecha": manana.isoformat(),
+            "cancion": programa.datos_cancion(elegida),
+            "elegida": elegida,
+            "por_que": por_que,
+            "precargada": None,  # la pone la automatización del cargador (POST /api/precarga)
+        },
+    )
+    return Resultado(
+        True, f"✔ Canción del {manana}: {elegida['titulo']} — {elegida['artista']}", avisos
     )
 
 

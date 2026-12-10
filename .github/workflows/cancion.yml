@@ -1,0 +1,56 @@
+# La canción de mañana: la lanza Cloud Scheduler a las 10 p.m. (Guatemala); el cron de
+# GitHub es el respaldo (no hace nada si ya está elegida). Se publica en manana.json para
+# que la automatización del cargador la abra y la pause (precarga nocturna).
+name: cancion
+
+on:
+  schedule:
+    - cron: "23 4 * * *"   # 10:23 p.m. Guatemala (respaldo)
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Volver a elegirla aunque ya exista"
+        type: boolean
+        default: false
+      ensayo:
+        description: "Publicar en la carpeta ensayo/ (no toca el programa real)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cancion
+  cancel-in-progress: false
+
+jobs:
+  cancion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen --no-dev
+
+      - name: Elegir y publicar la canción de mañana
+        env:
+          AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}
+          AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
+          PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          args=""
+          if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
+          if [ "${{ inputs.ensayo }}" = "true" ]; then args="$args --ensayo"; fi
+          uv run --no-sync python scripts/cancion_noche.py $args

@@ -44,9 +44,11 @@
 
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
 - [x] Dividir el audio en "programa" y "salida" (~10 s) (2026-12-08; probado en el iPhone: la salida = las 2 últimas frases de la parte B, ~8 s, suena encima de la canción con ducking)
-- [ ] Atajo: abrir URL → pausar → programa → reanudar canción → salida con ducking
+- [x] Atajo: programa → abrir la canción → salida con ducking (la canción entra a mitad del sueño)
 - [x] La canción entra a mitad del reporte de sueño (Claude marca la línea; desde ahí va en la salida, encima de la música) y voces normalizadas al mismo volumen (2026-12-10)
-- [ ] (Mejora) Precarga nocturna: automatización al conectar el cargador abre la canción del día y la pausa, para que la mañana sea 100% sin desbloquear (requiere elegir la canción antes de dormir)
+- [x] Precarga nocturna (servidor): canción de mañana elegida a las 10 p.m. (manana.json), POST /api/precarga y "precargada" en hoy.json (2026-12-10)
+- [ ] Precarga nocturna (iPhone): automatización "al conectar el cargador" y Play en el atajo de la alarma
+- [ ] Atajo: acción Pausar al inicio (iOS reanuda la última app de audio al apagar la alarma)
 - [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
 
 ## Fase 4 — Centro de control: app "Snooze FM" en el iPhone (hito: ver, escuchar y ajustar el programa desde el teléfono)
