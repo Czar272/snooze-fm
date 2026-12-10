@@ -350,3 +350,25 @@ def test_notificaciones(cliente, monkeypatch):
     )
     monkeypatch.delenv("VAPID_PRIVATE_KEY", raising=False)
     assert cliente.post("/api/notificaciones/prueba", headers=AUTH).status_code == 503
+
+
+def test_precarga(cliente, monkeypatch):
+    publicados = {}
+    archivos = {
+        "manana.json": {
+            "fecha": "2026-12-11",
+            "cancion": {"url": "https://m/x"},
+            "precargada": None,
+        },
+        "hoy.json": {"fecha": "2026-12-11", "cancion": {"url": "https://m/x"}},
+    }
+    monkeypatch.setattr(api.almacen, "leer_json_publico", lambda n: archivos.get(n))
+    monkeypatch.setattr(
+        api.almacen, "subir_json_publico", lambda n, d: publicados.__setitem__(n, d)
+    )
+    r = cliente.post("/api/precarga", headers=AUTH)
+    assert r.status_code == 200 and r.json()["fecha"] == "2026-12-11"
+    assert publicados["manana.json"]["precargada"] and publicados["hoy.json"]["precargada"] == "si"
+    assert cliente.post("/api/precarga").status_code == 401
+    archivos.pop("manana.json")
+    assert cliente.post("/api/precarga", headers=AUTH).status_code == 404

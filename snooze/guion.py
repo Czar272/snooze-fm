@@ -176,14 +176,14 @@ ESQUEMA_PARTE_B = _esquema(
 )
 
 
-def _pedir(mensaje: str, formato: dict) -> dict:
+def _pedir(mensaje: str, formato: dict, system: str | None = None) -> dict:
     ajustes = config()["guion"]
     respuesta = _cliente().beta.messages.create(
         model=ajustes["modelo"],
         max_tokens=16000,
         betas=BETAS_RESPALDO,
         fallbacks="default",
-        system=instrucciones(),
+        system=system or instrucciones(),
         output_config={"effort": ajustes["esfuerzo"], "format": formato},
         messages=[{"role": "user", "content": mensaje}],
     )
@@ -203,6 +203,30 @@ def _pedir(mensaje: str, formato: dict) -> dict:
 
 def _json(datos) -> str:
     return json.dumps(datos, ensure_ascii=False, indent=1)
+
+
+ELEGIR_CANCION = """You pick tomorrow morning's wake-up song for Cesar's one-listener radio show, Snooze FM, from a list of candidates. Pick the one that best fits tomorrow: the weather, the weekday, his mood and goals. Candidates with "favorita": true are favorites and "me_gusta": true are liked songs: prefer them now and then, not every day. If "pedido_cancion" is set, it is his request (an artist, a song or a mood): candidates with "pedida": true matched it, so pick one of them if it really is what he asked for (those with "fuera_de_playlist": true came from a search: check that the title or artist truly matches). Also write "por_que_cancion" in English: one short sentence for the app on why this song fits tomorrow, based only on the data."""
+
+
+def elegir_cancion(datos: dict) -> dict:
+    """La canción de mañana, elegida la noche anterior (para precargarla al conectar el
+    cargador). Una llamada corta: solo el id y el porqué."""
+    ids = [c["id"] for c in datos.get("candidatas_cancion") or []]
+    cancion = {"type": "string", "description": "id of the chosen song candidate"}
+    if ids:
+        cancion["enum"] = ids
+    formato = _esquema(
+        {
+            "cancion_id": cancion,
+            "por_que_cancion": {
+                "type": "string",
+                "description": "for the app: one short sentence on why this song fits tomorrow",
+            },
+        }
+    )
+    return _pedir(
+        "Pick tomorrow's song from this data:\n\n" + _json(datos), formato, ELEGIR_CANCION
+    )
 
 
 def generar_parte_a(datos: dict) -> dict:
