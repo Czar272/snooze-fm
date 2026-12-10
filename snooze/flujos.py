@@ -238,6 +238,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         lineas=b.get("lineas"),
         cierre_quien=b.get("cierre_quien"),
         locutores=locutores,
+        inicio_musica=b.get("inicio_musica"),
     )
     programa.guardar_ficha(
         hoy,
@@ -246,6 +247,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
             "datos": datos,
             "guion": b,
             "linea": publicado.get("linea_b"),
+            "linea_salida": publicado.get("linea_salida"),
             "origen": _origen(),
             "generada": _ahora(),
             "segundos": round(time.monotonic() - inicio),
