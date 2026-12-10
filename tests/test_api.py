@@ -368,7 +368,7 @@ def test_precarga(cliente, monkeypatch):
     )
     r = cliente.post("/api/precarga", headers=AUTH)
     assert r.status_code == 200 and r.json()["fecha"] == "2026-12-11"
-    assert publicados["manana.json"]["precargada"] and publicados["hoy.json"]["precargada"] is True
+    assert publicados["manana.json"]["precargada"] and publicados["hoy.json"]["precargada"] == "si"
     assert cliente.post("/api/precarga").status_code == 401
     archivos.pop("manana.json")
     assert cliente.post("/api/precarga", headers=AUTH).status_code == 404
