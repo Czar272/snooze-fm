@@ -36,6 +36,7 @@ def test_esquemas():
     assert "enum" not in esquema_parte_a([])["schema"]["properties"]["cancion_id"]
     assert ESQUEMA_PARTE_B["schema"]["required"] == [
         "lineas",
+        "inicio_musica",
         "cierre",
         "conclusion_sueno",
         "consejo",

@@ -87,16 +87,42 @@ def duracion_mp3(ruta: Path) -> float:
     return MP3(ruta).info.length
 
 
+# Volumen parejo: cada línea se normaliza a la misma sonoridad (LUFS), así ninguna voz
+# suena más bajo que la otra; las que van encima de la canción, un poco más fuerte.
+LUFS_VOZ = -16
+LUFS_ENCIMA_DE_MUSICA = -13
+
+
+def normalizar_volumen(ruta: Path, lufs: float = LUFS_VOZ) -> None:
+    """Lleva el audio a `lufs` con ffmpeg (loudnorm). Sin ffmpeg (pruebas locales), nada."""
+    if not shutil.which("ffmpeg"):
+        return
+    tmp = ruta.with_name(ruta.stem + "_norm.mp3")
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", "-i", str(ruta)]
+        + ["-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", "24000", "-ac", "1", "-b:a", "64k"]
+        + [str(tmp)],
+        check=True,
+    )
+    tmp.replace(ruta)
+
+
 def sintetizar_lineas(
-    lineas: list[dict], voces: dict, dia: date, carpeta: Path, prefijo: str = "linea"
+    lineas: list[dict],
+    voces: dict,
+    dia: date,
+    carpeta: Path,
+    prefijo: str = "linea",
+    lufs: float = LUFS_VOZ,
 ) -> list[Path]:
     """Cada línea del diálogo en su propio audio, con la voz de quien la dice (`voces`:
-    host/cohost → voz). En paralelo: la B tiene que salir rápido."""
+    host/cohost → voz) y el volumen normalizado. En paralelo: la B tiene que salir rápido."""
 
     def una(i_ln):
         i, ln = i_ln
         ruta = carpeta / f"{prefijo}_{i:03d}.mp3"
         sintetizar_con_respaldo(ln["texto"], dia, ruta, voces.get(ln.get("quien")) or voces["host"])
+        normalizar_volumen(ruta, lufs)
         return ruta
 
     with ThreadPoolExecutor(max_workers=6) as hilos:
@@ -217,6 +243,7 @@ def publicar_parte_b(
     lineas: list[dict] | None = None,
     cierre_quien: str | None = None,
     locutores: dict | None = None,
+    inicio_musica: int | None = None,
 ) -> dict:
     """Sube la B y su cierre y marca el manifiesto como listo para hoy.
 
@@ -224,19 +251,36 @@ def publicar_parte_b(
     porque el atajo ya pasó el momento de reproducir la A (`linea_antes`, su línea de
     tiempo). El manifiesto lleva la línea de la B (`linea_b`): el sueño, y antes la A.
     Con `lineas` (diálogo), cada una con la voz de quien la dice; el cierre, con la de
-    `cierre_quien`."""
+    `cierre_quien`. `inicio_musica` = la línea desde la que entra la canción: de ahí en
+    adelante (más el cierre) todo va en la salida, que suena encima de la música."""
     principal, salida = separar_cierre(guion_b, cierre)
     manifiesto = manifiesto_para_b(almacen.leer_json_publico(MANIFIESTO), dia, cancion_b)
     voz = manifiesto.get("voz")  # la misma de la A, aunque la A haya usado la de respaldo
     locutores = locutores or {}
     copiloto = locutores.get("cohost") if locutores else manifiesto.get("copiloto")
+    manifiesto["linea_salida"] = None  # nunca la de otro día
     with tempfile.TemporaryDirectory() as tmp:
         mp3_b, mp3_s = Path(tmp) / "parte_b.mp3", Path(tmp) / "salida.mp3"
         if lineas:
             voz = locutores.get("host") or voz or voz_del_dia(dia, config()["voz"]["opciones"])
             voces = {"host": voz, "cohost": copiloto or voz}  # a una voz, todo lo dice el host
-            unir_mp3(*sintetizar_lineas(lineas, voces, dia, Path(tmp), "b"), destino=mp3_b)
-            salida, voz_salida = cierre or "", voces.get(cierre_quien or "host", voz)
+            corte = (
+                inicio_musica if inicio_musica and 0 < inicio_musica < len(lineas) else len(lineas)
+            )
+            previas, encima = lineas[:corte], lineas[corte:]
+            if cierre:
+                encima = [*encima, {"quien": cierre_quien or "host", "texto": cierre}]
+            unir_mp3(*sintetizar_lineas(previas, voces, dia, Path(tmp), "b"), destino=mp3_b)
+            salida, voz_salida = "", None
+            if encima:
+                partes_s = sintetizar_lineas(
+                    encima, voces, dia, Path(tmp), "s", LUFS_ENCIMA_DE_MUSICA
+                )
+                unir_mp3(*partes_s, destino=mp3_s)
+                inicio_cierre = sum(duracion_mp3(p) for p in partes_s[:-1]) if cierre else 0
+                manifiesto["linea_salida"] = (
+                    [{"tema": "sueno", "inicio": 0.0}] if len(encima) > 1 else []
+                ) + [{"tema": "cancion", "inicio": round(inicio_cierre, 2)}]
         else:
             voz = sintetizar_con_respaldo(principal, dia, mp3_b, voz)
             voz_salida = voz
@@ -259,7 +303,9 @@ def publicar_parte_b(
         manifiesto["linea_b"] = linea
         manifiesto["parte_b"] = _subir(mp3_b, "parte_b.mp3", dia)
         manifiesto["salida"] = None  # nunca dejar el cierre de otro día
-        if salida:
+        if lineas and mp3_s.exists():
+            manifiesto["salida"] = _subir(mp3_s, "salida.mp3", dia)
+        elif salida:
             sintetizar_con_respaldo(salida, dia, mp3_s, voz_salida)
             manifiesto["salida"] = _subir(mp3_s, "salida.mp3", dia)
         manifiesto["voz"] = manifiesto.get("voz") or voz
