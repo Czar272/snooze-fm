@@ -109,11 +109,14 @@ def parte_a(
         hoy, a["guion"], elegida, voz, a.get("secciones"), copiloto
     )
     # La canción ya quedó abierta y pausada en el teléfono anoche: el atajo solo le da Play.
-    manifiesto["precargada"] = bool(
-        pre.get("fecha") == hoy.isoformat()
+    # "si"/"no" (texto, como la bandera Lista del atajo): así el If del atajo lo compara fácil.
+    manifiesto["precargada"] = (
+        "si"
+        if pre.get("fecha") == hoy.isoformat()
         and pre.get("precargada")
         and elegida
         and elegida["id"] == (pre.get("elegida") or {}).get("id")
+        else "no"
     )
     programa.guardar_ficha(
         hoy,

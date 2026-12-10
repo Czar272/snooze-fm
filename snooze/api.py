@@ -374,7 +374,7 @@ def precarga() -> dict:
         hoy.get("fecha") == m["fecha"]
         and (hoy.get("cancion") or {}).get("url") == m["cancion"]["url"]
     ):
-        hoy["precargada"] = True
+        hoy["precargada"] = "si"
         almacen.subir_json_publico(programa.MANIFIESTO, hoy)
     return {"fecha": m["fecha"], "cancion": m["cancion"]}
 
