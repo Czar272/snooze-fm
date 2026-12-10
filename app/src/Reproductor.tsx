@@ -122,7 +122,10 @@ export type Programa = ReturnType<typeof usePrograma>;
 /** La línea de tiempo de una pista: [{tema, inicio}]. La A solo la tiene desde el
  *  2026-12-10 (antes no se sabía dónde empezaba cada tema). */
 function lineaDe(dia: Dia, pista: Pista): { tema: Tema; inicio: number }[] | null {
-  if (pista === "salida") return [{ tema: "cancion", inicio: 0 }];
+  if (pista === "salida") {
+    const l = dia.linea?.salida;  // desde el 2026-12-11 la canción entra a mitad del sueño
+    return l?.length ? (l as { tema: Tema; inicio: number }[]) : [{ tema: "cancion", inicio: 0 }];
+  }
   const l = dia.linea?.[pista];
   if (l?.length) return l as { tema: Tema; inicio: number }[];
   // Sin línea: la B es solo el sueño, salvo que traiga dentro la A del respaldo de la mañana.

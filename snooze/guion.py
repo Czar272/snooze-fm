@@ -141,6 +141,10 @@ ESQUEMA_PARTE_B = _esquema(
                 "additionalProperties": False,
             },
         },
+        "inicio_musica": {
+            "type": "integer",
+            "description": "index in lineas of the first line that plays with the song already under it (about halfway through the sleep report)",
+        },
         "cierre": {
             "type": "object",
             "description": "the song introduction: one or two sentences by ONE host that end Part B; they play over the start of the song",

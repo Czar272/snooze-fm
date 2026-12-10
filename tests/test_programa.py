@@ -192,3 +192,42 @@ def test_respaldo_parte_a_tambien_va_por_secciones():
     )
     assert [s["tema"] for s in a["secciones"]] == ["saludo", "clima", "cierre"]
     assert a["guion"] == " ".join(s["texto"] for s in a["secciones"])
+
+
+def test_la_cancion_entra_a_mitad_del_sueno(tmp_path, monkeypatch):
+    """Desde `inicio_musica`, las líneas (y el cierre) van en la salida, encima de la música."""
+    subidos = {}
+
+    def sintetizar(texto, dia, destino, voz=None):
+        destino.write_bytes(texto.encode())
+        return voz
+
+    monkeypatch.setattr(programa, "sintetizar_con_respaldo", sintetizar)
+    monkeypatch.setattr(programa, "duracion_mp3", lambda ruta: len(ruta.read_bytes()))
+    monkeypatch.setattr(programa.shutil, "which", lambda nombre: None)
+    monkeypatch.setattr(
+        programa,
+        "_subir",
+        lambda ruta, nombre, dia: subidos.setdefault(nombre, ruta.read_bytes()) and nombre,
+    )
+    monkeypatch.setattr(
+        programa.almacen, "leer_json_publico", lambda n: {"fecha": "2026-12-11", "voz": "Aoede"}
+    )
+    monkeypatch.setattr(programa.almacen, "subir_json_publico", lambda n, d: None)
+    lineas = [
+        {"quien": "host", "texto": "A1 "},
+        {"quien": "cohost", "texto": "B2 "},
+        {"quien": "host", "texto": "A3 "},
+    ]
+    m = programa.publicar_parte_b(
+        date(2026, 12, 11),
+        "x",
+        None,
+        "Song!",
+        lineas=lineas,
+        cierre_quien="cohost",
+        locutores={"host": "Aoede", "cohost": "Charon"},
+        inicio_musica=2,
+    )
+    assert subidos["parte_b.mp3"] == b"A1 B2 " and subidos["salida.mp3"] == b"A3 Song!"
+    assert m["linea_salida"] == [{"tema": "sueno", "inicio": 0.0}, {"tema": "cancion", "inicio": 3}]
