@@ -45,7 +45,7 @@
 ## Fase 3 — Radio de verdad (hito: la canción entra debajo de la voz sin corte)
 - [x] Dividir el audio en "programa" y "salida" (~10 s) (2026-12-08; probado en el iPhone: la salida = las 2 últimas frases de la parte B, ~8 s, suena encima de la canción con ducking)
 - [ ] Atajo: abrir URL → pausar → programa → reanudar canción → salida con ducking
-- [ ] Ajustar duraciones y transición hasta que se sienta natural (idea de Cesar: que la canción entre antes, a mitad del reporte de sueño o al empezarlo; por ahora se queda como está)
+- [x] La canción entra a mitad del reporte de sueño (Claude marca la línea; desde ahí va en la salida, encima de la música) y voces normalizadas al mismo volumen (2026-12-10)
 - [ ] (Mejora) Precarga nocturna: automatización al conectar el cargador abre la canción del día y la pausa, para que la mañana sea 100% sin desbloquear (requiere elegir la canción antes de dormir)
 - [ ] (Opcional) App nativa iOS gratis: build en GitHub Actions macOS + instalación con SideStore/AltStore
 
