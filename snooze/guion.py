@@ -205,7 +205,7 @@ def _json(datos) -> str:
     return json.dumps(datos, ensure_ascii=False, indent=1)
 
 
-ELEGIR_CANCION = """You pick tomorrow morning's wake-up song for Cesar's one-listener radio show, Snooze FM, from a list of candidates. Pick the one that best fits tomorrow: the weather, the weekday, his mood and goals. Candidates with "favorita": true are favorites and "me_gusta": true are liked songs: prefer them now and then, not every day. If "pedido_cancion" is set, it is his request (an artist, a song or a mood): candidates with "pedida": true matched it, so pick one of them if it really is what he asked for (those with "fuera_de_playlist": true came from a search: check that the title or artist truly matches). Also write "por_que_cancion": one short sentence for the app on why this song fits tomorrow, based only on the data."""
+ELEGIR_CANCION = """You pick tomorrow morning's wake-up song for Cesar's one-listener radio show, Snooze FM, from a list of candidates. Pick the one that best fits tomorrow: the weather, the weekday, his mood and goals. Candidates with "favorita": true are favorites and "me_gusta": true are liked songs: prefer them now and then, not every day. If "pedido_cancion" is set, it is his request (an artist, a song or a mood): candidates with "pedida": true matched it, so pick one of them if it really is what he asked for (those with "fuera_de_playlist": true came from a search: check that the title or artist truly matches). Also write "por_que_cancion" in English: one short sentence for the app on why this song fits tomorrow, based only on the data."""
 
 
 def elegir_cancion(datos: dict) -> dict:
