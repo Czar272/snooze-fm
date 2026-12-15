@@ -82,3 +82,53 @@ def test_parte_a_de_respaldo_que_falla(monkeypatch):
     avisos = []
     assert flujos._parte_a_de_respaldo(HOY, avisos) == ({}, None)
     assert avisos[-1].startswith("parte A de respaldo: RuntimeError")
+
+
+def test_limite_espera_por_duracion_de_la_a():
+    """La B espera el sueño hasta poco antes de que termine la A (contada desde el disparo)."""
+    m = {"duracion_a": 150}
+    assert flujos._limite_espera_sueno(m, inicio=1000) == 1000 + 150 - flujos.RESERVA_B_S
+
+
+def test_limite_espera_sin_duracion_usa_la_linea_de_tiempo():
+    m = {"linea_a": [{"tema": "saludo", "inicio": 0}, {"tema": "cierre", "inicio": 120}]}
+    assert flujos._limite_espera_sueno(m, inicio=0) == 120 + 10 - flujos.RESERVA_B_S
+    assert flujos._limite_espera_sueno({}, inicio=0) == 0  # sin datos: no espera
+
+
+def _recolector(disponibles):
+    """Un recolectar(hoy, memoria, g) falso: devuelve el sueño de cada intento en orden."""
+    intentos = []
+
+    def recolectar(hoy, memoria, g):
+        intentos.append(1)
+        return {"sueno": {"disponible": disponibles[len(intentos) - 1]}, "errores": []}
+
+    return recolectar, intentos
+
+
+def test_espera_el_sueno_hasta_que_aparece(monkeypatch):
+    reloj = [0.0]
+    monkeypatch.setattr(flujos.time, "time", lambda: reloj[0])
+    monkeypatch.setattr(flujos.time, "sleep", lambda s: reloj.__setitem__(0, reloj[0] + s))
+    recolectar, intentos = _recolector([False, False, True, True])
+    datos = flujos._esperando_sueno(recolectar, limite=100)(HOY, None, object())
+    assert datos["sueno"]["disponible"] is True and len(intentos) == 3
+    assert datos["espera_sueno_s"] == 2 * flujos.ESPERA_SUENO_S
+
+
+def test_deja_de_esperar_al_llegar_al_limite(monkeypatch):
+    reloj = [0.0]
+    monkeypatch.setattr(flujos.time, "time", lambda: reloj[0])
+    monkeypatch.setattr(flujos.time, "sleep", lambda s: reloj.__setitem__(0, reloj[0] + s))
+    recolectar, intentos = _recolector([False] * 50)
+    datos = flujos._esperando_sueno(recolectar, limite=35)(HOY, None, object())
+    assert datos["sueno"]["disponible"] is False
+    assert reloj[0] <= 35 and len(intentos) == 1 + int(35 // flujos.ESPERA_SUENO_S)
+
+
+def test_sin_sesion_de_garmin_no_espera(monkeypatch):
+    monkeypatch.setattr(flujos.time, "sleep", lambda s: pytest.fail("no debía esperar"))
+    recolectar, intentos = _recolector([False])
+    flujos._esperando_sueno(recolectar, limite=10**12)(HOY, None, None)
+    assert len(intentos) == 1
