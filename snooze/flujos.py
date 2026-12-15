@@ -65,6 +65,44 @@ def _con_garmin(recolectar, hoy: date, memoria: Memoria) -> dict:
         return datos
 
 
+# Si al apagar la alarma el sueño aún no está en Garmin, la B lo vuelve a pedir mientras
+# suena la A (Cesar abre Garmin Connect para sincronizar) y sale cuando aparece o cuando
+# ya solo queda el tiempo justo para generarla antes de que la A termine.
+ESPERA_SUENO_S = 10  # cada cuánto se vuelve a pedir el sueño
+RESERVA_B_S = 25  # cola del workflow + guion + voz + publicar (~15 s medidos) + margen
+
+
+def _limite_espera_sueno(manifiesto: dict, inicio: float) -> float:
+    """Hasta cuándo (epoch) puede esperar el sueño: fin de la A menos la reserva. `inicio`
+    ≈ cuándo empezó a sonar la A (el disparo). Sin la duración de la A, la estima por la
+    última sección de su línea de tiempo; sin nada, no espera (devuelve 0)."""
+    duracion = manifiesto.get("duracion_a")
+    if not duracion:
+        linea = manifiesto.get("linea_a") or []
+        duracion = linea[-1]["inicio"] + 10 if linea else 0
+    return inicio + duracion - RESERVA_B_S if duracion else 0
+
+
+def _esperando_sueno(recolectar, limite: float):
+    """Envuelve el recolectar de la B: si el sueño no está, lo pide otra vez cada
+    ESPERA_SUENO_S mientras quepa antes de `limite`. Anota cuánto esperó."""
+
+    def con_espera(hoy: date, memoria: Memoria, g) -> dict:
+        empezo = time.time()
+        datos = recolectar(hoy, memoria, g)
+        while (
+            g is not None
+            and not datos["sueno"].get("disponible")
+            and time.time() + ESPERA_SUENO_S <= limite
+        ):
+            time.sleep(ESPERA_SUENO_S)
+            datos = recolectar(hoy, memoria, g)
+        datos["espera_sueno_s"] = round(time.time() - empezo)
+        return datos
+
+    return con_espera
+
+
 def parte_a(
     hoy: date, forzar: bool = False, dias_anteriores: bool = True, origen: str | None = None
 ) -> Resultado:
@@ -287,7 +325,16 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
         elegida_por_b = elegida = elegir_cancion_sin_a(hoy, memoria)
         print(f"⚠ Sin parte A de hoy; canción elegida por la B: {elegida and elegida['titulo']}")
 
-    datos = _con_garmin(datos_parte_b, hoy, memoria)
+    # Solo cuando la alarma la disparó y la A de hoy ya está sonando (no en Rebuild ni
+    # cuando la B trae la A de respaldo).
+    limite = 0.0
+    if audio_a is None and not forzar and _origen() == "alarma":
+        inicio_disparo = float(os.getenv("INICIO") or time.time())
+        limite = _limite_espera_sueno(manifiesto, inicio_disparo)
+    datos = _con_garmin(_esperando_sueno(datos_parte_b, limite), hoy, memoria)
+    espera_sueno_s = datos.pop("espera_sueno_s", 0)  # para la ficha, no para el guion
+    if espera_sueno_s >= ESPERA_SUENO_S:
+        print(f"Esperé el sueño {espera_sueno_s} s")
     datos["locutores"] = locutores
     datos["estilo"] = estilo_b
     previa = ((a.get("datos") or {}).get("garmin") or {}).get("racha_sueno_previa")
@@ -329,6 +376,7 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
             "origen": _origen(),
             "generada": _ahora(),
             "segundos": round(time.monotonic() - inicio),
+            "espera_sueno_s": espera_sueno_s,
             "avisos": avisos + datos["errores"],
         },
     )

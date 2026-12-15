@@ -179,6 +179,7 @@ def preparar_parte_a(
         else:
             voz = sintetizar_con_respaldo(guion_a, dia, mp3, voz)
         url_a = _subir(mp3, "parte_a.mp3", dia)
+        duracion_a = round(duracion_mp3(mp3), 1)  # la B espera el sueño mientras suena
     manifiesto = {
         "fecha": dia.isoformat(),
         "voz": voz,
@@ -189,6 +190,7 @@ def preparar_parte_a(
         "parte_b_fecha": None,
         "cancion": datos_cancion(elegida),
         "linea_a": linea,
+        "duracion_a": duracion_a,
     }
     return manifiesto
 
