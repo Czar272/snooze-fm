@@ -44,7 +44,7 @@ def _esquema(propiedades: dict) -> dict:
 
 # Temas de las secciones de la parte A, en el orden en que suenan. Cada sección se sintetiza
 # aparte para saber en qué segundo empieza: la app muestra la tarjeta de ese tema.
-TEMAS_A = ["saludo", "clima", "agenda", "metas", "efemeride", "palabra", "cierre"]
+TEMAS_A = ["saludo", "clima", "agenda", "metas", "palabra", "cierre"]
 
 
 # Dos locutores: "host" (la locutora del día) y "cohost" (el co-locutor). Cada línea se
@@ -103,11 +103,11 @@ def esquema_parte_a(ids_canciones: list[str]) -> dict:
             "cancion_id": cancion,
             "efemeride": {
                 "type": "string",
-                "description": "the On this day event you told (its text)",
+                "description": "for the app, not read aloud: the On this day event you picked (its text)",
             },
             "efemeride_anio": {
                 "type": "integer",
-                "description": "the year (anio) of the On this day event you told, or 0 if none",
+                "description": "for the app: the year (anio) of the On this day event you picked, or 0 if none",
             },
             "por_que_cancion": {
                 "type": "string",
