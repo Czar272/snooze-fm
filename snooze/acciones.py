@@ -18,6 +18,8 @@ ACCIONES = {
     "parte-a": ("parte_a.yml", {"origen": "scheduler"}),
     # la canción de mañana (10 p.m.), para la precarga al conectar el cargador
     "cancion": ("cancion.yml", {}),
+    # la B disparada por la app nativa al detener la alarma (espera el sueño, como el atajo)
+    "parte-b": ("parte_b.yml", {"origen": "app"}),
 }
 
 
@@ -36,8 +38,10 @@ def _cabeceras() -> dict:
     }
 
 
-def lanzar(accion: str) -> None:
-    archivo, inputs = ACCIONES[accion]
+def lanzar(accion: str, inputs: dict | None = None) -> None:
+    """Lanza el workflow de `accion`; los `inputs` se mezclan sobre los fijos de ACCIONES."""
+    archivo, fijos = ACCIONES[accion]
+    inputs = {**fijos, **(inputs or {})}
     r = requests.post(
         f"{API}/repos/{REPO}/actions/workflows/{archivo}/dispatches",
         json={"ref": "main", "inputs": inputs},

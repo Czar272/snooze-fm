@@ -73,11 +73,13 @@ def datos_cancion(elegida: dict | None) -> dict | None:
     """Lo que el atajo necesita de la canción: título, artista y enlace."""
     if elegida is None:
         return None
+    apple_id = elegida.get("apple_id") or cancion.apple_id(elegida["titulo"], elegida["artista"])
     return {
         "titulo": elegida["titulo"],
         "artista": elegida["artista"],
         "url": cancion.url(elegida["id"]),
         "duracion_s": elegida.get("duracion_s"),  # para avisar al terminar la canción
+        "apple_id": apple_id,  # para que la app nativa la reproduzca desde Apple Music
     }
 
 

@@ -203,3 +203,46 @@ def test_los_votos_pesan_en_el_sorteo():
         c = cancion.candidatas(lista, Memoria(m.datos), dia, n=1)[0]
         primeras += c["favorita"]
     assert primeras > 30
+
+
+# ---------- ID de Apple Music ----------
+
+
+class Resp:
+    def __init__(self, datos):
+        self._datos = datos
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self._datos
+
+
+def test_apple_id_por_titulo_y_artista(monkeypatch):
+    resultados = {
+        "results": [
+            {
+                "trackId": 1838792700,
+                "trackName": "Lady (Hear Me Tonight) [Remix]",
+                "artistName": "Modjo, X",
+            },
+            {"trackId": 692624266, "trackName": "Lady (Hear Me Tonight)", "artistName": "Modjo"},
+        ]
+    }
+    monkeypatch.setattr(cancion.requests, "get", lambda *a, **k: Resp(resultados))
+    assert cancion.apple_id("Lady (Hear Me Tonight)", "Modjo") == "692624266"
+
+
+def test_apple_id_sin_resultado_coincidente_es_none(monkeypatch):
+    datos = {"results": [{"trackId": 1, "trackName": "Otra", "artistName": "Modjo"}]}
+    monkeypatch.setattr(cancion.requests, "get", lambda *a, **k: Resp(datos))
+    assert cancion.apple_id("Lady", "Modjo") is None
+
+
+def test_apple_id_sin_red_es_none(monkeypatch):
+    def falla(*a, **k):
+        raise cancion.requests.ConnectionError()
+
+    monkeypatch.setattr(cancion.requests, "get", falla)
+    assert cancion.apple_id("X", "Y") is None
