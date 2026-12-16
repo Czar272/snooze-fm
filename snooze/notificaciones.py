@@ -78,7 +78,7 @@ def enviar(titulo: str, cuerpo: str, url: str = "/", almacen=None, push=None) ->
                 subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]},
                 data=datos,
                 vapid_private_key=requerida("VAPID_PRIVATE_KEY"),
-                vapid_claims={"sub": config()["notificaciones"]["contacto"]},
+                vapid_claims={"sub": requerida("SERVICIO_URL")},
                 ttl=3600,
             )
             enviadas += 1

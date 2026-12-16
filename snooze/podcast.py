@@ -16,11 +16,10 @@ from zoneinfo import ZoneInfo
 import requests
 
 from snooze import almacen, programa
-from snooze.config import config
+from snooze.config import config, url_servicio
 
 EPISODIO = "programa.mp3"
 FEED = "feed.xml"
-PORTADA = "https://snooze-fm-644762394163.us-central1.run.app/icono-512.png"
 
 
 def url_feed() -> str:
@@ -87,6 +86,8 @@ def generar_feed(episodios: list[dict], fichas: dict[str, dict]) -> str:
         _item(ep, fichas.get(ep["nombre"][:10]) or {}, zona)
         for ep in sorted(episodios, key=lambda e: e["nombre"], reverse=True)
     )
+    base = url_servicio()  # sin SERVICIO_URL el feed sale sin portada
+    portada = f'<itunes:image href="{escape(base)}/icono-512.png"/>' if base else ""
     return (
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">'
@@ -97,7 +98,7 @@ def generar_feed(episodios: list[dict], fichas: dict[str, dict]) -> str:
         "<itunes:author>Snooze FM</itunes:author>"
         "<itunes:block>Yes</itunes:block>"
         "<itunes:explicit>true</itunes:explicit>"
-        f'<itunes:image href="{PORTADA}"/>'
+        f"{portada}"
         f"{items}"
         "</channel></rss>"
     )

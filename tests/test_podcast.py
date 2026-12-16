@@ -33,3 +33,13 @@ def test_feed():
     ]
     assert items[0].getElementsByTagName("enclosure")[0].getAttribute("length") == "20"
     assert "Short night & rough." in items[0].getElementsByTagName("description")[0].firstChild.data
+
+
+def test_portada_sale_de_servicio_url(monkeypatch):
+    monkeypatch.setenv("SERVICIO_URL", "https://servicio.example/")
+    assert 'href="https://servicio.example/icono-512.png"' in generar_feed([], {})
+
+
+def test_feed_sin_servicio_url_va_sin_portada(monkeypatch):
+    monkeypatch.delenv("SERVICIO_URL", raising=False)
+    assert "itunes:image" not in generar_feed([], {})
