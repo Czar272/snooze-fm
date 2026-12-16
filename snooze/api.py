@@ -314,8 +314,8 @@ def probar_notificacion() -> dict:
         return notificaciones.enviar(
             "Snooze FM", "Notifications are on. See you tomorrow morning!", "/?tab=studio"
         )
-    except RuntimeError:  # sin VAPID_PRIVATE_KEY
-        raise HTTPException(503, "Falta configurar la llave de notificaciones") from None
+    except RuntimeError:  # sin VAPID_PRIVATE_KEY o SERVICIO_URL
+        raise HTTPException(503, "Falta configurar las notificaciones") from None
 
 
 class Calificacion(BaseModel):

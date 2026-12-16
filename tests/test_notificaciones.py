@@ -17,6 +17,7 @@ def test_suscribir_no_duplica():
 
 def test_enviar_y_borrar_las_vencidas(monkeypatch):
     monkeypatch.setenv("VAPID_PRIVATE_KEY", "privada")
+    monkeypatch.setenv("SERVICIO_URL", "https://servicio.example")
     alm = AlmacenFalso()
     notificaciones.suscribir(SUB, alm)
     notificaciones.suscribir({**SUB, "endpoint": "https://vencida"}, alm)

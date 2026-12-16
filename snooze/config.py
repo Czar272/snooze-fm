@@ -31,6 +31,11 @@ def requerida(nombre: str) -> str:
     return valor
 
 
+def url_servicio() -> str:
+    """URL base del servicio en Cloud Run (variable SERVICIO_URL, sin "/" final). Vacía si falta."""
+    return os.getenv("SERVICIO_URL", "").rstrip("/")
+
+
 @cache
 def config() -> dict:
     return yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))

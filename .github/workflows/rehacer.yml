@@ -29,6 +29,7 @@ jobs:
       PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ICAL_URLS: ${{ secrets.ICAL_URLS }}
+      SERVICIO_URL: ${{ secrets.SERVICIO_URL }}
       SNOOZE_ORIGEN: rebuild
     steps:
       - uses: actions/checkout@v7

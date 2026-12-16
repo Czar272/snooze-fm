@@ -60,6 +60,7 @@ jobs:
           AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SERVICIO_URL: ${{ secrets.SERVICIO_URL }}  # portada del podcast
           ICAL_URLS: ${{ secrets.ICAL_URLS }}  # por si tiene que generar la A (respaldo)
           SNOOZE_ORIGEN: ${{ inputs.origen || (inputs.forzar && 'manual' || 'alarma') }}  # el atajo no manda inputs
           INICIO_A: ${{ inputs.inicio_a }}
@@ -79,5 +80,6 @@ jobs:
           AUDIO_PREFIX: ${{ secrets.AUDIO_PREFIX }}
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SERVICIO_URL: ${{ secrets.SERVICIO_URL }}  # contacto VAPID
           SNOOZE_ORIGEN: alarma
         run: uv run --no-sync python scripts/avisar_cancion.py
