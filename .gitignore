@@ -8,3 +8,5 @@ __pycache__/
 out/
 .pytest_cache/
 app/ios/SnoozeNucleo/.build/
+app/ios/App/build/
+app/ios/**/xcuserdata/
