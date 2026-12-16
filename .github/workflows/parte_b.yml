@@ -11,6 +11,14 @@ on:
         description: "Regenerar aunque ya exista la de hoy"
         type: boolean
         default: false
+      origen:
+        description: "Quién la lanza (la app nativa manda 'app'); vacío = el atajo"
+        type: string
+        default: ""
+      inicio_a:
+        description: "Epoch (s) de cuando empezó a sonar la A, lo manda la app"
+        type: string
+        default: ""
       ensayo:
         description: "Publicar en la carpeta ensayo/ (no toca el programa real)"
         type: boolean
@@ -53,7 +61,8 @@ jobs:
           PRIVATE_BUCKET: ${{ secrets.PRIVATE_BUCKET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ICAL_URLS: ${{ secrets.ICAL_URLS }}  # por si tiene que generar la A (respaldo)
-          SNOOZE_ORIGEN: ${{ inputs.forzar && 'manual' || 'alarma' }}  # el atajo no manda inputs
+          SNOOZE_ORIGEN: ${{ inputs.origen || (inputs.forzar && 'manual' || 'alarma') }}  # el atajo no manda inputs
+          INICIO_A: ${{ inputs.inicio_a }}
         run: |
           args=""
           if [ "${{ inputs.forzar }}" = "true" ]; then args="$args --forzar"; fi
@@ -63,7 +72,7 @@ jobs:
       # La B ya está publicada (el atajo no espera esto): al terminar la canción, la
       # notificación "Did you like it?". Solo si la disparó la alarma.
       - name: Avisar al terminar la canción
-        if: ${{ !cancelled() && !inputs.ensayo && !inputs.forzar }}
+        if: ${{ !cancelled() && !inputs.ensayo && !inputs.forzar && inputs.origen != 'app' }}
         timeout-minutes: 18
         env:
           AUDIO_BUCKET: ${{ secrets.AUDIO_BUCKET }}

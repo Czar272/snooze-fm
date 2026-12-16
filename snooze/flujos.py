@@ -36,6 +36,16 @@ class Resultado:
     avisos: list[str] = field(default_factory=list)
 
 
+# Orígenes que disparan la B al apagar la alarma: esperan a que Garmin sincronice el sueño.
+ORIGENES_ALARMA = {"alarma", "app"}
+
+
+def _inicio_disparo() -> float:
+    """Cuándo empezó a sonar la A: INICIO_A (lo manda la app), si no INICIO (arranque del
+    workflow), si no ahora."""
+    return float(os.getenv("INICIO_A") or os.getenv("INICIO") or time.time())
+
+
 def _origen() -> str:
     """Quién lanzó esta corrida (lo pone el workflow): scheduler, github-cron, alarma,
     rebuild, manual. Se guarda en la ficha y Studio lo muestra."""
@@ -328,9 +338,8 @@ def parte_b(hoy: date, forzar: bool = False) -> Resultado:
     # Solo cuando la alarma la disparó y la A de hoy ya está sonando (no en Rebuild ni
     # cuando la B trae la A de respaldo).
     limite = 0.0
-    if audio_a is None and not forzar and _origen() == "alarma":
-        inicio_disparo = float(os.getenv("INICIO") or time.time())
-        limite = _limite_espera_sueno(manifiesto, inicio_disparo)
+    if audio_a is None and not forzar and _origen() in ORIGENES_ALARMA:
+        limite = _limite_espera_sueno(manifiesto, _inicio_disparo())
     datos = _con_garmin(_esperando_sueno(datos_parte_b, limite), hoy, memoria)
     espera_sueno_s = datos.pop("espera_sueno_s", 0)  # para la ficha, no para el guion
     if espera_sueno_s >= ESPERA_SUENO_S:

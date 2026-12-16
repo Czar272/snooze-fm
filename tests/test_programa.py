@@ -1,10 +1,18 @@
 from datetime import date
 
+import pytest
+
 from snooze import programa
 from snooze.guion import respaldo_parte_a
 from snooze.memoria import Memoria
 
 HOY = date(2026, 12, 9)
+
+
+@pytest.fixture(autouse=True)
+def sin_itunes(monkeypatch):
+    """datos_cancion consulta iTunes: las pruebas no salen a la red."""
+    monkeypatch.setattr(programa.cancion, "apple_id", lambda t, a: None)
 
 
 def test_dividir_salida():
@@ -231,3 +239,18 @@ def test_la_cancion_entra_a_mitad_del_sueno(tmp_path, monkeypatch):
     )
     assert subidos["parte_b.mp3"] == b"A1 B2 " and subidos["salida.mp3"] == b"A3 Song!"
     assert m["linea_salida"] == [{"tema": "sueno", "inicio": 0.0}, {"tema": "cancion", "inicio": 3}]
+
+
+def test_datos_cancion_agrega_apple_id(monkeypatch):
+    monkeypatch.setattr(programa.cancion, "apple_id", lambda t, a: "42")
+    c = programa.datos_cancion({"id": "v1", "titulo": "T", "artista": "A"})
+    assert c["apple_id"] == "42"
+
+
+def test_datos_cancion_respeta_el_apple_id_que_trae(monkeypatch):
+    def no_llamar(t, a):
+        raise AssertionError("no debía buscar")
+
+    monkeypatch.setattr(programa.cancion, "apple_id", no_llamar)
+    c = programa.datos_cancion({"id": "v1", "titulo": "T", "artista": "A", "apple_id": "7"})
+    assert c["apple_id"] == "7"

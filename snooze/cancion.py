@@ -15,6 +15,8 @@ import random
 import re
 from datetime import date, timedelta
 
+import requests
+
 VENTANA_MAX_DIAS = 60  # nunca bloquear una canción más de esto
 DIAS_SIN_REPETIR_ARTISTA = 3
 CANDIDATAS = 8
@@ -27,6 +29,36 @@ PEDIDAS = 3
 
 def url(video_id: str) -> str:
     return f"https://music.youtube.com/watch?v={video_id}"
+
+
+def _norm(texto: str | None) -> str:
+    return (texto or "").casefold().strip()
+
+
+def apple_id(titulo: str, artista: str) -> str | None:
+    """ID de la canción en Apple Music (búsqueda pública de iTunes): el primer resultado
+    cuyo título y artista coinciden exactamente (sin mayúsculas ni espacios sobrantes).
+    None si no hay o si falla la red."""
+    try:
+        r = requests.get(
+            "https://itunes.apple.com/search",
+            params={
+                "term": f"{titulo} {artista}",
+                "entity": "song",
+                "country": "gt",
+                "limit": 5,
+            },
+            timeout=10,
+        )
+        r.raise_for_status()
+        for x in r.json().get("results") or []:
+            if _norm(x.get("trackName")) == _norm(titulo) and _norm(x.get("artistName")) == _norm(
+                artista
+            ):
+                return str(x["trackId"])
+    except (requests.RequestException, ValueError, KeyError):
+        pass
+    return None
 
 
 def portada(thumbnails: list[dict] | None) -> str | None:

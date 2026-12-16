@@ -11,6 +11,7 @@ ORIGENES = {
     "scheduler": "Cloud Scheduler",
     "github-cron": "GitHub schedule",
     "alarma": "Your alarm",
+    "app": "Snooze FM app",
     "rebuild": "Rebuild",
     "respaldo": "Morning backup",
     "manual": "Manual run",

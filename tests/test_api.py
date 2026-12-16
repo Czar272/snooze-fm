@@ -372,3 +372,27 @@ def test_precarga(cliente, monkeypatch):
     assert cliente.post("/api/precarga").status_code == 401
     archivos.pop("manana.json")
     assert cliente.post("/api/precarga", headers=AUTH).status_code == 404
+
+
+def test_parte_b_lanza_con_origen_app_e_inicio(cliente, monkeypatch):
+    llamadas = []
+    monkeypatch.setattr(api.acciones, "lanzar", lambda a, inputs=None: llamadas.append((a, inputs)))
+    r = cliente.post("/api/parte-b", json={"inicio_a": 1765900000}, headers=AUTH)
+    assert r.status_code == 200 and llamadas == [("parte-b", {"inicio_a": "1765900000"})]
+
+
+def test_parte_b_sin_inicio_no_manda_inputs(cliente, monkeypatch):
+    llamadas = []
+    monkeypatch.setattr(api.acciones, "lanzar", lambda a, inputs=None: llamadas.append((a, inputs)))
+    r = cliente.post("/api/parte-b", json={"inicio_a": None}, headers=AUTH)
+    assert r.status_code == 200 and llamadas == [("parte-b", None)]
+
+
+def test_nativo_da_las_urls(cliente, monkeypatch):
+    monkeypatch.setattr(api.almacen, "url_publica", lambda n: f"https://x/{n}")
+    v = cliente.get("/api/nativo", headers=AUTH).json()
+    assert v == {
+        "manifiesto": "https://x/hoy.json",
+        "manana": "https://x/manana.json",
+        "version_api": 1,
+    }

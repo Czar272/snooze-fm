@@ -132,3 +132,13 @@ def test_sin_sesion_de_garmin_no_espera(monkeypatch):
     recolectar, intentos = _recolector([False])
     flujos._esperando_sueno(recolectar, limite=10**12)(HOY, None, None)
     assert len(intentos) == 1
+
+
+def test_parte_b_origen_app_espera_el_sueno(monkeypatch):
+    monkeypatch.setenv("SNOOZE_ORIGEN", "app")
+    assert flujos._origen() in flujos.ORIGENES_ALARMA
+
+
+def test_limite_desde_inicio_a(monkeypatch):
+    monkeypatch.setenv("INICIO_A", "5000")
+    assert flujos._inicio_disparo() == 5000.0

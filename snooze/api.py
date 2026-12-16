@@ -385,6 +385,34 @@ def programar_parte_a() -> dict:
     return _lanzar("parte-a")
 
 
+class CuerpoParteB(BaseModel):
+    inicio_a: int | None = None  # epoch en segundos de cuando empezó a sonar la A
+
+
+@app.post("/api/parte-b", dependencies=[Depends(autorizado)])
+def lanzar_parte_b(cuerpo: CuerpoParteB) -> dict:
+    """La app nativa la llama al detener la alarma: lanza la parte B (origen "app")."""
+    # GitHub solo acepta strings en los inputs; sin inicio, la clave se omite.
+    inputs = None if cuerpo.inicio_a is None else {"inicio_a": str(cuerpo.inicio_a)}
+    try:
+        acciones.lanzar("parte-b", inputs)
+    except acciones.SinToken:
+        raise HTTPException(503, "Falta configurar el token de GitHub") from None
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"No se pudo lanzar: {type(e).__name__}") from None
+    return {"lanzada": "parte-b"}
+
+
+@app.get("/api/nativo", dependencies=[Depends(autorizado)])
+def nativo() -> dict:
+    """Las URLs públicas que la app nativa lee sin pasar por la API."""
+    return {
+        "manifiesto": almacen.url_publica(programa.MANIFIESTO),
+        "manana": almacen.url_publica(flujos.MANANA),
+        "version_api": 1,
+    }
+
+
 class AppWeb(StaticFiles):
     """La app compilada. index.html nunca se guarda en caché (así cada despliegue llega en
     cuanto se abre la app); los assets llevan hash en el nombre y se guardan un año."""
