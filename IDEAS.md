@@ -21,6 +21,8 @@
 
 - **App nativa para el iPhone** (Cesar, 2026-12-08): cuando la web app esté terminada, empaquetarla con Capacitor (misma app React, sin reescribir). Plan: primero **gratis con su Apple ID**, compilando e instalando desde una Mac prestada (compañeros de trabajo o una amiga); caduca cada 7 días y hay que reinstalarla. La cuenta de desarrollador (US$99/año: dura un año, builds en Mac en la nube, AlarmKit, notificaciones nativas, widgets) solo si el proyecto se abre al público y genera ingresos.
 
+- Reproductor expandido (la pantalla al tocar la barra flotante: portada, barra de avance y los datos que va mencionando el show) que reproduzca la secuencia completa como la mañana nativa: A → B → canción de Apple Music → salida con la música bajada. En la app Capacitor con el reproductor nativo si se puede; si no, en la migración a SwiftUI (pedido 2026-12-16).
+
 ## Ideas parecidas / variantes
 - Jingle propio de la estación ("You're listening to Snooze FM!").
 - Voz distinta por día de la semana → adoptada como voz al azar diaria (config.yaml, 2026-12-07).
