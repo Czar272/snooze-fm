@@ -19,7 +19,9 @@ const config: CapacitorConfig = {
     errorPath: "sin-red.html",
   },
   ios: {
-    contentInset: "always",
+    // "never": la web ya maneja el área segura (viewport-fit=cover +
+    // env(safe-area-inset-top)); con "always" salía doble margen arriba.
+    contentInset: "never",
   },
   // La app exige iOS 26 (AlarmKit, SnoozeNucleo): CapApp-SPM sale con
   // `.iOS(.v26)`, que necesita swift-tools 6.2 o más.
