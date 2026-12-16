@@ -77,9 +77,11 @@ def test_parte_b_origen_app_espera_el_sueno(monkeypatch):
     monkeypatch.setenv("SNOOZE_ORIGEN", "app")
     assert flujos._origen() in flujos.ORIGENES_ALARMA
 
+
 def test_limite_desde_inicio_a(monkeypatch):
     monkeypatch.setenv("INICIO_A", "5000")
     assert flujos._inicio_disparo() == 5000.0
+
 
 # tests/test_api.py
 def test_parte_b_lanza_con_origen_app_e_inicio(cliente, monkeypatch):
@@ -88,21 +90,37 @@ def test_parte_b_lanza_con_origen_app_e_inicio(cliente, monkeypatch):
     r = cliente.post("/api/parte-b", json={"inicio_a": 1765900000}, headers=AUT)
     assert r.status_code == 200 and llamadas == [("parte-b", {"inicio_a": "1765900000"})]
 
+
 def test_nativo_da_las_urls(cliente, monkeypatch):
     monkeypatch.setattr(api.almacen, "url_publica", lambda n: f"https://x/{n}")
     v = cliente.get("/api/nativo", headers=AUT).json()
-    assert v == {"manifiesto": "https://x/hoy.json", "manana": "https://x/manana.json", "version_api": 1}
+    assert v == {
+        "manifiesto": "https://x/hoy.json",
+        "manana": "https://x/manana.json",
+        "version_api": 1,
+    }
+
 
 # tests/test_memoria_cancion.py
 def test_apple_id_por_titulo_y_artista(monkeypatch):
-    resultados = {"results": [
-        {"trackId": 1838792700, "trackName": "Lady (Hear Me Tonight) [Remix]", "artistName": "Modjo, X"},
-        {"trackId": 692624266, "trackName": "Lady (Hear Me Tonight)", "artistName": "Modjo"}]}
+    resultados = {
+        "results": [
+            {
+                "trackId": 1838792700,
+                "trackName": "Lady (Hear Me Tonight) [Remix]",
+                "artistName": "Modjo, X",
+            },
+            {"trackId": 692624266, "trackName": "Lady (Hear Me Tonight)", "artistName": "Modjo"},
+        ]
+    }
     monkeypatch.setattr(cancion.requests, "get", lambda *a, **k: Resp(resultados))
     assert cancion.apple_id("Lady (Hear Me Tonight)", "Modjo") == "692624266"
 
+
 def test_apple_id_sin_red_es_none(monkeypatch):
-    def falla(*a, **k): raise cancion.requests.ConnectionError()
+    def falla(*a, **k):
+        raise cancion.requests.ConnectionError()
+
     monkeypatch.setattr(cancion.requests, "get", falla)
     assert cancion.apple_id("X", "Y") is None
 ```
