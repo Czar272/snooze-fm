@@ -45,3 +45,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Construir la imagen de la API
         run: docker build -t snooze-fm-api:ci .
+
+  swift:
+    # Lógica pura de la app nativa (app/ios/SnoozeNucleo), probada en macOS.
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pruebas (swift test)
+        run: swift test --package-path app/ios/SnoozeNucleo
